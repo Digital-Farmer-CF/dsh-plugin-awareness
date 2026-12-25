@@ -1,4 +1,4 @@
 - insert:
-    - id: practice-garden-oss
-      name: dsh-plugin-practice-garden
+    - id: awareness
+      name: dsh-plugin-awareness
       config: {}

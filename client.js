@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "dsh-plugin-practice-garden",
+  id: "dsh-plugin-awareness",
   factory(require) {
     const R = require("react"),
       h = R.createElement;
@@ -3136,7 +3136,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
     }
     async function api(route, body) {
       const res = await fetch(
-        new URL("/api/practice-garden-oss/" + route, document.baseURI),
+        new URL("/api/awareness/" + route, document.baseURI),
         body
           ? {
               method: "POST",
@@ -3256,7 +3256,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             !Array.isArray(value.history) ||
             !Array.isArray(value.readDays)
           ) {
-            warn("清净园已更新，请完全退出并重新打开 DeepSeek Harness。");
+            warn("Awareness 已更新，请完全退出并重新打开 DeepSeek Harness。");
             return;
           }
           set(value);
@@ -3322,7 +3322,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
           "cfWrap",
           div(
             "cfHead",
-            h("strong", null, "清净园"),
+            h("strong", null, "Awareness"),
             data &&
               button(
                 [h(Icon, { key: "icon", size: 17 }), "我的森林"],
@@ -3425,7 +3425,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                       h("iframe", {
                         key: "s3d-" + templeRun,
                         className: "cf3dFrame",
-                        src: "/api/practice-garden-oss/sanctuary/index.html?embed=dsh",
+                        src: "/api/awareness/sanctuary/index.html?embed=dsh",
                         title: "尼泊尔贡噶寺 · 释迦牟尼佛殿",
                       }),
                     ),
@@ -3528,7 +3528,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
     return {
       inject: ["slots", "locale", "layout"],
       apply(ctx) {
-        const id = "practice-garden-oss";
+        const id = "awareness";
         ctx.slots.inject("main", () =>
           ctx.slots.register({ name: "main", key: id }, Panel),
         );
@@ -3538,7 +3538,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               name: "sidebar.panellist",
               id,
               order: 45,
-              label: () => "清净园",
+              label: () => "Awareness",
             },
             Icon,
           ),
