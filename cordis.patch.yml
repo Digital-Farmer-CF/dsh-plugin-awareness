@@ -1,4 +1,4 @@
 - insert:
-    - id: practice-garden
+    - id: practice-garden-oss
       name: dsh-plugin-practice-garden
       config: {}
