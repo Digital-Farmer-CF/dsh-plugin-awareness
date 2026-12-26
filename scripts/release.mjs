@@ -22,13 +22,14 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || version.localeCompare(previous.version, 
 const seen = new Set([version]);
 const history = [];
 for (const commit of git("log", "--format=%H", "--", "release.json").toString().trim().split("\n")) {
-  if (!commit || history.length === 4) break;
+  if (!commit) break;
   const old = read(commit, "release.json");
   if (old.branch !== branch || seen.has(old.version) || !old.notes?.trim()) continue;
   history.push({ version: old.version, updatedAt: old.updatedAt || old.buildTime, notes: old.notes });
   seen.add(old.version);
 }
-if (history.length < 4) throw new Error("需要完整的 Git 发布记录才能生成最近五次更新日志");
+if (history.length < 4 || previous.history?.some(entry => !seen.has(entry.version)))
+  throw new Error("缺少历史更新日志，请使用完整的 Git 发布记录");
 const files = {};
 const paths = git("ls-tree", "-r", "--name-only", revision, "--", "sanctuary").toString().trim().split("\n");
 for (const file of ["README.md", "client.js", "cordis.patch.yml", "index.js", "package.json", ...paths]) {
