@@ -1,11 +1,16 @@
 {
-  "version": "1.4.6",
+  "version": "1.4.7",
   "branch": "jiuba",
-  "revision": "58dd2ca17a0729bad95c7165f5faaefabf3593f8",
-  "updatedAt": "2026-12-26T02:56:47.093Z",
-  "buildTime": "2026-12-26T02:56:47.093Z",
-  "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。",
+  "revision": "6ee6e2a34ec496202dfd7ba79a9eb9af513918a3",
+  "updatedAt": "2026-12-26T03:08:15.098Z",
+  "buildTime": "2026-12-26T03:08:15.098Z",
+  "notes": "更新成功后，送你一场彩纸礼炮。",
   "history": [
+    {
+      "version": "1.4.6",
+      "updatedAt": "2026-12-26T02:56:47.093Z",
+      "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。"
+    },
     {
       "version": "1.4.5",
       "updatedAt": "2026-12-26T02:43:26.346Z",
@@ -20,19 +25,14 @@
       "version": "1.4.3",
       "updatedAt": "2026-12-25T18:33:04.279Z",
       "notes": "· 订阅挂历账单支持本地持久化保存，不再丢失\n· 各分支插件配置与数据完全隔离，互不干扰\n· 支持本机配置文件关联 Obsidian 笔记库"
-    },
-    {
-      "version": "1.4.2",
-      "updatedAt": "2026-12-25T17:57:25.723Z",
-      "notes": "- 两棵打卡树支持自由修改主题名称、单位与目标\n- 每张卡片支持鼠标悬停点右上角 × 隐藏，并在「模块」随时恢复\n- 新增插件内「一键更新」与更新日志展示"
     }
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "199c29fcc55795a855aa4c4f36d5a2706c8d053b930d9de2581201bee0d5a731",
+    "client.js": "42ae410098ac8fa2a94fcc4f47158b5bfdb0243a9491398bbdcefa18e3a4876a",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "47614d14a5bf934fe7918cfef0e2d4f3735c87617f8028b3b38b0159caa96f1c",
-    "package.json": "abd2f3a0e4799c58167119af0f1a1b1fa6cccae7a5569cd26ab9bf380bcb42c8",
+    "index.js": "4d2c30c350e15a7e64083315f58920d023b53211c26a1c668b17d453670ba02c",
+    "package.json": "6865a4a0a3a5d5cd2fbd5099258d3033e1ff3bab624b6a0389f5620867b2989d",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
