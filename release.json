@@ -1,11 +1,16 @@
 {
-  "version": "1.4.6",
+  "version": "1.4.7",
   "branch": "main",
-  "revision": "9d8a3e5ea00175797912b573b56c94316782800e",
-  "updatedAt": "2026-12-26T02:56:46.175Z",
-  "buildTime": "2026-12-26T02:56:46.175Z",
-  "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。",
+  "revision": "ccfeb5e851131f4ac97b29ce972ea39cbb515e5b",
+  "updatedAt": "2026-12-26T03:08:14.630Z",
+  "buildTime": "2026-12-26T03:08:14.630Z",
+  "notes": "更新成功后，送你一场彩纸礼炮。",
   "history": [
+    {
+      "version": "1.4.6",
+      "updatedAt": "2026-12-26T02:56:46.175Z",
+      "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。"
+    },
     {
       "version": "1.4.5",
       "updatedAt": "2026-12-26T02:43:26.346Z",
@@ -20,19 +25,14 @@
       "version": "1.4.3",
       "updatedAt": "2026-12-25T18:33:04.260Z",
       "notes": "· 订阅挂历账单支持本地持久化保存，不再丢失\n· 各分支插件配置与数据完全隔离，互不干扰\n· 支持本机配置文件关联 Obsidian 笔记库"
-    },
-    {
-      "version": "1.4.2",
-      "updatedAt": "2026-12-25T17:57:25.723Z",
-      "notes": "- 两棵打卡树支持自由修改主题名称、单位与目标\n- 每张卡片支持鼠标悬停点右上角 × 隐藏，并在「模块」随时恢复\n- 新增插件内「一键更新」与更新日志展示"
     }
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "66c41670524575c38d799982b2fd2fad5f1420314d0785ef999ebc92f97f8767",
+    "client.js": "e48396df322583f2c58e32be48057fe906767042bf73d7f1a77be080cc650557",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "1875354f41de4e35738aa8c2fac4504c4df8817715f6bef78b52401e041ff102",
-    "package.json": "da14eefb191f500a8a8bc13ccb103ce011f99f49bcabdf0756158cc02c49fc6a",
+    "index.js": "c130ae0abbd1af326ca8431537f7ca32be076e49dd8788b6f40a91b1f6f76361",
+    "package.json": "66db43eda7b7b03789db91c61536ed2ee9d7e0ec7eea166c2027ead9ae9a6601",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
