@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import lunar from "lunar-javascript";
 
@@ -748,19 +748,14 @@ export async function applyUpdate(dir = pluginDir) {
   }
 }
 
-export function apply(ctx, config = {}) {
+export function createHandler(config = {}, onReload = null) {
   const vault =
     (typeof config?.obsidianVault === "string" && config.obsidianVault.trim()) ||
     process.env.PRACTICE_GARDEN_VAULT ||
     "";
   const db = store(vault, defaultHome());
   const prefix = "/api/awareness-jiuba";
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: "prefix",
-        path: prefix,
-        async handler(req, res) {
+  return async function handler(req, res) {
           const route = req.url.split("?")[0].slice(prefix.length);
           if (
             req.method === "GET" &&
@@ -811,7 +806,7 @@ export function apply(ctx, config = {}) {
               result = {
                 ...(await db.state()),
                 pluginReleases: recentReleases(local),
-                pluginVersion: local.version || "1.4.8",
+                pluginVersion: local.version || "1.4.9",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {
@@ -826,6 +821,9 @@ export function apply(ctx, config = {}) {
                 req.headers["sec-fetch-site"] === "same-origin")
             ) {
               result = await applyUpdate();
+              if (result?.ok && !result.alreadyLatest && typeof onReload === "function") {
+                result = { ...result, hotReloaded: Boolean(await onReload()) };
+              }
             } else if (
               req.method === "POST" &&
               route === "/bills" &&
@@ -873,6 +871,32 @@ export function apply(ctx, config = {}) {
               }),
             );
           }
+        };
+}
+
+export function apply(ctx, config = {}) {
+  const prefix = "/api/awareness-jiuba";
+  let activeHandler;
+  async function reloadBackend() {
+    try {
+      const mod = await import(
+        pathToFileURL(join(pluginDir, "index.js")).href + "?v=" + Date.now()
+      );
+      if (typeof mod.createHandler === "function") {
+        activeHandler = mod.createHandler(config, reloadBackend);
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+  activeHandler = createHandler(config, reloadBackend);
+  ctx.effect(
+    () =>
+      ctx.webServer.register({
+        kind: "prefix",
+        path: prefix,
+        async handler(req, res) {
+          return activeHandler(req, res);
         },
       }),
     "awareness",
