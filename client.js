@@ -2313,14 +2313,44 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfCard{position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;min-height:234px;padding:22px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);transition:border-color .25s ease,box-shadow .3s var(--ease-spring),transform .3s var(--ease-spring)}
 .cfCard:hover{border-color:var(--glass-edge)}
 .cfCard b{font-weight:620;font-size:16px;letter-spacing:-.01em}
-.cfStats{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cfScene{width:calc(100% + 44px);margin:0 -22px;display:block;flex:1 0 auto;height:auto;aspect-ratio:340/146;min-height:136px}
+.cfCalBase{position:relative}
+.cfCard,.cfCalBase{isolation:isolate;--accent:var(--green)}
+.cfCycle .cfCalBase{--accent:var(--rose)}
+.cfTempleCard{--accent:#c69246}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cfCard::before,.cfCalBase::before,.cfCard::after,.cfCalBase::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .32s ease;background:radial-gradient(210px circle at var(--spot,50% 50%),var(--accent),transparent)}
+  .cfCard::before,.cfCalBase::before{z-index:-1}
+  .cfCard::after,.cfCalBase::after{z-index:5;padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+  .cfCalBase::after{inset:-1px}
+  .cfCard:hover::before,.cfCalBase:hover::before{opacity:.07}
+  .cfCard:hover::after,.cfCalBase:hover::after{opacity:.65}
+}
+.cfTree{container-type:inline-size}
+.cfTreeHead{align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.cfTreeHead b{overflow-wrap:anywhere;letter-spacing:0;line-height:1.4}
+.cfTreeTools{margin-left:auto;display:flex;gap:3px;align-items:center}
+.cf .cfThemeEditBtn{font-size:12px;color:var(--muted);padding:5px 7px;border-radius:9px;white-space:nowrap}
+.cf .cfThemeEditBtn:hover,.cf .cfThemeEditBtn:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cfTree .cfHideCardBtn{margin:0;color:var(--muted);font-size:17px}
+.cfTree button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.cf .cfStats{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;align-self:flex-start;max-width:100%;padding:3px 0;color:var(--green);font-size:15px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums;text-align:left}
+.cfStats span{white-space:nowrap}
+.cfStats span+span{font-size:13px;font-weight:500}
+.cfStats svg{align-self:center;flex-shrink:0;transition:transform .2s var(--ease-spring)}
+.cfStats:hover svg{transform:translateX(2px)}
+.cfScene{width:calc(100% + 44px);height:clamp(134px,40cqw,166px);margin:-4px -22px 0;display:block;pointer-events:none}
 .cfGround{margin:-1px -22px -22px;padding:12px 22px 18px}
+.cfTree .cfGround{margin-top:auto;padding-top:8px;gap:8px}
+.cfTree .cfGround>div{min-width:0}
+.cfToday{font-size:13px;line-height:1.5;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cf .cfWater{background:var(--ink);border-radius:999px;color:var(--paper);display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:8px 17px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--ink) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
 .cf .cfWater:hover{opacity:.9;transform:translateY(-1px)}
 .cf .cfWater:active:not(:disabled){transform:scale(.96)}
+.cfTree .cfWater{font-size:14px;line-height:20px;padding:9px 18px;flex-shrink:0}
+.cfTree .cfWater span{display:flex}
 .cfTrack{height:5px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;margin-top:7px;width:102px}
 .cfTrack div{height:100%;background:linear-gradient(90deg,var(--green),color-mix(in srgb,var(--green) 78%,#a9f0be));border-radius:999px;transition:width .6s var(--ease-spring)}
+.cfTree .cfTrack{height:4px;width:112px;max-width:100%}
 .cfDate{grid-column:1/-1;justify-content:space-between}
 .cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -2329,12 +2359,17 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfInput .cfWater{align-self:flex-end;min-width:108px;justify-content:center}
 .cfInput input{border-radius:14px;border:1px solid var(--line);background:var(--glass-pill);width:100%;padding:10px 12px;outline:none;transition:border-color .18s ease}
 .cfInput input:focus{border-color:var(--green)}
+.cfTree .cfInput{overflow:auto}
+.cfTree .cfInput input{font-size:17px;font-variant-numeric:tabular-nums}
+.cfTree .cfInput small{font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+.cfTree:has(.cfInput)>:not(.cfInput){visibility:hidden}
 .cfError{color:var(--ink);margin-top:10px}
 .cfGrow{transition:transform .95s var(--ease-spring)}
 .cfRain{animation:cfDrop .9s both}
+.cfRipple{transform-origin:170px 132px;opacity:0;animation:cfRipple .8s .6s ease-out}
+@keyframes cfRipple{from{transform:scale(.25);opacity:.85}to{transform:scale(1.5);opacity:0}}
 @keyframes cfDrop{0%{opacity:0;transform:translateY(-15px)}25%{opacity:1}100%{opacity:0;transform:translateY(55px)}}
 @keyframes cfGlassIn{from{opacity:0;filter:blur(5px);transform:translateY(6px) scale(.985)}}
-.cf .cfStats{font-size:13px;color:var(--green);padding:4px 0;font-weight:550}
 .cfPair{width:62%;max-width:348px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:end;margin-right:0;gap:4px}
 .cfPair.cfPairOne{grid-template-columns:minmax(0,1fr);max-width:196px}
 .cfPair small{position:relative;right:16%;text-align:center;letter-spacing:2px;margin-bottom:6px}
@@ -2409,8 +2444,6 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1;pointer-events:auto}
 .cfHideCardBtn:hover{color:var(--ink);border-color:var(--glass-edge)}
 .cfCardRight{gap:6px;flex-shrink:0}
-.cfThemeEditBtn{font-size:12px;color:var(--muted);padding:3px 8px;border-radius:999px;margin-left:4px;opacity:.72}
-.cfThemeEditBtn:hover{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .cfSeg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line);margin-bottom:10px}
 .cf .cfSegBtn{height:30px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--muted);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf .cfSegBtn[aria-pressed=true]{background:var(--glass-strong);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -2528,9 +2561,9 @@ body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff
 .cfCycleLegend span{display:inline-flex;align-items:center;gap:4px}
 .cfCycleLegend span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phase);box-sizing:border-box}
 .cfCycleLegend [data-phase=expected]::before{background:none;border:1px dashed var(--phase)}
-.cf .cfCycleTip{display:flex;align-items:center;gap:10px;text-align:left;font-size:12px;line-height:1.6}
+.cf .cfCycleTip{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.55}
 .cfCycleTip img{object-fit:contain;flex:none}
-.cfCycleTip strong{display:block;font-weight:550;color:var(--muted);font-size:11px}
+.cfCycleTip strong{display:block;font-weight:550;color:var(--muted);font-size:12px}
 .cfCyclePick.cfPetPick{align-items:center;margin:0;padding:10px 14px}
 .cfCyclePick small{margin-right:auto}
 .cf .cfCycleEnd{color:var(--green);font-size:12px}
@@ -2642,7 +2675,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
 .cf .cfBillIconPick[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);font-weight:600;box-shadow:inset 0 0 0 .5px var(--ink)}
 .cf .cfBillDel{font-size:12px;color:#e05252}
 @container(max-width:680px){.cfBento{grid-template-columns:minmax(0,1fr)}.cfBentoTreesOnly .cfBentoLeft{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfHungryTip{animation:none!important}.cfCan,.cfRain{display:none}}
+@media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfRipple,.cfHungryTip{animation:none!important}.cfCan,.cfRain,.cfRipple{display:none}}
 @container(max-width:585px){.cfGrid{grid-template-columns:1fr}.cfCard{min-height:224px}.cfWrap{max-width:440px}}
 `;
     const div = (className, ...kids) => h("div", { className }, ...kids);
@@ -2889,12 +2922,22 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 svg(
                   "g",
                   { key: x, transform: "translate(" + (170 + x) + " 18)" },
-                  path("M0 0Q-9 12 0 12Q9 12 0 0", "var(--muted)", {
+                  path("M0 0Q-9 12 0 12Q9 12 0 0", "var(--green)", {
                     className: "cfRain",
                     style: { animationDelay: 0.25 + i * 0.12 + "s" },
                   }),
                 ),
               ),
+              svg("ellipse", {
+                cx: 170,
+                cy: 132,
+                rx: 34,
+                ry: 7,
+                fill: "none",
+                stroke: "var(--green)",
+                strokeWidth: 1.8,
+                className: "cfRipple",
+              }),
             )
           : null,
       );
@@ -3324,12 +3367,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
       }
       return div(
-        "cfCard " + (read ? "cfRead" : "cfBow"),
+        "cfCard cfTree " + (read ? "cfRead" : "cfBow"),
         div(
-          "cfRow",
+          "cfRow cfTreeHead",
+          h("b", null, title),
           div(
-            "cfRow",
-            h("b", null, title),
+            "cfTreeTools",
             editTheme &&
               button("改主题", editTheme, {
                 className: "cfThemeEditBtn",
@@ -3347,30 +3390,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   title: "直接修改或重置累计" + unit + "数",
                 },
               ),
-          ),
-          div(
-            "cfRow cfCardRight",
-            button(
-              total.toLocaleString("zh-CN") +
-                " " +
-                unit +
-                " · " +
-                ages.length +
-                " 棵 ›",
-              () => open(read),
-              {
-                className: "cfStats",
-                "aria-label":
-                  title +
-                  " · " +
-                  total +
-                  unit +
-                  " · " +
-                  ages.length +
-                  " 棵，打开我的森林",
-                title: "我的森林 · " + title,
-              },
-            ),
             hide &&
               button("×", hide, {
                 className: "cfHideCardBtn cfHideInline",
@@ -3379,16 +3398,48 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               }),
           ),
         ),
+        button(
+          [
+            h("span", { key: "n" }, total.toLocaleString("zh-CN") + " " + unit),
+            h("span", { key: "t" }, "· " + ages.length + " 棵"),
+            svg(
+              "svg",
+              { key: "go", width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": true },
+              path("M4.5 2.5L8 6L4.5 9.5", "none", {
+                stroke: "currentColor",
+                strokeWidth: 1.7,
+                strokeLinecap: "round",
+                strokeLinejoin: "round",
+              }),
+            ),
+          ],
+          () => open(read),
+          {
+            className: "cfStats",
+            "aria-label":
+              title +
+              " · " +
+              total +
+              unit +
+              " · " +
+              ages.length +
+              " 棵，打开我的森林",
+            title: "我的森林 · " + title,
+          },
+        ),
         landscape(read, focus, rain),
         div(
           "cfGround cfRow",
           div(
             "",
-            read
-              ? done
-                ? "今天已完成" + title
-                : "今天还没记录"
-              : "今日 " + data.current + " " + unit,
+            div(
+              "cfToday",
+              read
+                ? done
+                  ? "今天已完成" + title
+                  : "今天还没记录"
+                : "今日 " + data.current.toLocaleString("zh-CN") + " " + unit,
+            ),
             h(
               "div",
               {
@@ -4549,8 +4600,19 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           lock(false);
         }
       }
-      return div(
-        "cf",
+      function onSpotMove(e) {
+        if (e.pointerType === "touch") return;
+        const card = e.target?.closest?.(".cfCard, .cfCalBase");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty(
+          "--spot",
+          (e.clientX - r.left).toFixed(1) + "px " + (e.clientY - r.top).toFixed(1) + "px",
+        );
+      }
+      return h(
+        "div",
+        { className: "cf", onPointerMove: onSpotMove },
         h("style", null, css),
         div(
           "cfWrap",
