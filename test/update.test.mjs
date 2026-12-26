@@ -71,3 +71,28 @@ for (const [label, options, error] of [
     assert.equal(JSON.parse(await readFile(join(dir, "release.json"), "utf8")).version, "1.4.9");
   });
 }
+
+test("show the five newest distinct notes before and after updating", async (t) => {
+  const history = [7, 9, 8, 6, 5].map(n => ({ version: "1.4." + n, notes: "note " + n }));
+  const { dir } = await fixture(t, {
+    manifest: { notes: "latest", history: [null, ...history, history[0]] },
+  });
+  const expected = ["1.4.10", "1.4.9", "1.4.8", "1.4.7", "1.4.6"];
+  for (const info of [await checkUpdate(dir), await applyUpdate(dir), await checkUpdate(dir)]) {
+    assert.deepEqual(info.releases.map(item => item.version), expected);
+    assert.equal(info.releases[0].notes, "latest");
+  }
+});
+
+test("fill missing history from the installed manifest without repeating versions", async (t) => {
+  const { dir } = await fixture(t, { manifest: { notes: "new" } });
+  await writeFile(join(dir, "release.json"), JSON.stringify({
+    version: "1.4.9", branch, notes: "installed", history: [
+      { version: "1.4.8", notes: "older", buildTime: "2026-12-26T01:00:00Z" },
+      { version: "1.4.7", notes: " " },
+    ],
+  }));
+  const { releases } = await checkUpdate(dir);
+  assert.deepEqual(releases.map(item => item.notes), ["new", "installed", "older"]);
+  assert.equal(releases[2].updatedAt, "2026-12-26T01:00:00Z");
+});

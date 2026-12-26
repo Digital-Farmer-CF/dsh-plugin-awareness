@@ -2150,6 +2150,19 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfUpdateDot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 8px var(--green)}
 .cfUpdateBox{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .cfUpdateVer{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill)}
+.cfUpdateVer>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
+.cfUpdateVer>div:last-child{justify-content:flex-end}
+.cfHistoryList{background:var(--glass-pill);border:1px solid var(--line);border-radius:16px;padding:0 15px}
+.cfHistoryList details+details{border-top:1px solid var(--line)}
+.cfHistoryList summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:43px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums}
+.cfHistoryList summary::-webkit-details-marker{display:none}
+.cfHistoryList time{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+.cfHistoryList summary:after{content:"";height:6px;width:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 3px 0 6px}
+.cfHistoryList details[open] summary:after{transform:translateY(-2px) rotate(45deg)}
+.cfHistoryList summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:5px}
+.cfInstalled{color:var(--green);font-size:12px}
+.cfReleaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7;padding:0 0 13px}
+@media(max-width:420px){.cfUpdateBox .cfUpdateVer{gap:10px;font-size:13px}.cfHistoryList{padding:0 10px}.cfHistoryList summary{gap:5px;font-size:13px}.cfHistoryList time{font-size:11px}}
 .cfUpdateMsg{font-size:13px;line-height:1.6;color:var(--ink)}
 .cfChangelog{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--ink)}
 .cfChangelogHead{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
@@ -3482,6 +3495,97 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         localStorage.setItem(cfTreeThemesKey, JSON.stringify(t));
       } catch {}
     }
+    const releaseTime = new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    function ReleaseHistory({ entries, current }) {
+      if (!entries?.length) return null;
+      return div(
+        "cfHistory",
+        div("cfChangelogHead", "最近更新"),
+        div(
+          "cfHistoryList",
+          ...entries.map(({ version, notes, updatedAt }, i) =>
+            h(
+              "details",
+              { key: version, open: i === 0 },
+              h(
+                "summary",
+                null,
+                h("span", null, "v" + version),
+                version === current && h("span", { className: "cfInstalled" }, "当前"),
+                updatedAt && h("time", { dateTime: updatedAt }, releaseTime.format(new Date(updatedAt))),
+              ),
+              div("cfReleaseNotes", notes),
+            ),
+          ),
+        ),
+      );
+    }
+
+    function UpdateBox({ updateState, data, checkForUpdate, runUpdate }) {
+      return div(
+        "cfUpdateBox",
+        div(
+          "cfUpdateVer",
+          div(
+            "",
+            h("strong", null, "当前版本"),
+            small(
+              "v" +
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.6"),
+            ),
+          ),
+          div(
+            "",
+            h("strong", null, "最新版本"),
+            small(
+              updateState.checking
+                ? "检查中…"
+                : updateState.info
+                  ? "v" + updateState.info.latestVersion
+                  : "—",
+            ),
+          ),
+        ),
+        updateState.done?.needsRestart
+          ? div("cfUpdateMsg", "已更新到 v" + updateState.done.version + "，重启 DeepSeek Harness 后生效。")
+          : updateState.info?.hasUpdate
+            ? div("cfUpdateMsg", "发现新版本，点击「一键更新」即可安装。")
+            : !updateState.checking && !updateState.err &&
+              div("cfUpdateMsg", "当前已是最新版本。"),
+        h(ReleaseHistory, {
+          entries: updateState.info?.releases ?? updateState.done?.releases ?? data?.pluginReleases,
+          current: updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion,
+        }),
+        updateState.err && div("cfError", updateState.err),
+        div(
+          "cfRow",
+          button(
+            updateState.checking ? "检查中…" : "重新检查",
+            checkForUpdate,
+            {
+              disabled:
+                updateState.checking || updateState.applying,
+            },
+          ),
+          updateState.info?.hasUpdate &&
+            !updateState.done &&
+            button(
+              updateState.applying
+                ? "正在下载并校验…"
+                : "一键更新",
+              runUpdate,
+              {
+                className: "cfWater",
+                disabled: updateState.checking || updateState.applying,
+              },
+            ),
+        ),
+      );
+    }
+
     function Panel() {
       const [inside, home] = R.useState(false);
       const [templeOpen, setTempleOpen] = R.useState(false);
@@ -3528,6 +3632,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               ...s.info,
               hasUpdate: false,
               currentVersion: done.version,
+              releases: done.releases ?? s.info.releases,
               latestVersion: done.version,
               currentNotes: done.notes || s.info.currentNotes,
             } : null,
@@ -4031,108 +4136,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                       title: "检查更新",
                       close: () => setUpdateOpen(false),
                     },
-                    div(
-                      "cfUpdateBox",
-                      div(
-                        "cfUpdateVer",
-                        div(
-                          "",
-                          h("strong", null, "当前版本"),
-                          small(
-                            "v" +
-                              (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.5"),
-                          ),
-                        ),
-                        div(
-                          { style: { textAlign: "right" } },
-                          h("strong", null, "最新版本"),
-                          small(
-                            updateState.checking
-                              ? "检查中…"
-                              : updateState.info
-                                ? "v" + updateState.info.latestVersion
-                                : "—",
-                          ),
-                        ),
-                      ),
-                      updateState.done
-                        ? h(
-                            R.Fragment,
-                            null,
-                            div(
-                              "cfUpdateMsg",
-                              updateState.done.alreadyLatest
-                                ? "已经是最新版本，无需更新。"
-                                : "已更新到 v" +
-                                    updateState.done.version +
-                                    "（更新了 " +
-                                    updateState.done.updatedCount +
-                                    " 个文件）。完全退出并重新打开 DeepSeek Harness 即可生效，原有记录和设置已完整保留。",
-                            ),
-                            (updateState.done.notes ||
-                              updateState.info?.latestNotes) &&
-                              div(
-                                "cfChangelog",
-                                div("cfChangelogHead", "本次更新日志"),
-                                updateState.done.notes ||
-                                  updateState.info?.latestNotes,
-                              ),
-                          )
-                        : updateState.info?.hasUpdate
-                          ? h(
-                              R.Fragment,
-                              null,
-                              div(
-                                "cfUpdateMsg",
-                                "发现新版本，点击下方按钮即可一键更新（无需卸载重装，不会影响你的本地记录）。",
-                              ),
-                              updateState.info?.latestNotes &&
-                                div(
-                                  "cfChangelog",
-                                  div("cfChangelogHead", "更新日志"),
-                                  updateState.info.latestNotes,
-                                ),
-                            )
-                          : !updateState.checking &&
-                              !updateState.err &&
-                              h(
-                                R.Fragment,
-                                null,
-                                div("cfUpdateMsg", "当前已是最新版本。"),
-                                (updateState.info?.currentNotes ||
-                                  data?.pluginNotes) &&
-                                  div(
-                                    "cfChangelog",
-                                    div("cfChangelogHead", "当前版本更新日志"),
-                                    updateState.info?.currentNotes ||
-                                      data?.pluginNotes,
-                                  ),
-                              ),
-                      updateState.err && div("cfError", updateState.err),
-                      div(
-                        "cfRow",
-                        button(
-                          updateState.checking ? "检查中…" : "重新检查",
-                          checkForUpdate,
-                          {
-                            disabled:
-                              updateState.checking || updateState.applying,
-                          },
-                        ),
-                        updateState.info?.hasUpdate &&
-                          !updateState.done &&
-                          button(
-                            updateState.applying
-                              ? "正在下载并校验…"
-                              : "一键更新",
-                            runUpdate,
-                            {
-                              className: "cfWater",
-                              disabled: updateState.checking || updateState.applying,
-                            },
-                          ),
-                      ),
-                    ),
+                    h(UpdateBox, { updateState, data, checkForUpdate, runUpdate }),
                   ),
                 whatsNew &&
                   h(
