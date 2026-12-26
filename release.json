@@ -1,11 +1,16 @@
 {
-  "version": "1.4.11",
+  "version": "1.4.12",
   "branch": "jiuba",
-  "revision": "ff6aa6a6bd756d66e6f434d2dbde29ff42d3006a",
-  "updatedAt": "2026-12-26T07:20:48.031Z",
-  "buildTime": "2026-12-26T07:20:48.031Z",
-  "notes": "· 新增经期日历，可记录经期、推算阶段并选择提醒的宠物\n· 跨版本更新后，可按版本查看本次全部改动\n· 更新时显示下载和校验进度",
+  "revision": "5644ccc876eb357d34d7f2b6a4e143c49e5bfde8",
+  "updatedAt": "2026-12-26T07:47:07.576Z",
+  "buildTime": "2026-12-26T07:47:07.576Z",
+  "notes": "· 经期日历支持点选起止日期，新增今天、昨天、前天和一周前快捷选项\n· 更新时切换页面，回来后可继续查看进度\n· 更新完成后提醒重启，可点击「重启 DSH」让新版生效",
   "history": [
+    {
+      "version": "1.4.11",
+      "updatedAt": "2026-12-26T07:20:48.031Z",
+      "notes": "· 新增经期日历，可记录经期、推算阶段并选择提醒的宠物\n· 跨版本更新后，可按版本查看本次全部改动\n· 更新时显示下载和校验进度"
+    },
     {
       "version": "1.4.10",
       "updatedAt": "2026-12-26T06:49:16.251Z",
@@ -54,10 +59,10 @@
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "980f957a10ab6ec9d8fd73b60eb8c421f4188649a590fe43e97e46afd2d7c43a",
+    "client.js": "0015eb905d7e07da22a25dfcd53aa1124929dac7681034dba3b9ff4696831c9e",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "d74b6fde4f376ff0f14e7dec09ac41826146d0618747d2401d8b66ebc9e08877",
-    "package.json": "db820f249b98403c33b415f8eaa431d74cf912be9dac93920852155fc7b590e8",
+    "index.js": "6166d420fcf070959ab66ac8a64229ebaf482bf2714d8f4af74dbefb97019b03",
+    "package.json": "74f7b5974d8d2f52bd9c396bc8ef5712db416fd7762483f07f1b7a9fa15caa18",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
