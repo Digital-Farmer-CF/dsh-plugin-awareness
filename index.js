@@ -407,11 +407,11 @@ function isAllowedUpdateFile(rel) {
   return rel.startsWith("sanctuary/") && /^[a-zA-Z0-9._/-]+$/.test(rel);
 }
 
-async function fetchWithTimeout(url, ms = 12000) {
+async function fetchWithTimeout(url, ms = 12000, headers = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store", headers });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return Buffer.from(await res.arrayBuffer());
   } finally {
@@ -419,22 +419,46 @@ async function fetchWithTimeout(url, ms = 12000) {
   }
 }
 
-async function fetchRepoFile(repo, branch, rel, bust = "") {
-  const q = bust ? `?t=${bust}` : "";
+// Pin the manifest and payload to one commit, even if the branch moves mid-update.
+async function resolveUpdateRef() {
+  try {
+    const url = `https://api.github.com/repos/${UPDATE_REPO}/commits/${UPDATE_BRANCH}`;
+    const sha = (await fetchWithTimeout(url, 4000, { Accept: "application/vnd.github.sha" }))
+      .toString("utf8").trim();
+    if (/^[a-f0-9]{40}$/.test(sha)) return sha;
+  } catch {
+    // A rate-limited or unreachable API should not block the branch fallback.
+  }
+  return UPDATE_BRANCH;
+}
+
+async function fetchRepoFile(ref, rel, expectedHash) {
+  const q = ref === UPDATE_BRANCH ? `?t=${Date.now()}` : "";
   const urls = [
-    `https://raw.githubusercontent.com/${repo}/${branch}/${rel}${q}`,
-    `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${rel}${q}`,
+    `https://raw.githubusercontent.com/${UPDATE_REPO}/${ref}/${rel}${q}`,
+    `https://cdn.jsdelivr.net/gh/${UPDATE_REPO}@${ref}/${rel}${q}`,
   ];
-  let lastErr;
+  let mismatch = false;
   for (const url of urls) {
     try {
       const buf = await fetchWithTimeout(url);
+      if (expectedHash && sha256(buf) !== expectedHash) {
+        mismatch = true;
+        continue;
+      }
       return { buf, source: url.includes("jsdelivr") ? "jsdelivr" : "github" };
-    } catch (e) {
-      lastErr = e;
+    } catch {
+      continue;
     }
   }
-  throw new Conflict("无法连接更新源，请检查网络后重试" + (lastErr ? "" : ""));
+  if (mismatch) throw new Conflict("文件校验未通过：" + rel + "，未安装更新，请稍后重试。");
+  throw new Conflict("无法连接更新源，请检查网络后重试");
+}
+
+function versionParts(version) {
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version))
+    throw new Conflict("更新版本号格式异常");
+  return version.split(".").map(Number);
 }
 
 async function readLocalRelease(dir = pluginDir) {
@@ -456,22 +480,30 @@ async function readLocalRelease(dir = pluginDir) {
 
 export async function checkUpdate(dir = pluginDir) {
   const local = await readLocalRelease(dir);
-  const repo = local.repo || UPDATE_REPO;
-  const branch = local.branch || UPDATE_BRANCH;
-  const { buf, source } = await fetchRepoFile(repo, branch, "release.json", String(Date.now()));
+  if (local.branch !== UPDATE_BRANCH) throw new Conflict("本机更新分支不匹配");
+  const manifestRef = await resolveUpdateRef();
+  const { buf, source } = await fetchRepoFile(manifestRef, "release.json");
   const remote = JSON.parse(buf.toString("utf8"));
-  if (!remote || typeof remote !== "object" || !remote.files || typeof remote.files !== "object") {
-    throw new Conflict("远端更新清单格式异常");
-  }
-  if (remote.branch !== UPDATE_BRANCH) {
+  if (!remote || remote.branch !== UPDATE_BRANCH)
     throw new Conflict("更新分支不匹配，已自动拦截");
-  }
-  if (false) {
+  if (!remote.files || typeof remote.files !== "object" ||
+      !remote.files["client.js"] || !remote.files["index.js"] || !remote.files["package.json"])
     throw new Conflict("远端更新清单格式异常");
-  }
+  const current = versionParts(local.version);
+  const latest = versionParts(remote.version);
+  const diff = latest.findIndex((n, i) => n !== current[i]);
+  if (diff !== -1 && latest[diff] < current[diff])
+    throw new Conflict("更新源版本落后于本机，已阻止降级，请稍后重新检查。");
+  const hasUpdate = diff !== -1;
+  // During an API outage, use the immutable payload commit recorded by the publisher.
+  const ref = manifestRef === UPDATE_BRANCH ? remote.revision : manifestRef;
+  if (hasUpdate && !/^[a-f0-9]{40}$/.test(ref || ""))
+    throw new Conflict("暂时无法确认更新版本，请稍后重试。");
   let changed = 0;
   for (const [rel, expectedHash] of Object.entries(remote.files)) {
-    if (!isAllowedUpdateFile(rel)) continue;
+    if (!isAllowedUpdateFile(rel) || !/^[a-f0-9]{64}$/.test(expectedHash))
+      throw new Conflict("远端更新清单格式异常");
+    if (!hasUpdate) continue;
     const full = resolve(dir, rel);
     if (!full.startsWith(dir + sep)) continue;
     try {
@@ -481,10 +513,6 @@ export async function checkUpdate(dir = pluginDir) {
       changed++;
     }
   }
-  const hasUpdate =
-    changed > 0 ||
-    remote.version !== local.version ||
-    (remote.buildTime && remote.buildTime !== local.buildTime);
   return {
     hasUpdate,
     changedFiles: changed,
@@ -495,6 +523,7 @@ export async function checkUpdate(dir = pluginDir) {
     currentNotes: typeof local.notes === "string" ? local.notes : "",
     latestNotes: typeof remote.notes === "string" ? remote.notes : "",
     source,
+    ref,
     remote,
   };
 }
@@ -516,10 +545,6 @@ export async function applyUpdate(dir = pluginDir) {
       };
     }
     const remote = info.remote;
-    const repo = remote.repo || UPDATE_REPO;
-    const branch = remote.branch || UPDATE_BRANCH;
-    const bust = String(Date.now());
-
     // Download & verify SHA-256 for every changed file into temp files first
     for (const [rel, expectedHash] of Object.entries(remote.files)) {
       if (!isAllowedUpdateFile(rel)) {
@@ -534,9 +559,11 @@ export async function applyUpdate(dir = pluginDir) {
         if (sha256(cur) === expectedHash) continue;
       } catch {}
 
-      const { buf } = await fetchRepoFile(repo, branch, rel, bust);
-      if (sha256(buf) !== expectedHash) {
-        throw new Conflict("文件校验未通过：" + rel);
+      const { buf } = await fetchRepoFile(info.ref, rel, expectedHash);
+      if (rel === "package.json") {
+        const pkg = JSON.parse(buf.toString("utf8"));
+        if (pkg.name !== "dsh-plugin-" + name || pkg.version !== remote.version)
+          throw new Conflict("插件名称或版本与更新清单不符，已取消更新。");
       }
       await mkdir(dirname(dest), { recursive: true });
       const tmp = dest + "." + randomUUID() + ".tmp";
@@ -635,7 +662,7 @@ export function apply(ctx, config = {}) {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
-                pluginVersion: local.version || "1.4.4",
+                pluginVersion: local.version || "1.4.5",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {
