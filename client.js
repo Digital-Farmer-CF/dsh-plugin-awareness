@@ -1404,15 +1404,15 @@ window.__ModuleLoader__.load({
     function TempleCard({ bows, enter, hide }) {
       return div(
         "cfCard cfTempleCard",
-        hide &&
-          button("×", hide, {
-            className: "cfHideCardBtn",
-            title: "隐藏此卡片（可在顶部「模块」恢复）",
-            "aria-label": "隐藏尼泊尔贡噶寺卡片",
-          }),
         div(
           "cfRow",
           h("b", null, "尼泊尔贡噶寺"),
+          hide &&
+            button("×", hide, {
+              className: "cfHideCardBtn cfHideInline",
+              title: "隐藏此卡片（可在顶部「模块」恢复）",
+              "aria-label": "隐藏尼泊尔贡噶寺卡片",
+            }),
         ),
         svg(
           "svg",
@@ -1785,6 +1785,13 @@ window.__ModuleLoader__.load({
                   disabled: !interactive,
                 },
               ),
+              interactive &&
+                hide &&
+                button("×", hide, {
+                  className: "cfHideCardBtn cfHideInline",
+                  title: "隐藏此卡片（可在顶部「模块」恢复）",
+                  "aria-label": "隐藏订阅日历卡片",
+                }),
             ),
           ),
           div(
@@ -1898,12 +1905,6 @@ window.__ModuleLoader__.load({
 
       return div(
         "cfBillCard",
-        hide &&
-          button("×", hide, {
-            className: "cfHideCardBtn",
-            title: "隐藏此卡片（可在顶部「模块」恢复）",
-            "aria-label": "隐藏订阅日历卡片",
-          }),
         div(
           "cfCalDeck",
           div(
@@ -2044,7 +2045,8 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 .cfFest div{text-align:center}.cfFest b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
-.cfInput{position:absolute;inset:0;padding:22px;background:var(--glass-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);display:flex;flex-direction:column;justify-content:space-between;gap:10px;animation:cfGlassIn .28s var(--ease-spring) both}
+.cfInput{position:absolute;inset:0;z-index:12;padding:22px;background:color-mix(in srgb,var(--paper) 94%,var(--ink) 6%);display:flex;flex-direction:column;justify-content:space-between;gap:10px;animation:cfGlassIn .28s var(--ease-spring) both}
+.cfInput .cfWater{align-self:flex-end;min-width:108px;justify-content:center}
 .cfInput input{border-radius:14px;border:1px solid var(--line);background:var(--glass-pill);width:100%;padding:10px 12px;outline:none;transition:border-color .18s ease}
 .cfInput input:focus{border-color:var(--green)}
 .cfError{color:var(--ink);margin-top:10px}
@@ -2122,11 +2124,11 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfSwitch.isOn{background:#34c759}
 body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfSwitch.isOn::after{transform:translateX(16px)}
-.cfHideCardBtn{position:absolute;top:12px;right:12px;z-index:8;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
-.cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1}
+.cfHideCardBtn{position:absolute;top:14px;right:14px;z-index:8;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
+.cfHideInline{position:static;flex-shrink:0;margin-left:4px;z-index:auto}
+.cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1;pointer-events:auto}
 .cfHideCardBtn:hover{color:var(--ink);border-color:var(--glass-edge)}
-.cfCard .cfStats{transition:margin-right .18s ease}
-.cfCard:hover .cfStats{margin-right:32px}
+.cfCardRight{gap:6px;flex-shrink:0}
 .cfThemeEditBtn{font-size:12px;color:var(--muted);padding:3px 8px;border-radius:999px;margin-left:4px;opacity:.72}
 .cfThemeEditBtn:hover{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .cfSeg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line);margin-bottom:10px}
@@ -2950,12 +2952,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       }
       return div(
         "cfCard " + (read ? "cfRead" : "cfBow"),
-        hide &&
-          button("×", hide, {
-            className: "cfHideCardBtn",
-            title: "隐藏此卡片（可在顶部「模块」恢复）",
-            "aria-label": "隐藏" + title + "卡片",
-          }),
         div(
           "cfRow",
           div(
@@ -2979,26 +2975,35 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 },
               ),
           ),
-          button(
-            total.toLocaleString("zh-CN") +
-              " " +
-              unit +
-              " · " +
-              ages.length +
-              " 棵 ›",
-            () => open(read),
-            {
-              className: "cfStats",
-              "aria-label":
-                title +
-                " · " +
-                total +
+          div(
+            "cfRow cfCardRight",
+            button(
+              total.toLocaleString("zh-CN") +
+                " " +
                 unit +
                 " · " +
                 ages.length +
-                " 棵，打开我的森林",
-              title: "我的森林 · " + title,
-            },
+                " 棵 ›",
+              () => open(read),
+              {
+                className: "cfStats",
+                "aria-label":
+                  title +
+                  " · " +
+                  total +
+                  unit +
+                  " · " +
+                  ages.length +
+                  " 棵，打开我的森林",
+                title: "我的森林 · " + title,
+              },
+            ),
+            hide &&
+              button("×", hide, {
+                className: "cfHideCardBtn cfHideInline",
+                title: "隐藏此卡片（可在顶部「模块」恢复）",
+                "aria-label": "隐藏" + title + "卡片",
+              }),
           ),
         ),
         landscape(read, focus, rain),
@@ -3575,7 +3580,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.8"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.9"),
             ),
           ),
           div(
@@ -3591,7 +3596,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           ),
         ),
         updateState.done?.needsRestart
-          ? div("cfUpdateMsg", "已更新到 v" + updateState.done.version + "，重启 DeepSeek Harness 后生效。")
+          ? div(
+              "cfUpdateMsg",
+              updateState.done.hotReloaded
+                ? "已更新到 v" + updateState.done.version + "，点击「立即重启生效」即可使用新版。"
+                : "已更新到 v" + updateState.done.version + "，点击「立即重启生效」刷新页面。",
+            )
           : updateState.info?.hasUpdate
             ? div("cfUpdateMsg", "发现新版本，点击「一键更新」即可安装。")
             : !updateState.checking && !updateState.err &&
@@ -3611,6 +3621,20 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 updateState.checking || updateState.applying,
             },
           ),
+          updateState.done?.needsRestart &&
+            button(
+              "立即重启生效",
+              () => {
+                try {
+                  const v = updateState.done?.version;
+                  if (v && window.localStorage.getItem(confettiKey) === v) {
+                    window.localStorage.setItem(seenVersionKey, v);
+                  }
+                } catch {}
+                window.location.reload();
+              },
+              { className: "cfWater" },
+            ),
           updateState.info?.hasUpdate &&
             !updateState.done &&
             button(
@@ -3628,7 +3652,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
     }
 
     const confettiKey = "awareness-dudu.confettiVersion.v1";
-    function launchConfetti() {
+    const seenVersionKey = "awareness-dudu.seenVersion.v1";
+    function launchConfetti(onComplete) {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -3678,7 +3703,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       function draw(now) {
         start ??= now;
         const elapsed = (now - start) / 1000;
-        if (elapsed >= 2.65 || !canvas.isConnected) return stop();
+        if (elapsed >= 2.65) {
+          stop();
+          onComplete?.();
+          return;
+        }
+        if (!canvas.isConnected) return stop();
         ctx.clearRect(0, 0, width, height);
         for (const p of pieces) {
           const t = elapsed - p.delay;
@@ -3714,12 +3744,15 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         let stop;
         const frame = window.requestAnimationFrame(() => {
           if (played.current === version) return;
-          played.current = version;
           try {
             if (window.localStorage.getItem(confettiKey) === version) return;
-            window.localStorage.setItem(confettiKey, version);
           } catch {}
-          stop = launchConfetti();
+          played.current = version;
+          stop = launchConfetti(() => {
+            try {
+              window.localStorage.setItem(confettiKey, version);
+            } catch {}
+          });
         });
         return () => {
           window.cancelAnimationFrame(frame);
@@ -3905,15 +3938,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       R.useEffect(() => {
         if (!data?.pluginVersion) return;
         try {
-          const seenKey = "awareness.seenVersion.v1";
-          const seen = window.localStorage.getItem(seenKey);
+          const seen = window.localStorage.getItem(seenVersionKey);
           if (seen && seen !== data.pluginVersion && data.pluginNotes) {
             setWhatsNew({
               version: data.pluginVersion,
               notes: data.pluginNotes,
             });
           } else if (!seen) {
-            window.localStorage.setItem(seenKey, data.pluginVersion);
+            window.localStorage.setItem(seenVersionKey, data.pluginVersion);
           }
         } catch {}
       }, [data?.pluginVersion, data?.pluginNotes]);
@@ -3921,7 +3953,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         try {
           if (whatsNew?.version) {
             window.localStorage.setItem(
-              "awareness.seenVersion.v1",
+              seenVersionKey,
               whatsNew.version,
             );
           }
@@ -4026,20 +4058,37 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 "aria-haspopup": "dialog",
                 "aria-label": "自定义显示模块",
               }),
-              button(
-                updateState.info?.hasUpdate
-                  ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
-                  : "更新",
-                () => {
-                  setUpdateOpen(true);
-                  if (!updateState.applying && !updateState.checking) checkForUpdate();
-                },
-                {
-                  className: "cfUpdateBtn",
-                  "aria-haspopup": "dialog",
-                  "aria-label": "检查并一键更新插件",
-                },
-              ),
+              updateState.done?.needsRestart
+                ? button(
+                    ["重启生效", h("span", { key: "dot", className: "cfUpdateDot" })],
+                    () => {
+                      try {
+                        const v = updateState.done?.version;
+                        if (v && window.localStorage.getItem(confettiKey) === v) {
+                          window.localStorage.setItem(seenVersionKey, v);
+                        }
+                      } catch {}
+                      window.location.reload();
+                    },
+                    {
+                      className: "cfUpdateBtn",
+                      "aria-label": "立即刷新以启用新版本",
+                    },
+                  )
+                : button(
+                    updateState.info?.hasUpdate
+                      ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
+                      : "更新",
+                    () => {
+                      setUpdateOpen(true);
+                      if (!updateState.applying && !updateState.checking) checkForUpdate();
+                    },
+                    {
+                      className: "cfUpdateBtn",
+                      "aria-haspopup": "dialog",
+                      "aria-label": "检查并一键更新插件",
+                    },
+                  ),
               button(
                 "刷新 ↻",
                 () => {
