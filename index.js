@@ -9,7 +9,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import lunar from "lunar-javascript";
@@ -257,13 +257,29 @@ export function store(vault, dir) {
   async function state() {
     const date = today();
     const obs = await resolveObsidian();
-    const { total, invalid, current, daily } = obs
+    const { total: rawTotal, invalid, current, daily } = obs
       ? await scanObsidian(obs.folder, date)
       : await scanLocal(date);
+    const cfg = readLocalConfig(await optional(configFile));
+    const bowOffset = Number.isSafeInteger(cfg.bowOffset) ? cfg.bowOffset : 0;
+    const total = Math.max(0, rawTotal + bowOffset);
     let sum = 0;
-    const history = [...daily.keys()]
+    const rawHistory = [...daily.keys()]
       .sort()
       .map((day) => [day, (sum += daily.get(day))]);
+    let history;
+    if (bowOffset === 0) {
+      history = rawHistory;
+    } else if (total === 0) {
+      history = [];
+    } else if (rawHistory.length === 0) {
+      history = [[date, total]];
+    } else {
+      history = rawHistory
+        .map(([day, val]) => [day, Math.max(0, val + bowOffset)])
+        .filter(([, val]) => val > 0);
+      if (!history.length) history = [[date, total]];
+    }
     const days = new Set(JSON.parse((await optional(reading)) ?? "[]"));
     const readDays = [...days].sort();
     let layout;
@@ -332,6 +348,49 @@ export function store(vault, dir) {
         const days = new Set(JSON.parse(before ?? "[]"));
         if (!days.has(date))
           await save(reading, before, JSON.stringify([...days, date]));
+        return;
+      }
+      if (body.kind === "setBowTotal") {
+        const target = body.amount;
+        if (!Number.isSafeInteger(target) || target < 0 || target > 999999999)
+          throw new Conflict("请输入 0 到 999,999,999 之间的整数");
+        await mkdir(dir, { recursive: true });
+        const obs = await resolveObsidian();
+        const cfgBefore = await optional(configFile);
+        const cfg = readLocalConfig(cfgBefore);
+        const oldOffset = Number.isSafeInteger(cfg.bowOffset) ? cfg.bowOffset : 0;
+        const scan = obs
+          ? await scanObsidian(obs.folder, date)
+          : await scanLocal(date);
+        const currentTotal = Math.max(0, scan.total + oldOffset);
+        if (body.expected !== undefined && body.expected !== currentTotal)
+          throw new Conflict("累计次数已变化，请刷新核对");
+
+        let rawTotal = scan.total;
+        if (!obs) {
+          const bowsBefore = await optional(bowsFile);
+          const map = readLocalBows(bowsBefore);
+          const todayCount = Number(map[date]) || 0;
+          if (target === 0 && Object.keys(map).length > 0) {
+            await save(bowsFile, bowsBefore, "{}");
+            rawTotal = 0;
+          } else if (target < todayCount) {
+            map[date] = target;
+            await save(bowsFile, bowsBefore, JSON.stringify(map, null, 2));
+            rawTotal = rawTotal - todayCount + target;
+          }
+        }
+
+        const nextOffset = target - rawTotal;
+        if (nextOffset === 0) {
+          if (Object.hasOwn(cfg, "bowOffset")) {
+            delete cfg.bowOffset;
+            await save(configFile, cfgBefore, JSON.stringify(cfg, null, 2));
+          }
+        } else {
+          cfg.bowOffset = nextOffset;
+          await save(configFile, cfgBefore, JSON.stringify(cfg, null, 2));
+        }
         return;
       }
       const amount = body.amount;
@@ -546,8 +605,65 @@ export async function checkUpdate(dir = pluginDir) {
     latestNotes: typeof remote.notes === "string" ? remote.notes : "",
     source,
     ref,
+    lockRef: /^[a-f0-9]{40}$/.test(manifestRef) ? manifestRef : null,
     remote,
   };
+}
+
+export async function syncPnpmLockfile(dir, pkgName, commitSha, newVersion) {
+  if (!/^[a-f0-9]{40}$/.test(commitSha || "") || !/^\d+\.\d+\.\d+$/.test(newVersion || ""))
+    return false;
+  const nmDir = resolve(dir, "..");
+  if (basename(nmDir) !== "node_modules") return false;
+  const profileDir = resolve(nmDir, "..");
+  const lockPath = join(profileDir, "pnpm-lock.yaml");
+  const lockRaw = await optional(lockPath);
+  if (!lockRaw) return false;
+
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const baseUrl = `https://codeload.github.com/${UPDATE_REPO}/tar.gz/`;
+  const pkgPrefix = `${pkgName}@${baseUrl}`;
+  const pkgMatch = lockRaw.match(new RegExp(`${esc(pkgPrefix)}([a-f0-9]{40}):`));
+  if (!pkgMatch) return false;
+  const oldSha = pkgMatch[1];
+  if (oldSha === commitSha) return true;
+
+  const tarballBuf = await fetchWithTimeout(`${baseUrl}${commitSha}`, 15000);
+  const integrity = "sha512-" + createHash("sha512").update(tarballBuf).digest("base64");
+  const oldUrl = baseUrl + oldSha;
+  const newUrl = baseUrl + commitSha;
+
+  let nextLock = lockRaw;
+  nextLock = nextLock.replace(
+    new RegExp(`(^\\s+${esc(pkgName)}:\\r?\\n\\s+specifier:[^\\r\\n]+\\r?\\n\\s+version:\\s*)${esc(oldUrl)}`, "m"),
+    `$1${newUrl}`,
+  );
+  nextLock = nextLock.replace(
+    new RegExp(
+      `(^[ \\t]+${esc(pkgPrefix)})${esc(oldSha)}(:\\r?\\n[ \\t]+resolution:\\s*\\{[^\\r\\n]*?integrity:\\s*)sha512-[A-Za-z0-9+/=]+([^\\r\\n]*?tarball:\\s*)${esc(oldUrl)}(\\}[^\\r\\n]*\\r?\\n[ \\t]+version:\\s*)\\d+\\.\\d+\\.\\d+`,
+      "m",
+    ),
+    `$1${commitSha}$2${integrity}$3${newUrl}$4${newVersion}`,
+  );
+  nextLock = nextLock.replace(
+    new RegExp(`(^[ \\t]+${esc(pkgPrefix)})${esc(oldSha)}(:)`, "m"),
+    `$1${commitSha}$2`,
+  );
+
+  if (nextLock === lockRaw) return false;
+  const lockTmp = lockPath + "." + randomUUID() + ".tmp";
+  await writeFile(lockTmp, nextLock, { mode: 0o600 });
+  await rename(lockTmp, lockPath);
+
+  const modulesPath = join(nmDir, ".modules.yaml");
+  const modulesRaw = await optional(modulesPath);
+  if (modulesRaw && modulesRaw.includes(pkgPrefix + oldSha)) {
+    const nextModules = modulesRaw.replaceAll(pkgPrefix + oldSha, pkgPrefix + commitSha);
+    const modTmp = modulesPath + "." + randomUUID() + ".tmp";
+    await writeFile(modTmp, nextModules, { mode: 0o644 });
+    await rename(modTmp, modulesPath);
+  }
+  return true;
 }
 
 let updateRunning = false;
@@ -604,6 +720,14 @@ export async function applyUpdate(dir = pluginDir) {
     for (const item of staged) {
       await rename(item.tmp, item.dest);
     }
+
+    // Best-effort sync DSH pnpm-lock.yaml so installing other plugins won't revert this update
+    await syncPnpmLockfile(
+      dir,
+      "dsh-plugin-" + name,
+      info.lockRef,
+      remote.version || info.latestVersion,
+    ).catch(() => {});
 
     return {
       ok: true,
@@ -687,7 +811,7 @@ export function apply(ctx, config = {}) {
               result = {
                 ...(await db.state()),
                 pluginReleases: recentReleases(local),
-                pluginVersion: local.version || "1.4.7",
+                pluginVersion: local.version || "1.4.8",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {

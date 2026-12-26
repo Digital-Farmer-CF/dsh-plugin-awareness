@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyUpdate, checkUpdate, name } from "../index.js";
+import { applyUpdate, checkUpdate, name, syncPnpmLockfile } from "../index.js";
 
 const branch = name === "awareness" ? "main" : name.slice("awareness-".length);
 const commit = "a".repeat(40);
@@ -95,4 +95,70 @@ test("fill missing history from the installed manifest without repeating version
   const { releases } = await checkUpdate(dir);
   assert.deepEqual(releases.map(item => item.notes), ["new", "installed", "older"]);
   assert.equal(releases[2].updatedAt, "2026-12-26T01:00:00Z");
+});
+
+test("syncPnpmLockfile updates only the target plugin entry and .modules.yaml", async (t) => {
+  const profileDir = await mkdtemp(join(tmpdir(), "awareness-lock-"));
+  t.after(() => rm(profileDir, { recursive: true, force: true }));
+  const nmDir = join(profileDir, "node_modules");
+  const pkgName = "dsh-plugin-" + name;
+  const siblingName = pkgName === "dsh-plugin-awareness" ? "dsh-plugin-awareness-dudu" : "dsh-plugin-awareness";
+  const pluginPath = join(nmDir, pkgName);
+  await mkdir(pluginPath, { recursive: true });
+
+  const oldSha = "1".repeat(40);
+  const siblingSha = "2".repeat(40);
+  const newSha = "3".repeat(40);
+  const baseUrl = "https://codeload.github.com/Digital-Farmer-CF/dsh-plugin-awareness/tar.gz/";
+  const fakeTarball = Buffer.from("tarball-bytes-v1.4.8");
+  const expectedIntegrity = "sha512-" + createHash("sha512").update(fakeTarball).digest("base64");
+
+  t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(String(url), baseUrl + newSha);
+    return new Response(fakeTarball);
+  });
+
+  const lockfile = `lockfileVersion: '9.0'
+
+importers:
+  .:
+    dependencies:
+      ${pkgName}:
+        specifier: github:Digital-Farmer-CF/dsh-plugin-awareness
+        version: ${baseUrl}${oldSha}
+      ${siblingName}:
+        specifier: github:Digital-Farmer-CF/dsh-plugin-awareness#dudu
+        version: ${baseUrl}${siblingSha}
+
+packages:
+  ${pkgName}@${baseUrl}${oldSha}:
+    resolution: {gitHosted: true, integrity: sha512-OLDHASH==, tarball: ${baseUrl}${oldSha}}
+    version: 1.4.0
+
+  ${siblingName}@${baseUrl}${siblingSha}:
+    resolution: {gitHosted: true, integrity: sha512-SIBLINGHASH==, tarball: ${baseUrl}${siblingSha}}
+    version: 1.4.7
+
+snapshots:
+  ${pkgName}@${baseUrl}${oldSha}: {}
+  ${siblingName}@${baseUrl}${siblingSha}: {}
+`;
+  await writeFile(join(profileDir, "pnpm-lock.yaml"), lockfile);
+  await writeFile(
+    join(nmDir, ".modules.yaml"),
+    `hoistedLocations:\n  "${pkgName}@${baseUrl}${oldSha}":\n    - node_modules/${pkgName}\n  "${siblingName}@${baseUrl}${siblingSha}":\n    - node_modules/${siblingName}\n`,
+  );
+
+  assert.equal(await syncPnpmLockfile(pluginPath, pkgName, newSha, "1.4.8"), true);
+  const updatedLock = await readFile(join(profileDir, "pnpm-lock.yaml"), "utf8");
+  assert.ok(!updatedLock.includes(oldSha));
+  assert.ok(updatedLock.includes(newSha));
+  assert.ok(updatedLock.includes(expectedIntegrity));
+  assert.ok(updatedLock.includes("version: 1.4.8"));
+  assert.ok(updatedLock.includes(siblingSha));
+  assert.ok(updatedLock.includes("sha512-SIBLINGHASH=="));
+
+  const updatedMod = await readFile(join(nmDir, ".modules.yaml"), "utf8");
+  assert.ok(updatedMod.includes(`${pkgName}@${baseUrl}${newSha}`));
+  assert.ok(updatedMod.includes(`${siblingName}@${baseUrl}${siblingSha}`));
 });
