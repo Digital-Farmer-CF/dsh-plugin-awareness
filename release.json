@@ -1,11 +1,16 @@
 {
-  "version": "1.4.7",
+  "version": "1.4.8",
   "branch": "jiuba",
-  "revision": "6ee6e2a34ec496202dfd7ba79a9eb9af513918a3",
-  "updatedAt": "2026-12-26T03:08:15.098Z",
-  "buildTime": "2026-12-26T03:08:15.098Z",
-  "notes": "更新成功后，送你一场彩纸礼炮。",
+  "revision": "e94f770a3660eeb0dc3cb253d11d8c0dd5b80da6",
+  "updatedAt": "2026-12-26T05:36:05.419Z",
+  "buildTime": "2026-12-26T05:36:05.419Z",
+  "notes": "计次打卡树支持直接修改或重置累计次数；精简寺庙卡片，修复进殿计数不同步与安装其他插件导致版本回退的问题。",
   "history": [
+    {
+      "version": "1.4.7",
+      "updatedAt": "2026-12-26T03:08:15.098Z",
+      "notes": "更新成功后，送你一场彩纸礼炮。"
+    },
     {
       "version": "1.4.6",
       "updatedAt": "2026-12-26T02:56:47.093Z",
@@ -20,19 +25,14 @@
       "version": "1.4.4",
       "updatedAt": "2026-12-26T02:36:30.900Z",
       "notes": "· 优化界面与排版，精简页面文字。\n· 全新的森林成长机制，从一株小树苗开始，慢慢拥有一片森林。\n· 简化打卡树设置，支持自由命名，树木自动成长。\n· 优化宠物互动，食碗空了，小家伙会主动提醒你添粮。\n· 订阅日历新增 10 家常用银行及安逸花图标。\n· 修复部分交互与显示问题。"
-    },
-    {
-      "version": "1.4.3",
-      "updatedAt": "2026-12-25T18:33:04.279Z",
-      "notes": "· 订阅挂历账单支持本地持久化保存，不再丢失\n· 各分支插件配置与数据完全隔离，互不干扰\n· 支持本机配置文件关联 Obsidian 笔记库"
     }
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "42ae410098ac8fa2a94fcc4f47158b5bfdb0243a9491398bbdcefa18e3a4876a",
+    "client.js": "bbdc7a7191944da0cd531d80130429f4ee98d0d60e1f8a3fdf940d65b81ab9b4",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "4d2c30c350e15a7e64083315f58920d023b53211c26a1c668b17d453670ba02c",
-    "package.json": "6865a4a0a3a5d5cd2fbd5099258d3033e1ff3bab624b6a0389f5620867b2989d",
+    "index.js": "0f87744c4d2e861136eb3193a88975a0e7de4ec0e267a3baf2ff753fad6c57e2",
+    "package.json": "900113562c62ac57c69d5c4bdf5c3e5418e6ac0dcfc9ec73d37d900f4959febc",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
