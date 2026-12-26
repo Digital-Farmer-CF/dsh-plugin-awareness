@@ -1,11 +1,16 @@
 {
-  "version": "1.4.13",
+  "version": "1.4.14",
   "branch": "main",
-  "revision": "05e8ec2315b098e3406faee44ea898117c904265",
-  "updatedAt": "2026-12-26T08:10:21.621Z",
-  "buildTime": "2026-12-26T08:10:21.621Z",
-  "notes": "· 修复 Mac 上点击「重启 DSH」后应用退出却没有重新打开的问题，启动失败时自动重试一次\n· 修复更新后只显示「如何重启」的问题，后台切换期间点击重启会等待新版就绪",
+  "revision": "a49896572a7cf8b82bd099bbc4a8faf6d6bbc876",
+  "updatedAt": "2026-12-26T10:19:59.966Z",
+  "buildTime": "2026-12-26T10:19:59.966Z",
+  "notes": "1.去掉AI字体\n2.增加卡片动效\n3.增加浇水动效",
   "history": [
+    {
+      "version": "1.4.13",
+      "updatedAt": "2026-12-26T08:10:21.621Z",
+      "notes": "· 修复 Mac 上点击「重启 DSH」后应用退出却没有重新打开的问题，启动失败时自动重试一次\n· 修复更新后只显示「如何重启」的问题，后台切换期间点击重启会等待新版就绪"
+    },
     {
       "version": "1.4.12",
       "updatedAt": "2026-12-26T07:47:05.990Z",
@@ -64,10 +69,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "dfb625f1c77a9ee92e242fe40dc93153cef560cc39a13063ed9422667efef291",
+    "client.js": "0ecb599d11468077dbc93e582af7eb714cadc75975c97ffec26a4d11ba9ba92d",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
     "index.js": "e7bfb1b469f353f0e9dc4d72b844cfa996e9431d9f6367c0572eb29408aac933",
-    "package.json": "156690d004db2679e3858d79ecf3a9dd2dbe651b499b9ac94938f91ea165048d",
+    "package.json": "11bad1509457942a4b2042644467165c4b1254aa0e69e000cc2b969d279837e0",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
