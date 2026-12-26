@@ -1671,10 +1671,102 @@ window.__ModuleLoader__.load({
       ], () => change(t => t + 1), { className: "cfCycleTip", title: "换一句" });
     }
 
+    // Work from the calendar's ISO date, including when the device is in another time zone.
+    const cycleOffset = (iso, days) => new Date(Date.parse(iso) + days * 86400000).toISOString().slice(0, 10);
+    function CycleDates({ date, start, end, setStart, setEnd, picker, show }) {
+      const { ending, cursor } = picker;
+      const month = cursor.slice(0, 7);
+      const [y, m] = month.split("-").map(Number);
+      const first = month + "-01";
+      const offset = (new Date(first).getUTCDay() + 6) % 7;
+      const grid = R.useRef(null);
+      const focusDay = R.useRef(false);
+      R.useLayoutEffect(() => {
+        if (focusDay.current) {
+          grid.current.querySelector('[tabindex="0"]')?.focus();
+          focusDay.current = false;
+        }
+      }, [cursor]);
+      const allowed = day => day <= date && (!ending || day >= start);
+      function choose(day) {
+        if (!allowed(day)) return;
+        if (ending) setEnd(day);
+        else {
+          setStart(day);
+          if (end && day > end) setEnd("");
+        }
+        show({ ending, cursor: day });
+      }
+      function moveMonth(step) {
+        const target = new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 10);
+        const last = new Date(Date.UTC(y, m + step, 0)).toISOString().slice(0, 10);
+        if (target > date || (ending && last < start)) return null;
+        const sameDay = target.slice(0, 8) + cursor.slice(8);
+        const day = sameDay > last ? last : sameDay;
+        return day > date ? date : ending && day < start ? start : day;
+      }
+      function navigate(e) {
+        const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        let next;
+        if (delta) next = cycleOffset(cursor, delta);
+        else if (e.key === "PageUp" || e.key === "PageDown") next = moveMonth(e.key === "PageUp" ? -1 : 1);
+        else return;
+        e.preventDefault();
+        if (next && allowed(next)) {
+          focusDay.current = true;
+          show({ ending, cursor: next });
+        }
+      }
+      const arrow = d => svg("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none",
+        stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
+        svg("path", { d }));
+      function nav(step) {
+        const next = moveMonth(step);
+        return button(arrow(step < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"),
+          () => show({ ending, cursor: next }), { disabled: !next, "aria-label": step < 0 ? "上个月" : "下个月" });
+      }
+      function field(isEnd, value) {
+        const label = isEnd ? "结束日期 · 可选" : "开始日期";
+        const display = value && (value.slice(0, 4) === date.slice(0, 4) ? shortDate(value) : value.replaceAll("-", "/"));
+        return button(h("span", null, small(label), display || "未结束"),
+          () => show({ ending: isEnd, cursor: value || start }), {
+            className: "cfDateField", "aria-pressed": ending === isEnd, "data-value": value,
+          });
+      }
+      return div("cfDates",
+        div("cfDateFields", field(false, start), arrow("M3 12h17m-6-6 6 6-6 6"),
+          div("cfDateEnd", field(true, end), end && button("×", () => {
+            setEnd("");
+            show({ ending: true, cursor: start });
+          }, { className: "cfDateClear", "aria-label": "清除结束日期", title: "清除结束日期" }))),
+        div("cfDateMonth",
+          h("strong", { "aria-live": "polite" }, y + "年" + m + "月"),
+          h("small", { "aria-live": "polite" }, end ? "共 " + ((Date.parse(end) - Date.parse(start)) / 86400000 + 1) + " 天" : "进行中"),
+          nav(-1), nav(1)),
+        div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, w))),
+        h("div", { className: "cfDateGrid", ref: grid, role: "group", "aria-label": ending ? "选择结束日期" : "选择开始日期" },
+          ...buildMonthGrid(y, m).cells.map(({ day, outside }, i) => {
+            const iso = cycleOffset(first, i - offset);
+            const edge = iso === start || iso === end;
+            const range = end && iso >= start && iso <= end;
+            return button(h("span", null, day), () => choose(iso), {
+              key: iso, disabled: !allowed(iso), tabIndex: iso === cursor ? 0 : -1, onKeyDown: navigate,
+              className: "cfDateDay" + (outside ? " outside" : "") + (range ? " range" : "") +
+                (iso === start ? " start" : "") + (iso === end ? " end" : ""),
+              "aria-current": iso === date ? "date" : undefined, "aria-pressed": edge, "aria-label": iso,
+            });
+          })),
+        div("cfDateQuick", ...[["今天", 0], ["昨天", 1], ["前天", 2], ["一周前", 7]].map(([label, ago]) => {
+          const iso = cycleOffset(date, -ago);
+          return button(label, () => choose(iso), { key: label, disabled: !allowed(iso) });
+        })));
+    }
+
     function CycleEditor({ date, initial, ending, calendar, close, saved }) {
       const [original, choose] = R.useState(initial);
       const [start, setStart] = R.useState(initial.start);
       const [end, setEnd] = R.useState(ending ? date : initial.end || "");
+      const [picker, show] = R.useState({ ending: !!ending, cursor: ending ? date : initial.start });
       const [length, setLength] = R.useState(calendar.length);
       const [duration, setDuration] = R.useState(calendar.duration);
       const [predict, setPredict] = R.useState(calendar.predict);
@@ -1685,6 +1777,7 @@ window.__ModuleLoader__.load({
         choose(record);
         setStart(record.start);
         setEnd(record.end || "");
+        show({ ending: false, cursor: record.start });
         setConfirm(false);
         warn("");
       }
@@ -1706,8 +1799,8 @@ window.__ModuleLoader__.load({
           busy(false);
         }
       }
-      const field = (label, type, value, set, options) => h("label", null, label,
-        h("input", { type, value, onChange: e => set(e.target.value), ...options }));
+      const numberField = (label, value, set, options) => h("label", null, label,
+        h("input", { type: "number", value, onChange: e => set(e.target.value), ...options }));
       const editing = calendar.records.includes(original);
       return h(Dialog, { title: editing ? "修改经期" : "记录经期", close: () => !saving && close() },
         h("form", { className: "cfCycleForm", onSubmit: e => {
@@ -1715,15 +1808,13 @@ window.__ModuleLoader__.load({
           if (!confirm) saveRecord(false);
         } },
           h("fieldset", { disabled: saving },
-            div("cfCycleFields",
-              field("开始日期", "date", start, setStart, { max: date, required: true }),
-              field("结束日期（可选）", "date", end, setEnd, { min: start, max: date })),
+            h(CycleDates, { date, start, end, setStart, setEnd, picker, show }),
             h("label", { className: "cfCycleToggle" },
               h("input", { type: "checkbox", checked: predict, onChange: e => setPredict(e.target.checked) }),
               "推算周期阶段"),
             predict && div("cfCycleFields",
-              field("平均周期（天）", "number", length, setLength, { min: 17, max: 90, required: true }),
-              field("通常经期（天）", "number", duration, setDuration, { min: 1, max: Number(length) - 1, required: true })),
+              numberField("平均周期（天）", length, setLength, { min: 17, max: 90, required: true }),
+              numberField("通常经期（天）", duration, setDuration, { min: 1, max: Number(length) - 1, required: true })),
             small(predict
               ? "周期按两次月经首日的间隔计算。周期不规律时可关闭推算。"
               : "只记录实际经期，不推算其他阶段。"),
@@ -2438,6 +2529,41 @@ body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff
 .cfCyclePick.cfPetPick{align-items:center;margin:0;padding:10px 14px}
 .cfCyclePick small{margin-right:auto}
 .cf .cfCycleEnd{color:var(--green);font-size:12px}
+.cfCycle .cfDialog{width:min(492px,94vw);padding:clamp(14px,4vw,22px)}
+.cfDates{--wash:color-mix(in srgb,var(--rose) 14%,transparent);font-variant-numeric:tabular-nums}
+.cfDateFields{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center}
+.cfDateFields>svg{justify-self:center;color:var(--muted)}
+.cf .cfDateField{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:13px;background:var(--glass-pill);border:1px solid var(--line);font-weight:550;font-size:16px}
+.cfDateField small{display:block;font-weight:400;margin-bottom:2px}
+.cf .cfDateField[aria-pressed=true]{background:var(--wash);color:var(--rose);border-color:color-mix(in srgb,var(--rose) 50%,transparent)}
+.cfDateField[aria-pressed=true] small{color:inherit}
+.cfDateEnd{position:relative}
+.cf .cfDateClear{position:absolute;right:3px;bottom:6px;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:18px}
+.cfDateMonth{display:flex;align-items:center;gap:6px;margin:10px 0 5px}
+.cfDateMonth strong{font-size:16px;font-weight:600}
+.cfDateMonth small{margin-right:auto}
+.cf .cfDateMonth button{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--rose)}
+.cf .cfDates button:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 41%,transparent)}
+.cf .cfDateMonth button:enabled:hover,.cf .cfDateClear:hover{background:var(--glass-pill)}
+.cfDates .cfCalWk{margin:0 0 4px;font-size:12px}
+.cfDateGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.cf .cfDateDay{display:grid;place-items:center;position:relative;isolation:isolate;height:clamp(35px,4.7vh,41px);font-size:15px}
+.cfDateDay.outside{color:var(--muted)}
+.cfDateDay.range:before{content:"";position:absolute;inset:calc(50% - 15px) 0;z-index:-1;background:var(--wash)}
+.cfDateDay.start:before{left:50%}
+.cfDateDay.end:before{right:50%}
+.cfDateDay:nth-child(7n+1):before{border-radius:18px 0 0 18px}
+.cfDateDay:nth-child(7n):before{border-radius:0 18px 18px 0}
+.cfDateDay span{display:grid;place-items:center;width:min(34px,9vw);aspect-ratio:1;border-radius:50%}
+.cfDateDay[aria-current=date] span,.cfDateDay:enabled:hover span{box-shadow:inset 0 0 0 1px var(--rose);color:var(--rose)}
+.cf .cfDateDay[aria-pressed=true] span{background:var(--rose);color:var(--paper);font-weight:650}
+.cfDateQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.cf .cfDateQuick button{color:var(--rose);font-size:13px;background:var(--glass-pill);border:1px solid var(--line);border-radius:11px;min-height:35px}
+.cf .cfDateQuick button:enabled:hover{background:var(--wash)}
+.cfDates button:focus-visible{outline:2px solid var(--rose);outline-offset:1px}
+.cfDates .cfDateDay:focus-visible{outline:none}
+.cfDates .cfDateDay:focus-visible span{outline:2px solid var(--rose);outline-offset:1px}
+@media(max-width:400px){.cfDateFields{grid-template-columns:1fr 22px 1fr}.cf .cfDateField{padding:8px;font-size:14px}.cf .cfDateClear{right:0;bottom:3px}.cf .cfDateDay{font-size:14px}}
 .cfCycleForm fieldset{border:0;min-width:0;padding:0;margin:20px 0 0;display:grid;gap:16px}
 .cfCycleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cfCycleForm label{font-size:13px;display:flex;align-items:center;gap:8px}
@@ -2452,7 +2578,8 @@ body[data-ds-dark-theme] .cfCycleFields input{color-scheme:dark}
 .cf .cfCycleRemove{color:#bb3757;font-size:13px}
 body[data-ds-dark-theme] .cf .cfCycleRemove{color:#ff92ad}
 @container(max-width:335px){.cfCycle .cfCalPage{padding-inline:11px}.cf .cfCycleTitle{font-size:14px}.cfCycle .cfCalCtrls{gap:1px}}
-@media(max-width:500px){.cfCycleFields{grid-template-columns:1fr}}
+@media(max-width:500px),(max-height:810px){.cfCycleForm fieldset{margin-top:12px;gap:11px}.cfCycleForm label{gap:5px}.cfDateMonth{margin-top:6px}.cf .cfDateDay{height:35px}}
+@media(max-width:310px){.cfCycleFields{grid-template-columns:1fr}.cf .cfDateField{font-size:12px}.cfDateField small{font-size:11px}}
 .cfCalDeck{position:relative;padding-top:9px;flex:1;display:flex;flex-direction:column}
 .cfCalRings{position:absolute;top:0;left:28px;right:28px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
 .cfCalRing{position:relative;width:8px;height:18px;display:flex;flex-direction:column;align-items:center}
