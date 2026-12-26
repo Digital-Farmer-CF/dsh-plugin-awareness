@@ -1476,11 +1476,7 @@ window.__ModuleLoader__.load({
         ),
         div(
           "cfGround cfRow",
-          small(
-            bows.total
-              ? "累计礼佛 " + bows.total + " 拜 · 2.5D 朝圣与宠物伴行"
-              : "2.5D 绘本贡噶寺 · 点寺庙或按钮入殿拜拜",
-          ),
+          bows.total ? small("累计 " + bows.total + " 拜") : div(""),
           button("进殿拜拜", enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -1496,6 +1492,7 @@ window.__ModuleLoader__.load({
       alipay: "data:image/webp;base64,UklGRiwGAABXRUJQVlA4ICAGAAAQIACdASpgAGAAPjEWiUMiISEWqiT0IAMEtABpkKC/K/xm1wTkX4tftj/nfkTrL8v+835M8SGb/pr/IfbB7wP4B7IPty9wD9Ef65/M+tX5gP5R/U/+j/gPfa/gHqr9AD+x/2j0GvYA9AD+F/8D0rP2U+DL9qP2N9nj/y3nx+c6L/zyf9/oM5b/jMli+bf7b8seZjtjeQshR+oZ9AegD6I9g7+R/2f/nGxfCg3LMBIceZVDCamu6qP1mDrfA+RoHLr1b8IUr5eOjaVh+oRpCREv/01v+7YyE6fi0WGd9VckSkOU6rBHM02q326H3m/zMlz1jtTeKbWH68CqnIUoQa1HKyxhBDhEy/QAAP7wUxRRfgAbr+4wVSeyVxx80GAAQXopfwvVb/4kf2n+30qN/XV9vxMbxDPLs6l1ttU/VQ4atgssimrRTivCoSl+wDKGWuMuyVcEOKz/2ffpIzgxmbF75YNlRbQvYwp3iPwI+Pg3meKZNmLXhjIUxpolgtLIYKJejjKBKznJz/xh+0PB743V/BgjttfpH+YjbV/pdZC35Rbo7ef+i60xMX7zgWJ59BHjYwcAVx9Lp6dEUBd7U1UfXWRYJgEFklKx1A/4Oep4UfWVO+NQE/qZLS/e5/+biMJBINEIUb/3Ey2BGd8yJ//ZiP59jYC3a0rruKIqJ+5t+oJ1wJ/YXWAoYdzbmJNsbC1yg8AE1M0IzKTm/FTfJQx8n/7pUXEv+p2c3xGqW6o87Ozy7yw8WNoLQXbPlNXxNNa5hLvd9xs7h0a8Uf+dj7upqYPhVTuv/A7MmC0mvaWF1//ZQenb24A+EEC6rH9Och2WpgHebJMWQ60dcKGOTjr7rnfZcbP6RvJmEYZfwFcw7hLEHQ8QtoPuHmn4EwrKG5MDNn4o6kSv2EmxmV5ihKYvvpEl05qB4Nqs9BLtIlgSfFHJx3Sa8BJN9vmgpVE/DMiQrNzQ9XjkMM380/9e8S/v3aYe9+QQB7V4qDmrp3JeNcN7vJQhO/CQ5uFDgWz5dBv8cndItOzzgq2a3//j9kVzPsszr/7yUZXEnuZsa79/kx2PFfuFptgHjr3ie9GurF67ADrhT7rppoG4ZYoMqYv+zyLeS7GrdwDX+e3mKm8ZMvvc8PjnARbkMgTNB11ZF50M6YAYy6jat9yZUyd82/cfAxhtd/9igujbj3R4sCGviyxiwDfEz5DBl1GmKozXhqE7WZfbaKZRkD6+FwjeElFsv50R5yxiW5jfXTxHyrdAs9pFWVHg6MGsE7aaCJ+7eprh2dpmoK7qNe789WqqcVKd3ZAYKASabHCrlIoTFFKssao2CudOh8gA2XXlLlAZ6qP0k0NtfHA+15cGw8vF+kYw0cEUvlls+yz/JXlyO9WX8yn5HwIVnmOqBUOSn8H/ejh//qSRVa/IsvZ36iRkgvxyYbcIJa58oC9RhA5ezNvoOO5JxVBP5mrmoIo5QUY88HNnEAN8GtTZNAuZViBDjOnDEgTv/KvGR1d6/I9G8y+Mdn6n52ypHKzHZDtTBDhfs46Hl8KsPAXxn0rPzDNMTwc+NHXd7IpZsjy8mXxCWcVVzbtOh1cPLgAJua/KI4QcUz+v1Vv34uPJsDWjdwT3DOlLnPPsPopmK+lby8lRwdmi10+x4ZCPTdxEOEBcEVOCelWp/kHOuj8i2v5G+PIXRi4F0vYge5BXqj3vyoEUMTNdYEsPs+otd1fGXoEZWwV3uiAnRCxynT39uE9msFykhG9opLTxiEEf+oLaKXnGDYpCOCkV2N5qTfyHkcly1owQ8y5Jhg8xkJAFBByQeoPzE0G/8GKApzVRAHT6V15kOXq3fiDidj88OW/34tx/rF3s/C9NbJg8Ey+vi96tX+dp/NHAgQRVwWxoe0ADyNwfRWNqdkDWVWTowOYUQ36h3uBxCJC38MZgHyDovJe07U+/fkS4DM5bHjIUtm9MAEmlaS8nESYP8MwqQaqNpnXeRXF+yEXkA76X5jmE62CIYKbOt/xlChGOlS8g1dKuXHrBbIWV3+Z0dpkTDxFGLJU1yoJWp5qBRTkVDynBZL6/PMG9Bqgbiy6KcwUPNqtgJAAAAAAAAA==",
       gpt: "data:image/webp;base64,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",
       gemini: "data:image/webp;base64,UklGRtoEAABXRUJQVlA4IM4EAADwGwCdASpgAGAAPjEWiEKiISEXi8TYIAMEsgBpkQCe//PPNPqD8z/AH88/YDMOvE/zP/cfzrqAeYB+ln+a/qH9p7Lnmp/YD11fSR6AH82/y3WIegB+qvpqfuB8FH7j/rR7KX/p6wD//oJTVwdu9EYdP2WfgzyH5Gw/61cBh2rv9X6wC0s0RDBFCo/vTbHWjxHf8FqtxEJ6yl74uDzS50pWDbdtxZ4VJYQId446FZDZuW20t5E4dCaKHByQlRfzm0+pXAsM3HUycVu67gd6AR+LvCpWvSg+F0g9CEiDlhBs2HlWysiB/jQAAP7//mJGtuc238cnOi3hST+iD98T0V03vWq5gXPT+6/hn1U0u3aN855V4+Y7sRG/5BzFTFEVAnr/2QGv0+nI7k6h04BcVXNhNxAt5HhV1gzTJ1For4yo5SdqNmQ7rXs4nhWelTryzbEIUisCxVSdTqf69R7svU7gGkj8Csm05KPQdauOW7bnbj+c2rX7dNvkkTSK96TS4r9Asu2vOlVKLjwB5CdWObYwOtl+G1GmOyydnUeGNsOx9TaoYVVjbVaIAGBJAH75CSh6isaKRarGE+GO9xLR98jr/szwCy3Uu/z7yzOWZ//xr1d7kPHhH/+q8fNejnM1CcQXMxBPkJUfSDXHLjLK0uP/DUiOc/vNVJm1vDAjC9nkgFPwAu8870kWVSyQ6/e+uBMp8roJu7XA/AQuwMiEp9VrXNye/h10t5a8vloTllaYCM6i5pcn4Uu9Qaz3YhENsGFHTd5ySdx0UMVykWYJ8gk3AAateNoI/qGT3/nbgI9FU8hPlDaP58tp2+hNLg54cyaiKaidUeEcMfm9TVLLpysN1vlTXh69VWfyyXvCoYL79kBd1Nm/fr4T9APjmn2H7JPMiQ/lCqNnuTp24Ka5Pcn5ZnNJxGSgsInb/xTL4XBW2lk5hRbb08J97YQ9lDnuihI34vhXDFc9ZJQvgWYVndm47zLF4phZl3mxc2LBS2WjaKyqQdz/yb5hqgxECqIlndJGy62m1sNfZ1WBxio8BI3fSvzEsCojxsoqrL1RP/WMNQlLYtrM8dTCYTjOkT9AdHZVgbQV2Odmpr8a79wB5861o4bRZqgnzX0OFUCcJyyyAiLj/rv/z/5jfl5z1Ot+eCnSSPZOjVfV1gV535/RN3pO04DEg7CORHYeBjv84DaMu3Mscim0KMh/plbZGAidXZdfT8S0wY8LRtvGtv07+oC6sXeenKifSif5QjwTIKcTQGA8LCq+dwRb+oaGyJALYeDIeKiKks9fn2F1zbj2MWd/KGBIdRcSDdVjHK4/AbMU0UPBgPfI1yPVWGrRK7hshsQQ8yW8YNlnp5etLSgD1ydmCc6V+Etg6Cvx51p2fihh5zuLC95L+334+nMT6OUA+2tMM4t0Ss//gdPNNXgV1JV1DkQo9xlPpx0cHs/Ysrmmj5HvOHrBkc6SLwvPnE/RruIAp2fNMtZQ6gH7Jnz+TrPv8KX5rP3NRAAcsIQYivi4GPS9lUBMooklparu/PxpKylNSyrRl6DfytB5GS5R79zYsZnSHMa4xOnP3qYJR6LnPKGNHwtr/pvbZ6alAs+ZM4sGvNwYQa2pjPSSe8EYjW4hUgJ/MEr5KJE3ESY1oAA=",
+      anyihua: "data:image/webp;base64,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",
       claude: "data:image/webp;base64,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"
     };
     const iconAlias = {
@@ -1509,11 +1506,55 @@ window.__ModuleLoader__.load({
       ["gemini", "Gemini"],
       ["meituan", "美团"],
       ["alipay", "支付宝"],
+      ["anyihua", "安逸花"],
       ["claude", "Claude"],
-      ["other", "通用"],
     ];
+    let bankCatalogCache = [];
+    let bankIconSrcMap = Object.create(null);
+    let bankLoadPromise = null;
+    const bankListeners = new Set();
+    function ensureBankIcons() {
+      if (bankCatalogCache.length) return Promise.resolve(bankCatalogCache);
+      if (!bankLoadPromise) {
+        bankLoadPromise = fetch(
+          new URL("/api/awareness/sanctuary/bank-icons.json", document.baseURI),
+          { cache: "force-cache" },
+        )
+          .then((r) => (r.ok ? r.json() : []))
+          .then((list) => {
+            if (!Array.isArray(list)) return [];
+            const nextMap = Object.create(null);
+            for (const item of list) {
+              if (item && item.id && item.svg) {
+                nextMap[item.id] =
+                  "data:image/svg+xml;charset=utf-8," +
+                  encodeURIComponent(item.svg);
+              }
+            }
+            bankIconSrcMap = nextMap;
+            bankCatalogCache = list;
+            bankListeners.forEach((fn) => fn());
+            return list;
+          })
+          .catch(() => {
+            bankLoadPromise = null;
+            return [];
+          });
+      }
+      return bankLoadPromise;
+    }
+    function useBankIcons() {
+      const [, bump] = R.useState(0);
+      R.useEffect(() => {
+        const onLoaded = () => bump((n) => n + 1);
+        bankListeners.add(onLoaded);
+        ensureBankIcons();
+        return () => bankListeners.delete(onLoaded);
+      }, []);
+      return bankCatalogCache;
+    }
     function normalizeBill(x, i) {
-      const rawIcon = String(x.icon || "other");
+      const rawIcon = String(x.icon || "icbc");
       return {
         id: String(x.id || "b-" + i),
         name: x.name.trim(),
@@ -1542,9 +1583,9 @@ window.__ModuleLoader__.load({
         window.localStorage.setItem(billsKey, JSON.stringify(list));
       } catch {}
     }
-    function BillIcon({ kind = "other", name = "", size = 28 }) {
+    function BillIcon({ kind = "icbc", name = "", size = 28 }) {
       const resolved = iconAlias[kind] || kind;
-      const src = officialBillIcons[resolved];
+      const src = officialBillIcons[resolved] || bankIconSrcMap[resolved];
       if (src) {
         return h("img", {
           src,
@@ -1628,6 +1669,7 @@ window.__ModuleLoader__.load({
       const [flip, setFlip] = R.useState(null);
       const [hoverBill, setHoverBill] = R.useState(null);
       const [editing, setEditing] = R.useState(null);
+      const bankList = useBankIcons();
       const flipTimer = R.useRef(null);
       R.useEffect(() => () => clearTimeout(flipTimer.current), []);
 
@@ -1842,7 +1884,7 @@ window.__ModuleLoader__.load({
           day,
           amount: "",
           currency: editing.currency === "$" ? "$" : "¥",
-          icon: editing.icon || "other",
+          icon: editing.icon || "icbc",
         };
         setBills((prev) => {
           const exists = prev.some((x) => x.id === item.id);
@@ -1939,6 +1981,20 @@ window.__ModuleLoader__.load({
                   },
                 ),
               ),
+              ...bankList.map((b) =>
+                button(
+                  [
+                    h(BillIcon, { key: "i", kind: b.id, name: b.name, size: 22 }),
+                    h("span", { key: "l" }, b.name),
+                  ],
+                  () => setEditing((x) => ({ ...x, icon: b.id })),
+                  {
+                    key: b.id,
+                    className: "cfBillIconPick",
+                    "aria-pressed": editing.icon === b.id,
+                  },
+                ),
+              ),
             ),
             div(
               "cfRow",
@@ -1946,7 +2002,7 @@ window.__ModuleLoader__.load({
                 ? button("删除此项", () => removeBill(editing.id), {
                     className: "cfBillDel",
                   })
-                : small("每月自动循环"),
+                : div(""),
               button("保存", undefined, {
                 type: "submit",
                 className: "cfWater",
@@ -1963,54 +2019,64 @@ window.__ModuleLoader__.load({
     const css =
       motion +
       `
-.cf{height:100%;overflow:auto;width:100%;--paper:#fff;--ink:#111;--muted:#686868;--line:#e5e5e5;--green:#388253;color-scheme:light;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;container-type:inline-size}
-body[data-ds-dark-theme] .cf{--paper:#000;--ink:#f5f5f5;--muted:#aaa;--line:#2d2d2d;--green:#79be8d;color-scheme:dark}
+.cf{height:100%;overflow:auto;width:100%;position:relative;--paper:#f3f5f9;--ink:#111418;--muted:#606875;--line:rgba(15,23,42,.09);--green:#2d7d52;--glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.88);--glass-pill:rgba(255,255,255,.62);--glass-edge:rgba(255,255,255,.85);--glass-spec:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(15,23,42,.04);--glass-shadow:0 16px 38px -22px rgba(15,23,42,.18),0 2px 10px -3px rgba(15,23,42,.06);--ease-spring:cubic-bezier(.22,1,.36,1);color-scheme:light;background:radial-gradient(ellipse 85% 48% at 18% -8%,rgba(56,142,96,.09),transparent 62%),radial-gradient(ellipse 65% 44% at 88% 4%,rgba(210,175,92,.08),transparent 58%),var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;container-type:inline-size}
+body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--line:rgba(255,255,255,.11);--green:#78c691;--glass:rgba(255,255,255,.048);--glass-strong:rgba(20,22,28,.82);--glass-pill:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.16);--glass-spec:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.03);--glass-shadow:0 22px 48px -26px rgba(0,0,0,.85),0 2px 12px -3px rgba(0,0,0,.45);color-scheme:dark;background:radial-gradient(ellipse 80% 45% at 22% -10%,rgba(120,198,145,.085),transparent 60%),radial-gradient(ellipse 60% 40% at 86% 6%,rgba(218,182,108,.055),transparent 56%),var(--paper)}
 .cf *{box-sizing:border-box}
 .cf button,.cf input{font:inherit;color:inherit}
-.cf button{cursor:pointer;padding:0;background:none;border:0}
-.cf button:hover{filter:brightness(.93);opacity:.85}
-.cf button:disabled{cursor:default;opacity:.65}
+.cf button{cursor:pointer;padding:0;background:none;border:0;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease-spring),background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease,box-shadow .2s ease}
+.cf button:hover{opacity:.94}
+.cf button:active:not(:disabled){transform:scale(.968)}
+.cf button:disabled{cursor:default;opacity:.55}
 .cf small,.cf a{font-size:12px;color:var(--muted)}
 .cf a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
 .cf a:hover{text-decoration:underline}
-.cfWrap{max-width:870px;padding:clamp(14px,4cqw,38px);margin:auto}
-.cfRow,.cfHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cfHead{margin:0 2px 18px}.cfHead strong{letter-spacing:-1px;font-size:27px}
-.cfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.cfCard{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;min-height:234px;padding:20px;border:1px solid var(--line);background:var(--paper)}
-.cfCard b{font-weight:600;font-size:16px}
+.cfWrap{max-width:880px;padding:clamp(16px,4cqw,36px);margin:auto}
+.cfRow,.cfHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cfHead{margin:0 2px 22px;flex-wrap:wrap}
+.cfHead strong{letter-spacing:-.035em;font-size:28px;font-weight:700;line-height:1.1}
+.cfGlassBar{margin-left:auto;display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+.cfGlassBar button{font-size:13px;font-weight:500;color:var(--muted);padding:6px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cfGlassBar button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cfGlassBar .cfForestBtn{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent);border:1px solid color-mix(in srgb,var(--green) 26%,transparent);font-weight:600;padding:6px 13px;margin:0}
+.cfGlassBar .cfForestBtn:hover{background:color-mix(in srgb,var(--green) 19%,transparent)}
+.cfGlassBar .cfHomeBtn{color:var(--ink);font-weight:550;padding:6px 12px}
+.cfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cfCard{position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;min-height:234px;padding:22px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);transition:border-color .25s ease,box-shadow .3s var(--ease-spring),transform .3s var(--ease-spring)}
+.cfCard:hover{border-color:var(--glass-edge)}
+.cfCard b{font-weight:620;font-size:16px;letter-spacing:-.01em}
 .cfStats{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cfScene{width:calc(100% + 40px);margin:0 -20px;display:block;flex:1 0 auto;height:auto;aspect-ratio:340/146;min-height:136px}
-.cfGround{margin:-1px -20px -20px;padding:10px 19px 16px;}
-
-.cf .cfWater{background:var(--ink);border-radius:18px;color:var(--paper);display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 16px}
-
-.cfTrack{height:5px;overflow:hidden;background:var(--line);border-radius:4px;margin-top:6px;width:95px}
-.cfTrack div{height:100%;background:var(--green);transition:width .55s}
+.cfScene{width:calc(100% + 44px);margin:0 -22px;display:block;flex:1 0 auto;height:auto;aspect-ratio:340/146;min-height:136px}
+.cfGround{margin:-1px -22px -22px;padding:12px 22px 18px}
+.cf .cfWater{background:var(--ink);border-radius:999px;color:var(--paper);display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:8px 17px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--ink) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.cf .cfWater:hover{opacity:.9;transform:translateY(-1px)}
+.cf .cfWater:active:not(:disabled){transform:scale(.96)}
+.cfTrack{height:5px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;margin-top:7px;width:102px}
+.cfTrack div{height:100%;background:linear-gradient(90deg,var(--green),color-mix(in srgb,var(--green) 78%,#a9f0be));border-radius:999px;transition:width .6s var(--ease-spring)}
 .cfDate{grid-column:1/-1;justify-content:space-between}
-.cfDate strong{display:block;font-weight:550;font-size:31px;letter-spacing:-1px;margin:5px 0}
-.cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:12px;border-top:1px solid var(--line)}
-.cfFest div{text-align:center}.cfFest b{display:block;font-size:19px}
-.cfHead .cfForestBtn{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--green);border:1px solid var(--line);border-radius:20px;font-size:14px;font-weight:600;padding:7px 13px;margin-right:6px}
-.cfHead button{font-size:13px;color:var(--muted)}
-.cfInput{position:absolute;inset:0;padding:21px;background:var(--paper);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.cfInput input{border-radius:12px;border:1px solid var(--line);background:var(--paper);width:100%;padding:10px}
+.cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
+.cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.cfFest div{text-align:center}.cfFest b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.cfInput{position:absolute;inset:0;padding:22px;background:var(--glass-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);display:flex;flex-direction:column;justify-content:space-between;gap:10px;animation:cfGlassIn .28s var(--ease-spring) both}
+.cfInput input{border-radius:14px;border:1px solid var(--line);background:var(--glass-pill);width:100%;padding:10px 12px;outline:none;transition:border-color .18s ease}
+.cfInput input:focus{border-color:var(--green)}
 .cfError{color:var(--ink);margin-top:10px}
-.cfGrow{transition:transform .95s cubic-bezier(.2,.8,.3,1)}
+.cfGrow{transition:transform .95s var(--ease-spring)}
 .cfRain{animation:cfDrop .9s both}
 @keyframes cfDrop{0%{opacity:0;transform:translateY(-15px)}25%{opacity:1}100%{opacity:0;transform:translateY(55px)}}
-.cf .cfStats{font-size:13px;color:var(--green);padding:4px 0}
-.cfPair{width:62%;max-width:340px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;margin-right:0}
-.cfPair.cfPairOne{grid-template-columns:minmax(0,1fr);max-width:190px}
+@keyframes cfGlassIn{from{opacity:0;filter:blur(5px);transform:translateY(6px) scale(.985)}}
+.cf .cfStats{font-size:13px;color:var(--green);padding:4px 0;font-weight:550}
+.cfPair{width:62%;max-width:348px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:end;margin-right:0;gap:4px}
+.cfPair.cfPairOne{grid-template-columns:minmax(0,1fr);max-width:196px}
 .cfPair small{position:relative;right:16%;text-align:center;letter-spacing:2px;margin-bottom:6px}
-.cfPetPick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.cfPetPick button{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);transition:border-color .15s,color .15s,background .15s}
-.cfPetPick button[aria-pressed=true]{border-color:var(--green);color:var(--green);background:rgba(76,145,108,.1);font-weight:600}
-.cfRoom{width:100%;position:relative;aspect-ratio:2/1;background-size:cover;border-radius:16px;margin:16px 0 6px}
+.cfPetSlot{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.cfHungryTip{position:absolute;top:-6px;left:50%;transform:translateX(-54%);z-index:4;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:550;line-height:1.35;white-space:nowrap;color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--glass-spec),0 8px 20px -8px rgba(0,0,0,.45);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);pointer-events:none;animation:cfTipFloat 3.2s ease-in-out infinite}
+@keyframes cfTipFloat{0%,100%{transform:translateX(-54%) translateY(0)}50%{transform:translateX(-54%) translateY(-3px)}}
+.cfPetPick{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cfPetPick button{font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass-pill);color:var(--muted)}
+.cfPetPick button[aria-pressed=true]{border-color:color-mix(in srgb,var(--green) 55%,transparent);color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);font-weight:600}
+.cfRoom{width:100%;position:relative;aspect-ratio:2/1;background-size:cover;border-radius:18px;margin:16px 0 6px;overflow:hidden;isolation:isolate;border:1px solid var(--line)}
 .cfRoom svg{position:absolute;bottom:7%;width:31%;left:23%;filter:drop-shadow(0 3px 2px #38200859)}
 .cfRoom svg+svg{left:46%}
-.cf{position:relative}
-.cfRoom{overflow:hidden;isolation:isolate}
 .cfRoom>svg{z-index:2;transition:left 2.4s ease-in-out,bottom 2s ease;transform-origin:center bottom}
 .cfRoom .cfLively{animation:cfBreathe 4s ease-in-out infinite}
 .cfRoom .cfDoze{animation:cfBreathe 6s ease-in-out infinite}
@@ -2025,68 +2091,81 @@ body[data-ds-dark-theme] .cf{--paper:#000;--ink:#f5f5f5;--muted:#aaa;--line:#2d2
 .cfEditing .cfFurnish{outline:1px dashed #fffa;background:#fff1}
 .cfEditing .cfFurnish:focus-visible{outline:2px solid white}
 .cf .cfNav{margin:14px 0 6px;gap:4px}
-.cfNav .cfTabs button{padding:6px 10px}
+.cfNav .cfTabs button{padding:6px 11px}
 .cfArrange{padding:12px 0;border-top:1px solid var(--line)}.cfArrange button{font-size:12px;border:1px solid var(--line)}
 .cfArrange .cfTabs{margin-top:10px;gap:8px}
 .cfNotice{font-size:13px;color:var(--green);padding:5px 0}
 .cfNotice:empty{height:8px}
 .cfPlayball{position:absolute;bottom:9%;left:66%;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffe49b,#ed7231 50%,#a63812);box-shadow:0 2px 3px #53200566;z-index:3;animation:cfToss 5s ease-in-out infinite;pointer-events:none}
 @keyframes cfToss{0%,100%{transform:none}25%,75%{transform:translate(-300%,-110%)}50%{transform:translateX(-600%)}}
-@media(max-width:470px){.cfDialog{padding:14px}.cfNav .cfTabs button{padding:5px 7px}}
+@media(max-width:470px){.cfDialog{padding:16px}.cfNav .cfTabs button{padding:5px 8px}}
 .cfCloset{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:14px 0}
 .cfCloset b{font-size:14px;margin-right:6px}
 .cfCloset button{border:1px solid var(--line)}
 .cfCloset+.cfRow{margin-top:14px}
-.cf .cfBack,.cfHead .cfHomeBtn,.cfKinds .cfVisit{color:var(--green);font-size:14px;padding:6px 8px;font-weight:600}
+.cf .cfBack,.cfKinds .cfVisit{color:var(--green);font-size:14px;padding:6px 10px;font-weight:600;border-radius:999px}
 .cfKinds .cfVisit{margin-left:auto}
-@container(max-width:360px){.cfHead{gap:3px}.cfHead .cfForestBtn{padding:6px 8px;margin-right:0}.cfHead .cfHomeBtn{padding:5px}.cfDate>.cfRow{flex-wrap:wrap}.cfPair{margin:0;width:60%}.cfDate strong{font-size:23px}}
+@container(max-width:440px){.cfHead{gap:8px}.cfGlassBar{width:100%;justify-content:space-between;overflow-x:auto}.cfGlassBar button{padding:6px 9px;font-size:12px}}
+@container(max-width:360px){.cfDate>.cfRow{flex-wrap:wrap}.cfPair{margin:0;width:68%}.cfDate strong{font-size:24px}}
 @container(max-width:290px){.cfDate>.cfRow>div:first-child{width:100%;text-align:center}}
-.cfBowl{cursor:pointer}.cfBowl[aria-disabled=true]{cursor:default}.cfPair svg .cfBowl{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}.cfPair svg .cfBowl:focus-visible .cfBowlFront{stroke:currentColor;stroke-width:3}.cfPair svg{width:100%;max-width:170px;height:auto}
+.cfBowl{cursor:pointer}.cfBowl[aria-disabled=true]{cursor:default}
+.cfPair svg .cfBowl,.cfPair svg .pgCat,.cfPair svg g[role=button],.cfPair svg [tabindex]{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.cfPair svg .cfBowl:focus-visible .cfBowlFront{stroke:currentColor;stroke-width:2.6}
+.cfPair svg{width:100%;max-width:170px;height:auto;overflow:visible}
 .cfTabby{transform-origin:50% 90%;animation:cfNod .6s ease-out}
 @keyframes cfNod{50%{transform:translateY(-5px) rotate(-6deg)}}
 .cfSummary strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.cfDialog{background:var(--paper);color:var(--ink);width:min(630px,94vw);max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:24px;padding:22px;margin:auto}
+.cfDialog{background:var(--glass-strong);color:var(--ink);width:min(630px,94vw);max-height:92vh;overflow:auto;border:1px solid var(--glass-edge);border-radius:28px;padding:24px;margin:auto;box-shadow:var(--glass-spec),0 28px 64px -20px rgba(0,0,0,.62);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);animation:cfGlassIn .3s var(--ease-spring) both}
 .cfDialog.cfDialogWide{width:min(1080px,96vw);padding:16px 18px}
-.cf3dWrap{position:relative;width:100%;height:min(74vh,680px);margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0f1114}
+.cf3dWrap{position:relative;width:100%;height:min(74vh,680px);margin-top:10px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0f1114}
 .cf3dFrame{display:block;width:100%;height:100%;border:0}
 .cfBentoSingle{grid-template-columns:minmax(0,1fr)}
-.cfBentoTreesOnly .cfBentoLeft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.cfModList{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.cfModRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
-.cfModRow strong{display:block;font-size:14px;font-weight:600}
-.cfModRow small{display:block;margin-top:2px}
-.cfSwitch{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;flex-shrink:0;transition:background .18s ease}
-.cfSwitch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--paper);transition:transform .18s ease}
-.cfSwitch.isOn{background:var(--green)}
+.cfBentoTreesOnly .cfBentoLeft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cfSheetSec{margin-top:18px}
+.cfSheetLabel{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:0 0 7px 12px}
+.cfGroup{border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.cf .cfModRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;width:100%;text-align:left;border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--line)}
+.cf .cfModRow:last-child{border-bottom:0}
+.cf .cfModRow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent);opacity:1}
+.cf .cfModRow:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cf .cfModRow strong{display:block;font-size:14px;font-weight:500;letter-spacing:-.01em}
+.cfSwitch{width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;flex-shrink:0;transition:background .2s var(--ease-spring)}
+.cfSwitch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s var(--ease-spring)}
+.cfSwitch.isOn{background:#34c759}
+body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfSwitch.isOn::after{transform:translateX(16px)}
-.cfHideCardBtn{position:absolute;top:8px;right:8px;z-index:8;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--paper);border:1px solid var(--line);opacity:0;transition:opacity .18s ease,color .15s ease,border-color .15s ease}
+.cfHideCardBtn{position:absolute;top:12px;right:12px;z-index:8;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
 .cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1}
-.cfHideCardBtn:hover{color:var(--ink);border-color:var(--ink)}
-.cfThemeEditBtn{font-size:12px;color:var(--muted);padding:2px 6px;border-radius:8px;margin-left:4px;opacity:.7;transition:opacity .15s,color .15s}
-.cfThemeEditBtn:hover{opacity:1;color:var(--ink)}
-.cfThemeBox{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line);margin-top:6px}
-.cfThemeBox input{border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:7px 10px;font-size:13px;width:100%}
-.cfThemeRow{display:flex;gap:8px;align-items:center}
-.cfThemeRow input{flex:1}
-.cfPresetRow{display:flex;gap:5px;flex-wrap:wrap}
-.cfPresetChip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.cfPresetChip:hover{color:var(--ink);border-color:var(--ink)}
-.cfPresetChip.isOn{border-color:var(--green);color:var(--green);font-weight:600}
+.cfHideCardBtn:hover{color:var(--ink);border-color:var(--glass-edge)}
+.cfThemeEditBtn{font-size:12px;color:var(--muted);padding:3px 8px;border-radius:999px;margin-left:4px;opacity:.72}
+.cfThemeEditBtn:hover{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cfSeg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line);margin-bottom:10px}
+.cf .cfSegBtn{height:30px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--muted);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf .cfSegBtn[aria-pressed=true]{background:var(--glass-strong);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.cfPresetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px;border-bottom:1px solid var(--line)}
+.cf .cfPresetChip{height:30px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);color:var(--muted);font-size:12px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf .cfPresetChip:hover{color:var(--ink);border-color:var(--glass-edge)}
+.cf .cfPresetChip.isOn{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);color:var(--ink);font-weight:600}
+.cfFormRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+
+.cfFormRow:last-child{border-bottom:0}
+.cfFormRow span{font-size:13px;color:var(--muted);flex-shrink:0}
+.cfFormRow input{border:0;background:transparent;text-align:right;font-size:13.5px;font-weight:500;color:var(--ink);width:100%;outline:none;padding:2px 0;font-variant-numeric:tabular-nums}
 .cfUpdateBtn{position:relative;display:inline-flex;align-items:center;gap:5px}
-.cfUpdateDot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.cfUpdateDot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 8px var(--green)}
 .cfUpdateBox{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.cfUpdateVer{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
+.cfUpdateVer{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill)}
 .cfUpdateMsg{font-size:13px;line-height:1.6;color:var(--ink)}
-.cfChangelog{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(128,128,128,.06);font-size:13px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+.cfChangelog{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--ink)}
 .cfChangelogHead{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
-.cfDialog::backdrop{background:#0007;backdrop-filter:blur(4px)}
-.cfDialog b{font-size:17px}.cfDialog .cfRow{flex-wrap:wrap}
+.cfDialog::backdrop{background:rgba(4,6,10,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cfDialog b{font-size:17px;letter-spacing:-.02em}.cfDialog .cfRow{flex-wrap:wrap}
 .cfKinds{margin-top:14px}.cfSummary{margin:12px 0}
-.cfTabs{display:flex;gap:4px;flex-wrap:wrap}
-.cfTabs button{font-size:13px;padding:5px 12px;border-radius:18px}
+.cfTabs{display:flex;gap:5px;flex-wrap:wrap}
+.cfTabs button{font-size:13px;padding:5px 13px;border-radius:999px}
 .cfTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .cfMap{display:block;width:100%;margin:10px auto;overflow:visible}
-.cfTrunk{cursor:pointer}.cfTrunk:hover{filter:brightness(1.12)}
+.cfTrunk,.cfSprout{cursor:pointer}.cfSprout:hover,.cfTrunk:hover{filter:brightness(1.12)}
 .cfGuide{margin:14px 0;font-size:13px}.cfGuide summary{cursor:pointer;color:var(--muted)}.cfSpecies{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;padding:10px 0}.cfSpecies svg{display:block}.cfReplay{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 .cfReplay input{flex:1;min-width:48px;accent-color:var(--green)}
 .cfTrail{pointer-events:none}
@@ -2103,42 +2182,43 @@ body[data-ds-dark-theme] .cf{--paper:#000;--ink:#f5f5f5;--muted:#aaa;--line:#2d2
 .cfWhisper{font:13px/1.4 "Songti SC","STSong",serif;fill:#fff5d1;letter-spacing:.12em;filter:drop-shadow(0 1px 3px rgba(0,0,0,.72));animation:cfWhisperRise 2.2s ease-out both;pointer-events:none}
 @keyframes cfWhisperRise{0%{opacity:0;transform:translateY(8px)}22%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .cfWorshipBar{margin-top:12px;gap:10px}
-.cfWorshipBar .cfLampBtn{font-size:13px;padding:7px 12px;border-radius:18px;border:1px solid var(--line)}
-.cfWorshipBar .cfLampBtn[aria-pressed=true]{color:var(--green);border-color:var(--green);background:none}
+.cfWorshipBar .cfLampBtn{font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass-pill)}
+.cfWorshipBar .cfLampBtn[aria-pressed=true]{color:var(--green);border-color:color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green) 13%,transparent)}
 .cfHallHint{text-align:center;margin:-2px 0 4px}
 .cfHallNote{text-align:center;margin:-10px 0 6px}
-.cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 10px;font-weight:600;border:1px solid var(--line);border-radius:18px;margin-left:auto}
+.cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:999px;margin-left:auto}
 .cfKinds .cfHallBtn+.cfVisit,.cfKinds .cfHallBtn+.cfAgain,.cfKinds .cfAgain+.cfVisit{margin-left:4px}
 .cfTempleCard{grid-column:1/-1;min-height:218px}
-.cfTempleScene{width:100%;max-width:440px;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease}
-.cfTempleScene:hover,.cfTempleScene:focus-visible{filter:drop-shadow(0 0 10px rgba(210,175,92,.35))}
+.cfTempleScene{width:100%;max-width:440px;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
+.cfTempleScene:hover,.cfTempleScene:focus-visible{filter:drop-shadow(0 0 12px rgba(210,175,92,.38));transform:translateY(-1px)}
 .cfCardMe{animation:cfMeBob 3.2s ease-in-out infinite}
 @keyframes cfMeBob{50%{transform:translateY(-1.2px)}}
 .cfVow{text-align:center;margin:12px 0 18px;font:clamp(14px,2.4cqw,17px)/1.8 "Songti SC","STSong",serif;letter-spacing:.045em;color:var(--ink)}
-.cf .cfAgain{font-size:13px;color:var(--muted);padding:5px 8px;margin-left:auto}
+.cf .cfAgain{font-size:13px;color:var(--muted);padding:5px 10px;margin-left:auto;border-radius:999px}
 .cfCan{animation:cfPour 1.3s both;transform-origin:243px 26px}
 @keyframes cfPour{0%,100%{opacity:0}25%,70%{opacity:1;transform:rotate(-32deg)}}
-.cfSway{animation:cfSway 1s ease .4s;transform-origin:0 61px}
+.cfSway{animation:cfSway 1s ease .4s;transform-origin:0 0}
 @keyframes cfSway{30%{transform:rotate(3deg)}70%{transform:rotate(-2deg)}}
-@container(max-width:420px){.cfDate strong{font-size:25px}.cfPair{width:60%;margin:0}}
+@container(max-width:420px){.cfDate strong{font-size:26px}.cfPair{width:64%;margin:0}}
 @container(max-width:420px){.cfDate>.cfRow{flex-wrap:wrap}.cfDate>.cfRow>div:first-child{width:100%;text-align:center}.cfPair{width:100%;margin:auto}}
 
-.cfBento{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:16px;align-items:stretch}
-.cfBentoLeft{display:flex;flex-direction:column;gap:16px}
+.cfBento{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:stretch}
+.cfBentoLeft{display:flex;flex-direction:column;gap:18px}
 .cfBentoLeft .cfCard{min-height:218px;flex:1}
 .cfBillCard{position:relative;display:flex;flex-direction:column}
 .cfCalDeck{position:relative;padding-top:9px;flex:1;display:flex;flex-direction:column}
-.cfCalRings{position:absolute;top:0;left:26px;right:26px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.cfCalRings{position:absolute;top:0;left:28px;right:28px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
 .cfCalRing{position:relative;width:8px;height:18px;display:flex;flex-direction:column;align-items:center}
 .cfCalHole{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:var(--line)}
-body[data-ds-dark-theme] .cfCalHole{background:#181818;box-shadow:0 0 0 1px #2f2f2f}
-.cfCalWire{width:4px;height:14px;border-radius:3px;background:linear-gradient(90deg,#a8adb6,#e8eaee 50%,#8c919b)}
-body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#676b74 50%,#282a2e)}
+body[data-ds-dark-theme] .cfCalHole{background:#12141a;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.cfCalWire{width:4px;height:14px;border-radius:3px;background:linear-gradient(90deg,#a8adb6,#f1f3f7 50%,#8c919b)}
+body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#787e8a 50%,#282b32)}
 .cfCalStage{position:relative;perspective:960px;flex:1;display:flex;flex-direction:column}
-.cfCalPage{flex:1;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px 18px 14px;box-shadow:0 1px 0 var(--line),0 5px 0 -2px var(--paper),0 5px 0 -1px var(--line)}
+.cfCalPage{flex:1;display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:22px 18px 14px;box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);transition:border-color .25s ease}
+.cfBillCard:hover .cfCalPage{border-color:var(--glass-edge)}
 .cfCalSheetBody{flex:1;display:flex;flex-direction:column}
 .cfCalLeaf{position:absolute;inset:0;z-index:4;transform-origin:50% 0%;backface-visibility:hidden;pointer-events:none;overflow:hidden}
-.cfCalLeaf::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.16) 100%);opacity:0}
+.cfCalLeaf::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.16) 100%);opacity:0}
 .cfFlipUp{animation:cfCurlUp .48s cubic-bezier(.34,.06,.24,1) both}
 .cfFlipUp::after{animation:cfCurlShade .48s ease both}
 .cfFlipDown{animation:cfCurlDown .48s cubic-bezier(.22,.76,.28,1) both}
@@ -2146,41 +2226,44 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
 @keyframes cfCurlDown{0%{transform:rotateX(96deg);opacity:0}22%{opacity:1}100%{transform:rotateX(0deg);opacity:1}}
 @keyframes cfCurlShade{0%{opacity:0}60%{opacity:1}100%{opacity:0}}
 .cfCalTop{display:flex;align-items:center;justify-content:space-between;margin:0 4px 16px}
-.cfCalMonth{font-size:19px;letter-spacing:-.4px}
+.cfCalMonth{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cfCalMonth b{font-weight:700;font-size:19px}
 .cfCalMonth span{color:var(--muted);font-weight:400}
 .cfCalCtrls{display:flex;align-items:center;gap:4px}
-.cfCalNavBtn,.cfCalAddIcon{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);line-height:1;transition:background .15s,color .15s}
-.cfCalNavBtn:hover,.cfCalAddIcon:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);opacity:1;filter:none}
-.cfCalAddIcon{margin-left:2px;border:1px solid var(--line);font-size:16px;color:var(--ink)}
-.cfCalWk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px}
-.cfCalGrid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:4px;place-items:center}
-.cfCalCell{position:relative;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
-.cfCalOut{color:var(--muted);opacity:.26}
-.cfCalPastDay{color:var(--muted);opacity:.78}
-.cfCalToday span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;justify-content:center;font-weight:650}
-.cfCalHasBill{transition:transform .16s ease,opacity .16s ease}
-.cfCalHasBill:hover{transform:scale(1.1);opacity:1;filter:none}
-.cfCalPast{opacity:.42}
-.cfCalIconWrap{position:relative;display:inline-flex;border-radius:9px}
-.cfCalTodayBill{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--green);border-radius:9px}
+.cfCalNavBtn,.cfCalAddIcon{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);line-height:1}
+.cfCalNavBtn:hover,.cfCalAddIcon:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.cfCalAddIcon{margin-left:2px;border:1px solid var(--line);background:var(--glass-pill);font-size:16px;color:var(--ink)}
+.cfCalWk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.cfCalGrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;column-gap:2px;flex:1;align-content:space-between}
+.cfCalCell{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .15s}
+.cfCalOut{color:var(--muted);opacity:.3}
+.cfCalToday{background:var(--ink);color:var(--paper);width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:650;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--ink) 45%,transparent)}
+.cfCalHasBill{cursor:pointer;padding:2px}
+.cfCalHasBill:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);opacity:1}
+.cfCalPast .cfCalIconWrap{opacity:.52;filter:saturate(.78)}
+.cfCalIconWrap{position:relative;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;transition:transform .2s var(--ease-spring)}
+.cfCalHasBill:hover .cfCalIconWrap{transform:scale(1.06)}
+.cfCalTodayBill{box-shadow:0 0 0 2px var(--ink)}
 .cfBillLogo{display:block;border-radius:9px;flex:0 0 auto;object-fit:cover}
 .cfBillImgLogo{border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
-.cfCalBadgeDay{position:absolute;right:-4px;bottom:-3px;font-size:9px;line-height:1;font-weight:700;padding:1.5px 3px;border-radius:4px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.cfCalMore{position:absolute;top:-4px;right:-4px;font-size:9px;line-height:1;font-weight:700;padding:1.5px 3.5px;border-radius:6px;background:var(--ink);color:var(--paper)}
-.cfCalFoot{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
-.cfCalFoot small:last-child{margin-left:auto}
-.cfCalDot{width:6px;height:6px;border-radius:50%;background:var(--line);flex:0 0 auto}
-.cfCalDotOn{background:var(--green)}
-.cfBillEditor{position:absolute;inset:9px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;z-index:10;overflow:auto}
-.cfBillFormGrid{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:8px}
-.cfBillEditor input{border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:9px 11px;width:100%}
-.cfBillIcons{display:flex;flex-wrap:wrap;gap:6px}
-.cf .cfBillIconPick{display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 6px;border-radius:14px;border:1px solid var(--line);font-size:12px}
-.cf .cfBillIconPick[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);font-weight:600}
-.cf .cfBillDel{font-size:12px;color:#d64545}
-@container(max-width:640px){.cfBento{grid-template-columns:1fr}.cfCalCell{width:38px;height:38px}}
-@media(prefers-reduced-motion:reduce){.cfCan,.cfRain{display:none}}
+.cfCalBadgeDay{position:absolute;right:-3px;bottom:-3px;min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:9.5px;font-weight:650;line-height:13px;text-align:center;font-variant-numeric:tabular-nums}
+.cfCalMore{position:absolute;left:-4px;top:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:9px;font-weight:650;line-height:15px;text-align:center}
+.cfCalFoot{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.cfCalFoot small:last-child{margin-left:auto;white-space:nowrap}
+.cfCalDot{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.5;flex-shrink:0}
+.cfCalDotOn{background:var(--green);opacity:1;box-shadow:0 0 8px var(--green)}
+.cfBillEditor{position:absolute;inset:9px 0 0;background:var(--glass-strong);border:1px solid var(--glass-edge);border-radius:28px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;z-index:10;overflow:auto;box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);animation:cfGlassIn .26s var(--ease-spring) both}
+.cfBillFormGrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px}
+.cfBillEditor input{border-radius:12px;border:1px solid var(--line);background:var(--glass-pill);padding:9px 11px;width:100%;outline:none}
+.cfBillEditor input:focus{border-color:var(--green)}
+.cfBillIcons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.cf .cfBillIconPick{display:flex;align-items:center;gap:7px;height:36px;padding:0 9px 0 7px;border-radius:11px;border:1px solid var(--line);background:var(--glass-pill);font-size:12px;min-width:0;text-align:left}
+.cf .cfBillIconPick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf .cfBillIconPick:hover{border-color:var(--glass-edge);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.cf .cfBillIconPick[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);font-weight:600;box-shadow:inset 0 0 0 .5px var(--ink)}
+.cf .cfBillDel{font-size:12px;color:#e05252}
+@container(max-width:680px){.cfBento{grid-template-columns:minmax(0,1fr)}.cfBentoTreesOnly .cfBentoLeft{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfHungryTip{animation:none!important}.cfCan,.cfRain{display:none}}
 @container(max-width:585px){.cfGrid{grid-template-columns:1fr}.cfCard{min-height:224px}.cfWrap{max-width:440px}}
 `;
     const div = (className, ...kids) => h("div", { className }, ...kids);
@@ -2194,7 +2277,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         path("M10 1C8 5 3 9 3 13a7 7 0 0014 0C17 9 12 5 10 1Z", "currentColor"),
       );
     // Build an original 64px sprite and batch pixels of the same colour into one SVG path.
-    function pixelTree(flowers, leaves, variation = 0) {
+    function pixelTree(flowers, leaves, variation = 0, stage = 4) {
       const palette = [
         "transparent",
         "#49303a",
@@ -2269,60 +2352,90 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
           }
         }
       }
-      crown(31, 24, 15);
-      crown(17, 32, 8);
-      crown(45, 33, 8);
-      stamp(19, 32, [
-        "...12..............12....",
-        "...132....111.....132....",
-        "....132..12321...132.....",
-        ".....132.12431..132......",
-        "......132124311132.......",
-        ".......1334533332........",
-        "........12454332.........",
-        ".........134432..........",
-        ".........134432..........",
-        ".........134432..........",
-        ".........134432..........",
-        ".........134432..........",
-        ".........1344321.........",
-        ".........13443321........",
-        "........123443321........",
-        "........124443321........",
-        "........124434321........",
-        "........124334321........",
-        "........124334321........",
-        ".......1234334321........",
-        ".......12443343321.......",
-        ".......12443344321.......",
-        ".......12433434321.......",
-        "......1234334343321......",
-        "......12443343343321.....",
-        ".....1244333423343321....",
-        "....123433243223443321...",
-        "..123443224332123344321..",
-        ".13333212343211122333321.",
-        "1111111234321....11111111",
-        "......122321.............",
-        "......11111..............",
-      ]);
-      crown(31, 31, 7);
-      crown(18, 22, 8);
-      crown(44, 22, 9);
-      crown(31, variation === 3 ? 22 : 16, variation === 2 ? 9 : 11);
-      if (flowers)
-        for (const [x, y] of [
-          [16, 20],
-          [27, 13],
-          [42, 19],
-          [23, 26],
-          [36, 23],
-          [11, 33],
-          [31, 34],
-          [48, 32],
-          [35, 9],
-        ])
-          stamp(x, y, [".c.", "cbc", ".c."]);
+      if (stage < 4) {
+        const leaf = [
+          "66666.....",
+          "6bcba666..",
+          "6abbba986.",
+          ".69a9ba986",
+          ".68987aa86",
+          "..67887686",
+          "...6666766",
+        ];
+        stamp(22, 59, [
+          ".......233332........",
+          "....23454433332......",
+          "..234433334432332....",
+          "12332332222233323221.",
+        ]);
+        if (stage > 0) {
+          const tip = 55 - (stage - 1) * 7;
+          for (let y = tip; y <= 60; y++) {
+            line(30, y, 3, stage === 3 ? 2 : 6);
+            line(31, y, 1, stage === 3 ? 4 : 9);
+          }
+          for (let i = 0; i < stage; i++) {
+            const y = tip + i * 7;
+            stamp(21, y - 5, leaf);
+            stamp(33, y - 7, leaf, true);
+          }
+        }
+      } else {
+        crown(31, 24, 15);
+        crown(17, 32, 8);
+        crown(45, 33, 8);
+        stamp(19, 32, [
+          "...12..............12....",
+          "...132....111.....132....",
+          "....132..12321...132.....",
+          ".....132.12431..132......",
+          "......132124311132.......",
+          ".......1334533332........",
+          "........12454332.........",
+          ".........134432..........",
+          ".........134432..........",
+          ".........134432..........",
+          ".........134432..........",
+          ".........134432..........",
+          ".........1344321.........",
+          ".........13443321........",
+          "........123443321........",
+          "........124443321........",
+          "........124434321........",
+          "........124334321........",
+          "........124334321........",
+          ".......1234334321........",
+          ".......12443343321.......",
+          ".......12443344321.......",
+          ".......12433434321.......",
+          "......1234334343321......",
+          "......12443343343321.....",
+          ".....1244333423343321....",
+          "....123433243223443321...",
+          "..123443224332123344321..",
+          ".13333212343211122333321.",
+          "1111111234321....11111111",
+          "......122321.............",
+          "......11111..............",
+        ]);
+        crown(31, 31, 7);
+        crown(18, 22, 8);
+        crown(44, 22, 9);
+        crown(31, variation === 3 ? 22 : 16, variation === 2 ? 9 : 11);
+        if (flowers)
+          for (const [x, y] of [
+            [16, 20],
+            [27, 13],
+            [42, 19],
+            [23, 26],
+            [36, 23],
+            [11, 33],
+            [31, 34],
+            [48, 32],
+            [35, 9],
+          ])
+            stamp(x, y, [".c.", "cbc", ".c."]);
+      }
       const paths = palette.map(() => "");
       pixels.forEach((row, y) =>
         row.forEach((p, x) => {
@@ -2346,8 +2459,16 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
       );
     }
     const sprites = [pixelTree(false), pixelTree(true)];
-    function landscape(read, progress, rain) {
-      const scale = 0.53 + 0.47 * Math.sqrt(progress);
+    const seedlings = [0, 1, 2, 3].map(stage => pixelTree(false, null, 0, stage));
+    function treeShape(age) {
+      // Different silhouettes share a baseline and meet at the same height.
+      const stage = age === 0 ? 0 : age < .05 ? 1 : age < .14 ? 2 : age < .32 ? 3 : 4;
+      const height = 34 + 82 * Math.sqrt(age);
+      const scale = stage === 0 ? 1.8 : height / [1, 34, 48, 62, 116][stage];
+      return {stage, scale};
+    }
+    function landscape(read, age, rain) {
+      const {stage, scale} = treeShape(age);
       return svg(
         "svg",
         {
@@ -2358,7 +2479,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         },
         svg(
           "g",
-          { transform: "translate(170 73)" },
+          { transform: "translate(170 134)" },
           svg(
             "g",
             {
@@ -2368,7 +2489,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             svg(
               "g",
               { key: rain, className: rain ? "cfSway" : "" },
-              svg("g", { transform: "translate(0 61)" }, sprites[Number(read)]),
+              stage < 4 ? seedlings[stage] : sprites[Number(read)],
             ),
           ),
         ),
@@ -2445,8 +2566,32 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
       ],
     ];
     const varieties = ["青栎", "花楸", "白桦", "圆冠榆"];
+    const forestCapacity = 20;
+    const referenceTotal = 110000;
+    const countStep = referenceTotal / forestCapacity;
+    const dailyStep = 30;
+    // At the default pace, several seedlings can grow before the first tree matures.
+    const seedTimes = [
+      1, 108, 500, 1000, 2000, 3500, 5500, 8000, 11000, 15000,
+      20000, 25500, 31500, 38000, 45500, 54000, 63500, 74000, 85500, 99000,
+    ];
+    function growth(total, step) {
+      const count = Math.min(forestCapacity, Math.floor(total / step));
+      const full = count === forestCapacity;
+      const ages = [];
+      for (let i = 0; i < forestCapacity; i++) {
+        const start = i === 0 ? 1 : Math.max(i + 1, Math.round(seedTimes[i] * step / countStep));
+        if (total < start) break;
+        const end = (i + 1) * step;
+        ages.push(Math.min(1, (total - start + 1) / (end - start + 1)));
+      }
+      const remainder = total % step;
+      const progress = full || (count > 0 && !remainder) ? 1 : remainder / step;
+      const focus = progress === 1 ? 1 : ages[count] ?? 0;
+      return { count, full, progress, ages, focus };
+    }
     function variant(n) {
-      return [10, 30, 50, 100].includes(n)
+      return [10, forestCapacity].includes(n)
         ? 4
         : (Math.imul(n, 0x9e3779b1) >>> 30) % 4;
     }
@@ -2461,18 +2606,17 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         [data, read],
       );
       const curTheme = read ? themes.read : themes.bow;
-      const step = curTheme.step,
+      const step = read ? dailyStep : countStep,
         unit = curTheme.unit,
         last = history.length - 1;
       const [frame, seek] = R.useState(null),
         [playing, play] = R.useState(false),
         [choice, select] = R.useState(null),
-        [season, setSeason] = R.useState(null),
-        [page, turn] = R.useState(null);
+        [season, setSeason] = R.useState(null);
       const idx = frame === null ? last : Math.min(last, frame);
       const [day, total] = history[idx] || [data.date, 0],
         date = frame === null ? data.date : day,
-        count = Math.floor(total / step);
+        { count, full, ages } = growth(total, step);
       const current =
         season ?? Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3);
       const colors = seasons[current][1].trim().split(" ");
@@ -2508,10 +2652,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         );
         return () => clearTimeout(timer);
       }, [idx, last, playing]);
-      const end = Math.max(0, Math.ceil(total / step / 20) - 1),
-        p = Math.min(page ?? end, end);
-      const treeNo =
-        choice && choice <= count ? choice : Math.min(count, (p + 1) * 20);
+      const treeNo = choice && choice <= ages.length ? choice : count || ages.length;
       const planted = history.find((row) => row[1] >= treeNo * step)?.[0];
       const forest = [];
       const rect = (x, y, w, height, fill) =>
@@ -2541,41 +2682,22 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         rect(x + 2, y - 2, 2, 2, i % 5 ? colors[1] : colors[3]);
       }
       // Keep every tree cleanly clear of the monastery footprint (x: 110..290, y <= 60).
-      for (let j = 0; j < 20; j++) {
-        const n = p * 20 + j + 1,
+      for (let j = 0; j < ages.length; j++) {
+        const n = j + 1,
           row = Math.floor(j / 4),
-          col = j % 4;
+          col = [0, 3, 1, 2][j % 4];
         const outer = col === 0 || col === 3;
-        const x = outer
-            ? (col === 0 ? 42 : 358) + (row % 2 ? 3 : -3)
-            : (col === 1 ? 116 : 284) + (row % 2 ? 5 : -4),
-          y = outer ? 94 + row * 38 : 124 + row * 33;
-        if (n > count) {
-          if (n === count + 1 && total % step) {
-            forest.push(
-              svg(
-                "g",
-                { key: "sprout", transform: "translate(" + x + " " + y + ")" },
-                svg(
-                  "title",
-                  null,
-                  "第 " + n + " 棵 · " + (total % step) + " / " + step,
-                ),
-                svg("ellipse", { rx: 10, ry: 3, fill: colors[1] }),
-                svg("use", {
-                  href: "#" + uid + "0",
-                  transform:
-                    "scale(" +
-                    (0.15 + 0.19 * Math.sqrt((total % step) / step)) +
-                    ")",
-                }),
-              ),
-            );
-          }
-          continue;
-        }
-        const v = variant(n),
-          size = [0.39, 0.37, 0.43, 0.33, 0.44][v];
+        const offset = outer ? (row % 2 ? 62 : 39) : (row % 2 ? 131 : 108);
+        const x = col < 2 ? offset : 400 - offset;
+        const y = outer ? 79 + row * 42 : 112 + row * 36;
+        const growing = n > count;
+        const v = growing && variant(n) === 4 ? 0 : variant(n);
+        const age = ages[j];
+        const { stage, scale } = treeShape(age);
+        const width = outer ? 0.94 : 0.85;
+        const size = (stage < 4 ? 0.41 : [0.39, 0.37, 0.43, 0.33, 0.44][v]) * width * scale;
+        const label = "第 " + n + " 棵树" +
+          (growing ? " · 生长中" : " · 已长成");
         const pick = () => {
           select(n);
           play(false);
@@ -2588,8 +2710,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               transform: "translate(" + x + " " + y + ")",
               role: "button",
               tabIndex: 0,
-              "aria-label": "第 " + n + " 棵树",
-              className: "cfTrunk",
+              "aria-label": label,
+              className: growing ? "cfSprout" : "cfTrunk",
               onClick: pick,
               onKeyDown: (e) => {
                 if (["Enter", " "].includes(e.key)) {
@@ -2598,21 +2720,23 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                 }
               },
             },
+            svg("title", null, label),
             svg("ellipse", {
-              rx: 19,
+              rx: width * (7 + 12 * Math.sqrt(age)),
               ry: 4,
               fill: choice === n ? "#fff6a0" : colors[1],
             }),
-            svg("use", {
-              href: "#" + uid + v,
-              transform: "scale(" + (v === 2 ? 0.29 : size) + " " + size + ")",
-            }),
+            stage < 4
+              ? svg("g", { transform: "scale(" + size + ")" }, seedlings[stage])
+              : svg("use", {
+                  href: "#" + uid + v,
+                  transform: "scale(" + (v === 2 ? 0.29 * width * scale : size) + " " + size + ")",
+                }),
           ),
         );
       }
       const go = (i) => {
         seek(i);
-        turn(null);
         select(null);
         play(false);
       };
@@ -2671,7 +2795,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         ),
         div(
           "cfRow cfSummary",
-          h("strong", null, count + " 棵"),
+          div(
+            "",
+            h("strong", null, ages.length + " 棵"),
+            ages.length > 0 && small(full ? "森林已满" :
+              "已长成 " + count + " 棵 · 生长中 " + (ages.length - count) + " 棵"),
+          ),
           small(date + " · " + total.toLocaleString("zh-CN") + " " + unit),
         ),
         div(
@@ -2715,31 +2844,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         ),
         div("cfHallHint", small("点击尼泊尔贡噶寺进入大殿礼佛")),
         div("cfVow", dedication),
-        end > 0 &&
-          div(
-            "cfRow",
-            button(
-              "上一片",
-              () => {
-                turn(p - 1);
-                select(null);
-              },
-              { disabled: !p },
-            ),
-            small(p + 1 + " / " + (end + 1)),
-            button(
-              "下一片",
-              () => {
-                turn(p + 1);
-                select(null);
-              },
-              { disabled: p === end },
-            ),
-          ),
         div(
           "cfRow",
           small(
-            count
+            treeNo > count
+              ? "第 " + treeNo + " 棵 · 生长中"
+              : count
               ? "第 " +
                   treeNo +
                   " 棵 · " +
@@ -2747,9 +2857,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                   " · " +
                   planted +
                   " 长成"
-              : "每 " + step + " " + unit + " 长成一棵树",
+              : "浇水后，第一棵树苗就会发芽",
           ),
-          small((total % step) + " / " + step),
         ),
         h(
           "details",
@@ -2759,7 +2868,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             "cfSpecies",
             ...[...varieties, "金叶树"].map((name, i) => {
               const unlocked = Array.from(
-                { length: Math.min(count, 32) },
+                { length: count },
                 (_, k) => variant(k + 1),
               ).includes(i);
               return h(
@@ -2782,7 +2891,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               );
             }),
           ),
-          small("第 10、30、50、100 棵会长成金叶树。"),
         ),
         last > 0 &&
           div(
@@ -2791,7 +2899,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               playing ? "暂停" : idx === last ? "成长回放" : "继续",
               () => {
                 if (idx === last) go(0);
-                turn(null);
                 select(null);
                 play(!playing);
               },
@@ -2818,12 +2925,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         change("");
       }, [data.date]);
       const total = read ? data.reading : data.total,
-        step = theme.step,
+        step = read ? dailyStep : countStep,
         unit = theme.unit,
         title = theme.name,
         done = read && data.read;
-      const n = total % step,
-        progress = total > 0 && !n ? 1 : n / step;
+      const { ages, focus, progress, full } = growth(total, step);
       const valid =
         /^[1-9]\d*$/.test(amount) &&
         Number.isSafeInteger(data.current + Number(amount));
@@ -2851,7 +2957,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             editTheme &&
               button("改主题", editTheme, {
                 className: "cfThemeEditBtn",
-                title: "自定义这棵树的主题名称与单位",
+                title: read ? "修改主题名称" : "修改主题名称与计次单位",
               }),
           ),
           button(
@@ -2859,7 +2965,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               " " +
               unit +
               " · " +
-              Math.floor(total / step) +
+              ages.length +
               " 棵 ›",
             () => open(read),
             {
@@ -2870,13 +2976,13 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                 total +
                 unit +
                 " · " +
-                Math.floor(total / step) +
+                ages.length +
                 " 棵，打开我的森林",
               title: "我的森林 · " + title,
             },
           ),
         ),
-        landscape(read, progress, rain),
+        landscape(read, focus, rain),
         div(
           "cfGround cfRow",
           div(
@@ -2890,7 +2996,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
               "div",
               {
                 className: "cfTrack",
-                title: "每 " + step + " " + unit + " 长成一棵树",
+                title: full ? "森林已满" : "成长进度",
               },
               h("div", { style: { width: progress * 100 + "%" } }),
             ),
@@ -2901,9 +3007,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             {
               className: "cfWater",
               disabled: busy || done,
-              title: read
-                ? "记录今天已完成" + title + "，每 " + step + " 天长成一棵树"
-                : "新增" + title + "，每 " + step + " " + unit + "长成一棵树",
+              title: read ? "记录今天已完成" + title : "新增" + title,
             },
           ),
         ),
@@ -2972,8 +3076,33 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         "data:image/webp;base64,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",
       ],
     ];
+    const bowlStoreKey = "awareness.bowl.v1";
+    function readBowlLevel(who) {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(bowlStoreKey) || "{}");
+        const rec = raw && raw[who];
+        if (!rec || typeof rec.food !== "number") return 0;
+        const elapsedMin = Math.max(0, (Date.now() - (Number(rec.updatedAt) || 0)) / 60000);
+        const drained = Math.floor(elapsedMin / 25);
+        return Math.max(0, Math.min(11, Math.floor(rec.food) - drained));
+      } catch {
+        return 0;
+      }
+    }
+    function writeBowlLevel(who, food) {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(bowlStoreKey) || "{}");
+        const next = raw && typeof raw === "object" ? raw : {};
+        next[who] = { food: Math.max(0, Math.min(11, food)), updatedAt: Date.now() };
+        window.localStorage.setItem(bowlStoreKey, JSON.stringify(next));
+      } catch {}
+    }
     function FeedingPet({ who, clothes, pet, touch }) {
       const [tick, setTick] = R.useState(-1);
+      const [food, setFood] = R.useState(() => readBowlLevel(who));
+      const [mealStartFood, setMealStartFood] = R.useState(11);
+      const [mealEndFood, setMealEndFood] = R.useState(5);
+      const [happyNote, setHappyNote] = R.useState("");
       const busy = tick >= 0;
       const eating = tick >= 5 && tick < 23;
       const name = wardrobe[who].name;
@@ -2981,17 +3110,57 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         "(prefers-reduced-motion: reduce)",
       ).matches;
       R.useEffect(() => {
+        const id = setInterval(() => {
+          if (!busy) setFood(readBowlLevel(who));
+        }, 60000);
+        return () => clearInterval(id);
+      }, [who, busy]);
+      R.useEffect(() => {
+        if (!happyNote) return;
+        const id = setTimeout(() => setHappyNote(""), 2200);
+        return () => clearTimeout(id);
+      }, [happyNote]);
+      R.useEffect(() => {
         if (!busy) return;
         const timer = setInterval(
-          () => setTick((t) => (t >= 27 ? -1 : t + 1)),
+          () =>
+            setTick((t) => {
+              if (t >= 27) {
+                setFood(mealEndFood);
+                writeBowlLevel(who, mealEndFood);
+                return -1;
+              }
+              return t + 1;
+            }),
           160,
         );
         return () => clearInterval(timer);
-      }, [busy]);
+      }, [busy, mealEndFood, who]);
       const feed = () => {
-        if (!busy) setTick(0);
+        if (busy) return;
+        if (food <= 0) {
+          setMealStartFood(11);
+          setMealEndFood(5);
+          setFood(11);
+          writeBowlLevel(who, 11);
+          setHappyNote(who ? "汪~ 谢谢主人" : "喵~ 好香");
+          setTick(0);
+        } else {
+          setMealStartFood(food);
+          setMealEndFood(0);
+          setHappyNote("");
+          setTick(0);
+        }
       };
-      const label = busy ? name + "正在吃饭" : "给" + name + "添粮";
+      const empty = !busy && food <= 0;
+      const hungryPrompt = who
+        ? "汪~ 主人，碗空啦"
+        : "喵~ 主人，碗空啦";
+      const label = busy
+        ? name + "正在吃饭"
+        : empty
+          ? "碗空啦，给" + name + "添粮"
+          : "让" + name + "继续吃粮";
       const back = tick >= 23;
       const bend = eating || reduced;
       const x = bend ? 46 : 6 + 8 * (back ? 27 - tick : tick);
@@ -3012,100 +3181,112 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
         [131, 86],
       ];
       const count = busy
-        ? Math.min(11, Math.max(3, 3 + Math.ceil(((22 - tick) * 8) / 17)))
-        : 3;
+        ? Math.max(
+            mealEndFood,
+            Math.round(
+              mealStartFood -
+                ((Math.max(0, Math.min(17, tick - 5)) / 17) *
+                  (mealStartFood - mealEndFood)),
+            ),
+          )
+        : food;
       const bowl = who ? "#a495cf" : "#6caa98";
-      return svg(
-        "svg",
-        { viewBox: "0 0 170 124", width: 170, height: 124 },
-        busy
-          ? svg("image", {
-              href: mealFrames[who][bend ? 2 : tick % 2],
-              width: 106,
-              height: 106,
-              transform:
-                "translate(" +
-                (x + (back && !bend ? 106 : 0)) +
-                " " +
-                y +
-                ")" +
-                (back && !bend ? " scale(-1 1)" : ""),
-              "aria-label": label,
-            })
-          : svg(
-              "g",
-              { transform: "translate(-9 0)" },
-              friend(pet?.who === who, () => touch({ who }), who, clothes),
-            ),
+      return div(
+        "cfPetSlot",
+        (happyNote || empty) &&
+          h("span", { className: "cfHungryTip" }, happyNote || hungryPrompt),
         svg(
-          "g",
-          {
-            className: "cfBowl",
-            role: "button",
-            tabIndex: 0,
-            "aria-label": label,
-            "aria-disabled": busy,
-            onClick: feed,
-            onKeyDown: (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                if (!e.repeat) feed();
-              }
-            },
-          },
-          svg("title", null, label),
-          svg("rect", {
-            x: 110,
-            y: 66,
-            width: 60,
-            height: 58,
-            fill: "transparent",
-          }),
-          svg("ellipse", {
-            cx: 136,
-            cy: 115,
-            rx: 26,
-            ry: 4,
-            fill: "#82736533",
-          }),
-          svg("ellipse", {
-            cx: 136,
-            cy: 97,
-            rx: 21,
-            ry: 5,
-            fill: "#574438",
-            stroke: bowl,
-            strokeWidth: 3,
-          }),
-          ...pile
-            .slice(0, count)
-            .map(([cx, cy], i) =>
-              svg("circle", {
-                key: i,
-                cx,
-                cy,
-                r: 3.8,
-                fill: ["#da9148", "#f4c172", "#b9733c"][i % 3],
-                stroke: "#844f30",
-                strokeWidth: 1,
-              }),
-            ),
-          path(
-            "M115 97 Q136 103 157 97 L161 111 Q162 117 136 117 Q110 117 111 111 Z",
-            bowl,
-            { className: "cfBowlFront", stroke: who ? "#705c98" : "#3d7466", strokeWidth: 1.6 },
-          ),
-          path("M117 100 Q136 105 155 100", "none", {
-            stroke: "#ffffff80",
-            strokeWidth: 2,
-          }),
-          !busy
-            ? path("M131 109h10m-5 -5v10", "none", {
-                stroke: "white",
-                strokeWidth: 2.8,
-                strokeLinecap: "round",
+          "svg",
+          { viewBox: "0 0 170 124", width: 170, height: 124 },
+          busy
+            ? svg("image", {
+                href: mealFrames[who][bend ? 2 : tick % 2],
+                width: 106,
+                height: 106,
+                transform:
+                  "translate(" +
+                  (x + (back && !bend ? 106 : 0)) +
+                  " " +
+                  y +
+                  ")" +
+                  (back && !bend ? " scale(-1 1)" : ""),
+                "aria-label": label,
               })
-            : null,
+            : svg(
+                "g",
+                { transform: "translate(-9 0)" },
+                friend(pet?.who === who, () => touch({ who }), who, clothes),
+              ),
+          svg(
+            "g",
+            {
+              className: "cfBowl",
+              role: "button",
+              tabIndex: 0,
+              "aria-label": label,
+              "aria-disabled": busy,
+              onClick: feed,
+              onKeyDown: (e) => {
+                if (["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  if (!e.repeat) feed();
+                }
+              },
+            },
+            svg("title", null, label),
+            svg("rect", {
+              x: 110,
+              y: 66,
+              width: 60,
+              height: 58,
+              fill: "transparent",
+            }),
+            svg("ellipse", {
+              cx: 136,
+              cy: 115,
+              rx: 26,
+              ry: 4,
+              fill: "#82736533",
+            }),
+            svg("ellipse", {
+              cx: 136,
+              cy: 97,
+              rx: 21,
+              ry: 5,
+              fill: count > 0 ? "#574438" : "#2b2522",
+              stroke: bowl,
+              strokeWidth: 3,
+            }),
+            ...pile
+              .slice(0, count)
+              .map(([cx, cy], i) =>
+                svg("circle", {
+                  key: i,
+                  cx,
+                  cy,
+                  r: 3.8,
+                  fill: ["#da9148", "#f4c172", "#b9733c"][i % 3],
+                  stroke: "#844f30",
+                  strokeWidth: 1,
+                }),
+              ),
+            path(
+              "M115 97 Q136 103 157 97 L161 111 Q162 117 136 117 Q110 117 111 111 Z",
+              bowl,
+              { className: "cfBowlFront", stroke: who ? "#705c98" : "#3d7466", strokeWidth: 1.6 },
+            ),
+            path("M117 100 Q136 105 155 100", "none", {
+              stroke: "#ffffff80",
+              strokeWidth: 2,
+            }),
+            !busy
+              ? path("M131 109h10m-5 -5v10", "none", {
+                  stroke: "white",
+                  strokeWidth: 2.8,
+                  strokeLinecap: "round",
+                })
+              : null,
+          ),
         ),
       );
     }
@@ -3273,24 +3454,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
     }
     const cfTreeThemesKey = "awareness.treeThemes.v1";
     const defaultTreeThemes = {
-      bow: { name: "大礼拜", unit: "次", step: 1000 },
-      read: { name: "读书", unit: "天", step: 30 },
+      bow: { name: "大礼拜", unit: "次" },
+      read: { name: "读书", unit: "天" },
     };
-    const tree1Presets = [
-      { name: "大礼拜", unit: "次", step: 1000 },
-      { name: "念佛持咒", unit: "遍", step: 10000 },
-      { name: "运动健身", unit: "分钟", step: 600 },
-      { name: "专注学习", unit: "小时", step: 100 },
-      { name: "深蹲/俯卧撑", unit: "个", step: 1000 },
-    ];
-    const tree2Presets = [
-      { name: "读书", unit: "天", step: 30 },
-      { name: "早睡", unit: "天", step: 30 },
-      { name: "静坐冥想", unit: "天", step: 30 },
-      { name: "背单词", unit: "天", step: 30 },
-      { name: "日行一善", unit: "天", step: 30 },
-      { name: "练字", unit: "天", step: 30 },
-    ];
     function loadTreeThemes() {
       try {
         const raw = localStorage.getItem(cfTreeThemesKey);
@@ -3311,11 +3477,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
             : typeof v.unit === "string" && v.unit.trim()
               ? v.unit.trim().slice(0, 6)
               : fb.unit;
-          const st = Math.max(
-            1,
-            Math.min(1000000, Math.floor(Number(v.step) || fb.step)),
-          );
-          return { name: nm, unit: un, step: st };
+          return { name: nm, unit: un };
         };
         return {
           bow: norm(p?.bow, defaultTreeThemes.bow, null),
@@ -3338,6 +3500,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
       const [templeOpen, setTempleOpen] = R.useState(false);
       const [templeRun, replayTemple] = R.useState(0);
       const [modulesOpen, setModulesOpen] = R.useState(false);
+      const [themeTab, setThemeTab] = R.useState("bow");
       const [updateOpen, setUpdateOpen] = R.useState(false);
       const [whatsNew, setWhatsNew] = R.useState(null);
       const [updateState, setUpdateState] = R.useState({
@@ -3421,10 +3584,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                   : typeof patch.unit === "string"
                     ? patch.unit.slice(0, 6)
                     : cur.unit,
-              step:
-                patch.step !== undefined
-                  ? Math.max(1, Math.min(1000000, Math.floor(Number(patch.step) || 1)))
-                  : cur.step,
             },
           };
           saveTreeThemes(next);
@@ -3574,43 +3733,46 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
           div(
             "cfHead",
             h("strong", null, "Awareness"),
-            data &&
-              button(
-                [h(Icon, { key: "icon", size: 17 }), "我的森林"],
-                () => open(false),
-                { className: "cfForestBtn", "aria-haspopup": "dialog" },
-              ),
-            button("小屋", visit, {
-              className: "cfHomeBtn",
-              "aria-haspopup": "dialog",
-              "aria-label": "小屋 · 九八和嘟嘟的家",
-            }),
-            button("模块", () => setModulesOpen(true), {
-              "aria-haspopup": "dialog",
-              "aria-label": "自定义显示模块",
-            }),
-            button(
-              updateState.info?.hasUpdate
-                ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
-                : "更新",
-              () => {
-                setUpdateOpen(true);
-                checkForUpdate();
-              },
-              {
-                className: "cfUpdateBtn",
+            div(
+              "cfGlassBar",
+              data &&
+                button(
+                  [h(Icon, { key: "icon", size: 17 }), "我的森林"],
+                  () => open(false),
+                  { className: "cfForestBtn", "aria-haspopup": "dialog" },
+                ),
+              button("小屋", visit, {
+                className: "cfHomeBtn",
                 "aria-haspopup": "dialog",
-                "aria-label": "检查并一键更新插件",
-              },
-            ),
-            button(
-              "刷新 ↻",
-              () => {
-                warn("");
-                refresh();
-              },
-              { disabled: busy },
-            ),
+                "aria-label": "小屋 · 九八和嘟嘟的家",
+              }),
+              button("模块", () => setModulesOpen(true), {
+                "aria-haspopup": "dialog",
+                "aria-label": "自定义显示模块",
+              }),
+              button(
+                updateState.info?.hasUpdate
+                  ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
+                  : "更新",
+                () => {
+                  setUpdateOpen(true);
+                  checkForUpdate();
+                },
+                {
+                  className: "cfUpdateBtn",
+                  "aria-haspopup": "dialog",
+                  "aria-label": "检查并一键更新插件",
+                },
+              ),
+              button(
+                "刷新 ↻",
+                () => {
+                  warn("");
+                  refresh();
+                },
+                { disabled: busy },
+              ),
+            )
           ),
           data
             ? div(
@@ -3656,7 +3818,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                             busy,
                             open,
                             theme: themes.bow,
-                            editTheme: () => setModulesOpen(true),
+                            editTheme: () => {
+                              setThemeTab("bow");
+                              setModulesOpen(true);
+                            },
                             hide: () => hideModule("tree1"),
                           }),
                         modules.tree2 &&
@@ -3667,7 +3832,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                             open,
                             read: true,
                             theme: themes.read,
-                            editTheme: () => setModulesOpen(true),
+                            editTheme: () => {
+                              setThemeTab("read");
+                              setModulesOpen(true);
+                            },
                             hide: () => hideModule("tree2"),
                           }),
                       ),
@@ -3743,180 +3911,118 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                   h(
                     Dialog,
                     {
-                      title: "模块与打卡树主题",
+                      title: "模块与主题",
                       close: () => setModulesOpen(false),
                     },
-                    small(
-                      "点击开关可自由显示或隐藏任意卡片（也可直接点卡片右上角 × 隐藏）。",
+                    div(
+                      "cfSheetSec",
+                      div("cfSheetLabel", "显示卡片"),
+                      div(
+                        "cfGroup",
+                        button(
+                          [
+                            h("strong", null, "尼泊尔贡噶寺"),
+                            div("cfSwitch" + (modules.temple ? " isOn" : "")),
+                          ],
+                          () => toggleModule("temple"),
+                          { className: "cfModRow", "aria-pressed": modules.temple },
+                        ),
+                        button(
+                          [
+                            h("strong", null, "每日日历"),
+                            div("cfSwitch" + (modules.dailyDate ? " isOn" : "")),
+                          ],
+                          () => toggleModule("dailyDate"),
+                          {
+                            className: "cfModRow",
+                            "aria-pressed": modules.dailyDate,
+                          },
+                        ),
+                        button(
+                          [
+                            h("strong", null, "打卡树一 · " + themes.bow.name),
+                            div("cfSwitch" + (modules.tree1 ? " isOn" : "")),
+                          ],
+                          () => toggleModule("tree1"),
+                          { className: "cfModRow", "aria-pressed": modules.tree1 },
+                        ),
+                        button(
+                          [
+                            h("strong", null, "打卡树二 · " + themes.read.name),
+                            div("cfSwitch" + (modules.tree2 ? " isOn" : "")),
+                          ],
+                          () => toggleModule("tree2"),
+                          { className: "cfModRow", "aria-pressed": modules.tree2 },
+                        ),
+                        button(
+                          [
+                            h("strong", null, "订阅日历"),
+                            div(
+                              "cfSwitch" + (modules.billCalendar ? " isOn" : ""),
+                            ),
+                          ],
+                          () => toggleModule("billCalendar"),
+                          {
+                            className: "cfModRow",
+                            "aria-pressed": modules.billCalendar,
+                          },
+                        ),
+                      ),
                     ),
                     div(
-                      "cfModList",
-                      button(
-                        [
-                          div(
-                            "",
-                            h("strong", null, "尼泊尔贡噶寺"),
-                            small("贡噶寺外景与释迦牟尼佛殿"),
-                          ),
-                          div("cfSwitch" + (modules.temple ? " isOn" : "")),
-                        ],
-                        () => toggleModule("temple"),
-                        { className: "cfModRow", "aria-pressed": modules.temple },
-                      ),
-                      button(
-                        [
-                          div(
-                            "",
-                            h("strong", null, "每日日历与宠物喂食"),
-                            small("日期、农历、节日倒计时以及宠物食碗"),
-                          ),
-                          div("cfSwitch" + (modules.dailyDate ? " isOn" : "")),
-                        ],
-                        () => toggleModule("dailyDate"),
-                        {
-                          className: "cfModRow",
-                          "aria-pressed": modules.dailyDate,
-                        },
-                      ),
-                      button(
-                        [
-                          div(
-                            "",
-                            h("strong", null, "打卡树一 · " + themes.bow.name),
-                            small(
-                              "计次养成树（每 " +
-                                themes.bow.step +
-                                " " +
-                                themes.bow.unit +
-                                "长成一棵树）",
-                            ),
-                          ),
-                          div("cfSwitch" + (modules.tree1 ? " isOn" : "")),
-                        ],
-                        () => toggleModule("tree1"),
-                        { className: "cfModRow", "aria-pressed": modules.tree1 },
-                      ),
+                      "cfSheetSec",
+                      div("cfSheetLabel", "打卡树主题"),
                       div(
-                        "cfThemeBox",
-                        small("打卡树一主题（支持计次：次数 / 分钟 / 遍 / 小时）"),
-                        div(
-                          "cfPresetRow",
-                          ...tree1Presets.map((pr) =>
-                            button(
-                              pr.name,
-                              () => updateTheme("bow", pr),
-                              {
-                                key: pr.name,
-                                className:
-                                  "cfPresetChip" +
-                                  (themes.bow.name === pr.name ? " isOn" : ""),
-                              },
+                        "cfSeg",
+                        button("树一 · " + themes.bow.name, () => setThemeTab("bow"), {
+                          className: "cfSegBtn",
+                          "aria-pressed": themeTab === "bow",
+                        }),
+                        button("树二 · " + themes.read.name, () => setThemeTab("read"), {
+                          className: "cfSegBtn",
+                          "aria-pressed": themeTab === "read",
+                        }),
+                      ),
+                      themeTab === "bow"
+                        ? div(
+                            "cfGroup",
+                            div(
+                              "cfFormRow",
+                              h("span", null, "主题名称"),
+                              h("input", {
+                                value: themes.bow.name,
+                                placeholder: "如 大礼拜",
+                                "aria-label": "打卡树一主题名称",
+                                onChange: (e) =>
+                                  updateTheme("bow", { name: e.target.value }),
+                              }),
+                            ),
+                            div(
+                              "cfFormRow",
+                              h("span", null, "计次单位"),
+                              h("input", {
+                                value: themes.bow.unit,
+                                placeholder: "如 次 / 分钟",
+                                "aria-label": "打卡树一单位",
+                                onChange: (e) =>
+                                  updateTheme("bow", { unit: e.target.value }),
+                              }),
+                            ),
+                          )
+                        : div(
+                            "cfGroup",
+                            div(
+                              "cfFormRow",
+                              h("span", null, "主题名称"),
+                              h("input", {
+                                value: themes.read.name,
+                                placeholder: "如 读书",
+                                "aria-label": "打卡树二主题名称",
+                                onChange: (e) =>
+                                  updateTheme("read", { name: e.target.value }),
+                              }),
                             ),
                           ),
-                        ),
-                        div(
-                          "cfThemeRow",
-                          h("input", {
-                            value: themes.bow.name,
-                            placeholder: "自定义主题名",
-                            "aria-label": "打卡树一主题名称",
-                            onChange: (e) =>
-                              updateTheme("bow", { name: e.target.value }),
-                          }),
-                          h("input", {
-                            value: themes.bow.unit,
-                            placeholder: "单位",
-                            style: { maxWidth: 68 },
-                            "aria-label": "打卡树一单位",
-                            onChange: (e) =>
-                              updateTheme("bow", { unit: e.target.value }),
-                          }),
-                          h("input", {
-                            type: "number",
-                            min: 1,
-                            max: 1000000,
-                            value: themes.bow.step,
-                            style: { maxWidth: 92 },
-                            title: "每多少单位长成一棵树",
-                            "aria-label": "每棵树目标数量",
-                            onChange: (e) =>
-                              updateTheme("bow", { step: e.target.value }),
-                          }),
-                        ),
-                      ),
-                      button(
-                        [
-                          div(
-                            "",
-                            h("strong", null, "打卡树二 · " + themes.read.name),
-                            small(
-                              "按天打卡树（每 " +
-                                themes.read.step +
-                                " 天长成一棵树）",
-                            ),
-                          ),
-                          div("cfSwitch" + (modules.tree2 ? " isOn" : "")),
-                        ],
-                        () => toggleModule("tree2"),
-                        { className: "cfModRow", "aria-pressed": modules.tree2 },
-                      ),
-                      div(
-                        "cfThemeBox",
-                        small("打卡树二主题（每日打卡：读书 / 早睡 / 冥想等）"),
-                        div(
-                          "cfPresetRow",
-                          ...tree2Presets.map((pr) =>
-                            button(
-                              pr.name,
-                              () => updateTheme("read", pr),
-                              {
-                                key: pr.name,
-                                className:
-                                  "cfPresetChip" +
-                                  (themes.read.name === pr.name ? " isOn" : ""),
-                              },
-                            ),
-                          ),
-                        ),
-                        div(
-                          "cfThemeRow",
-                          h("input", {
-                            value: themes.read.name,
-                            placeholder: "自定义打卡主题",
-                            "aria-label": "打卡树二主题名称",
-                            onChange: (e) =>
-                              updateTheme("read", { name: e.target.value }),
-                          }),
-                          h("input", {
-                            type: "number",
-                            min: 1,
-                            max: 365,
-                            value: themes.read.step,
-                            style: { maxWidth: 92 },
-                            title: "每多少天长成一棵树",
-                            "aria-label": "每棵树目标天数",
-                            onChange: (e) =>
-                              updateTheme("read", { step: e.target.value }),
-                          }),
-                        ),
-                      ),
-                      button(
-                        [
-                          div(
-                            "",
-                            h("strong", null, "订阅与还款日历"),
-                            small("桌面翻页挂历与每月固定账单提醒"),
-                          ),
-                          div(
-                            "cfSwitch" + (modules.billCalendar ? " isOn" : ""),
-                          ),
-                        ],
-                        () => toggleModule("billCalendar"),
-                        {
-                          className: "cfModRow",
-                          "aria-pressed": modules.billCalendar,
-                        },
-                      ),
                     ),
                   ),
                 updateOpen &&
@@ -3935,7 +4041,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#303236,#67
                           h("strong", null, "当前版本"),
                           small(
                             "v" +
-                              (updateState.info?.currentVersion || "1.4.0"),
+                              (updateState.info?.currentVersion || "1.4.4"),
                           ),
                         ),
                         div(
