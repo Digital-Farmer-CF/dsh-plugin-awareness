@@ -8,6 +8,7 @@ import {
   unlink,
   writeFile,
 } from "node:fs/promises";
+import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -831,6 +832,59 @@ export async function applyUpdate(dir = pluginDir) {
   }
 }
 
+// A renderer reload can't restart the desktop host. The release file is
+// installed last, and its timestamp survives both navigation and hot reload.
+const hostStartedAt = Date.now() - process.uptime() * 1000;
+const desktopMac = process.platform === "darwin" &&
+  process.execPath.endsWith("/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness");
+async function restartStatus(onReload) {
+  try {
+    const { mtimeMs } = await lstat(join(pluginDir, "release.json"));
+    // Even older hosts pass the same reload callback to each replacement handler.
+    if (Math.floor(mtimeMs) <= Math.max(hostStartedAt, onReload?.restartedAt || 0)) return null;
+    return desktopMac ? "desktop" : "plugin";
+  } catch {
+    return null;
+  }
+}
+
+// Ask only the current DSH parent to quit normally. Cancellation and timeouts
+// leave it running. Reopen the same bundle only after that instance exits.
+const restartScript = `
+ObjC.import("AppKit");
+function run(args) {
+  const target = $.NSRunningApplication.runningApplicationWithProcessIdentifier(Number(args[0]));
+  if (!target || ObjC.unwrap(target.bundleIdentifier) !== "com.deepseek.dsh") return;
+  const bundle = target.bundleURL;
+  const ui = Application.currentApplication();
+  ui.includeStandardAdditions = true;
+  ui.activate();
+  ui.displayDialog("请先保存正在进行的工作。重启后，Awareness 的更新将生效。", {
+    withTitle: "重启 DeepSeek Harness？", buttons: ["取消", "重启"], cancelButton: "取消", defaultButton: "重启"
+  });
+  if (target.terminated || !target.terminate) return;
+  for (let i = 0; i < 240 && !target.terminated; i++)
+    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.25));
+  if (target.terminated) $.NSWorkspace.sharedWorkspace.openURL(bundle);
+}`;
+
+let restartTask;
+function requestDesktopRestart() {
+  if (restartTask) throw new Conflict("请先处理已打开的重启确认框");
+  return new Promise((resolve, reject) => {
+    const child = spawn("/usr/bin/osascript",
+      ["-l", "JavaScript", "-e", restartScript, String(process.ppid)],
+      { detached: true, stdio: "ignore" });
+    restartTask = child;
+    child.once("error", () => {
+      restartTask = null;
+      reject(new Conflict("请完全退出 DeepSeek Harness 后重新打开"));
+    });
+    child.once("exit", () => { restartTask = null; });
+    child.once("spawn", () => { child.unref(); resolve(); });
+  });
+}
+
 export function createHandler(config = {}, onReload = null) {
   const vault =
     (typeof config?.obsidianVault === "string" && config.obsidianVault.trim()) ||
@@ -888,6 +942,7 @@ export function createHandler(config = {}, onReload = null) {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
+                restartMode: await restartStatus(onReload),
                 pluginReleases: releaseHistory(local),
                 pluginVersion: local.version || "1.4.11",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
@@ -906,9 +961,26 @@ export function createHandler(config = {}, onReload = null) {
                 req.headers["sec-fetch-site"] === "same-origin")
             ) {
               result = await applyUpdate();
+              if (result.needsRestart) result.restartMode = await restartStatus(onReload);
               if (result?.ok && !result.alreadyLatest && typeof onReload === "function") {
                 result = { ...result, hotReloaded: Boolean(await onReload()) };
               }
+            } else if (
+              req.method === "POST" && route === "/restart" &&
+              req.headers["x-cf-action"] === "restart" &&
+              req.headers["content-type"] === "application/json" &&
+              (!req.headers["sec-fetch-site"] || req.headers["sec-fetch-site"] === "same-origin")
+            ) {
+              const mode = await restartStatus(onReload);
+              if (!mode || updateProgress) throw new Conflict("当前无法重启，请稍后刷新");
+              if (mode === "desktop") {
+                await requestDesktopRestart();
+              } else {
+                if (!onReload || !await onReload())
+                  throw new Conflict("请完全退出 DeepSeek Harness 后重新打开");
+                onReload.restartedAt = Date.now();
+              }
+              result = { ok: true, mode };
             } else if (
               route === "/cycle" && req.method === "POST" &&
               req.headers["x-cf-action"] === "cycle" &&

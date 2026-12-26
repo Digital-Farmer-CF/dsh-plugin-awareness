@@ -1742,7 +1742,7 @@ window.__ModuleLoader__.load({
           )));
     }
 
-    function CycleCard({ date, pets, clothes, hide }) {
+    function CycleCard({ date, pets, clothes, hide, restartMode }) {
       const [calendar, setCalendar] = R.useState(null);
       const [error, warn] = R.useState(false);
       const [retry, reload] = R.useState(0);
@@ -1756,7 +1756,7 @@ window.__ModuleLoader__.load({
         warn(false);
         api("cycle", { read: true }, "cycle").then(value => {
           if (active) setCalendar(value);
-        }).catch(() => { if (active) warn(true); });
+        }).catch(e => { if (active) warn(e.status === 404 ? "stale" : "failed"); });
         return () => { active = false; };
       }, [date, retry]);
       function move(step) {
@@ -1797,7 +1797,9 @@ window.__ModuleLoader__.load({
                 "aria-pressed": iso === selected, "aria-label": iso + (kind ? " " + phaseText(kind) : ""),
               });
             })),
-            error ? button("读取失败，点此重试", () => reload(n => n + 1), { className: "cfError" })
+            error && (restartMode || error === "stale")
+              ? h(RestartPrompt, { mode: restartMode })
+              : error ? button("读取失败，点此重试", () => reload(n => n + 1), { className: "cfError" })
               : !calendar ? small("正在读取…")
               : !hasRecords ? div("cfCycleEmpty", "记下月经第一天", small("日期只保存在本机"), button("记录经期", record, { className: "cfWater", disabled: day > date }))
               : div("cfCycleSummary",
@@ -2348,7 +2350,10 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfChangelog strong{display:block;margin-bottom:4px;font-size:14px;font-variant-numeric:tabular-nums}
 .cfProgress{display:grid;gap:8px;padding:3px 1px;font-size:13px}
 .cfProgressLabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
-.cfProgressTrack{height:5px;background:var(--line);border-radius:9px;overflow:hidden}
+.cfRestartCompact{position:relative;display:flex}
+.cfRestartCompact .cfError{position:absolute;top:100%;right:0;width:210px;padding:10px;background:var(--glass-strong);border:1px solid var(--line);border-radius:12px;z-index:10}
+.cf .cfRestartCompact .cfUpdateBtn{color:var(--green);font-weight:600}
+.cfProgressTrack{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
 .cfProgressTrack>span{display:block;height:100%;background:var(--green);border-radius:inherit;transition:width .22s ease-out}
 .cfProgressTrack:not([aria-valuenow])>span{width:36%;animation:cfProgressSlide 1.2s ease-in-out infinite alternate}
 @keyframes cfProgressSlide{from{transform:translateX(0)}to{transform:translateX(178%)}}
@@ -3690,7 +3695,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           : { cache: "no-store" },
       );
       const value = await res.json().catch(() => ({}));
-      if (!res.ok) throw Error(value.error || "操作失败");
+      if (!res.ok) throw Object.assign(Error(value.error || "操作失败"), { status: res.status });
       return value;
     }
     const cfModulesKey = "awareness-jiuba.modules.v2";
@@ -3812,6 +3817,38 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       );
     }
 
+    function RestartPrompt({ mode, compact = false }) {
+      const [busy, setBusy] = R.useState(false);
+      const [error, setError] = R.useState("");
+      const plugin = mode === "plugin";
+      const label = mode === "manual" ? "如何重启" : plugin ? "重启插件" : "重启 DSH";
+      async function restart() {
+        if (busy) return;
+        if (mode === "manual") {
+          setError("请完全退出 DeepSeek Harness 后重新打开。");
+          return;
+        }
+        setBusy(true);
+        setError("");
+        try {
+          const result = await api("restart", {}, "restart");
+          if (!result.ok) throw Error();
+          if (result.mode === "plugin") window.location.reload();
+        } catch {
+          setError("请完全退出 DeepSeek Harness 后重新打开。");
+        } finally {
+          setBusy(false);
+        }
+      }
+      const action = button(busy ? "正在请求…" : label, restart, {
+        className: compact ? "cfUpdateBtn" : "cfWater",
+        disabled: busy, title: "重启后启用更新",
+      });
+      return div(compact ? "cfRestartCompact" : "cfRow",
+        !compact && small(plugin ? "请重启插件以启用新版" : "请重启 DeepSeek Harness 以启用新版"),
+        action, error && h("span", { className: "cfError", role: "alert" }, error));
+    }
+
     function UpdateProgress() {
       const [progress, setProgress] = R.useState({ stage: "prepare" });
       R.useEffect(() => {
@@ -3858,6 +3895,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
     }
 
     function UpdateBox({ updateState, data, checkForUpdate, runUpdate }) {
+      if (updateState.applying) {
+        return div("cfUpdateBox",
+          div("cfUpdateMsg", "Awareness  v" + updateState.info.latestVersion),
+          h(UpdateProgress),
+          small("关闭此窗口不会中断更新"));
+      }
       return div(
         "cfUpdateBox",
         div(
@@ -3882,9 +3925,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             ),
           ),
         ),
-        updateState.applying
-          ? h(UpdateProgress)
-          : updateState.info?.hasUpdate
+        updateState.info?.hasUpdate
             ? div("cfUpdateMsg", "发现新版本，点击「一键更新」即可安装。")
             : !updateState.checking && !updateState.err &&
               div("cfUpdateMsg", "当前已是最新版本。"),
@@ -3906,7 +3947,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           updateState.info?.hasUpdate &&
             !updateState.done &&
             button(
-              updateState.applying ? "更新中…" : "一键更新",
+              "一键更新",
               runUpdate,
               {
                 className: "cfWater",
@@ -4109,8 +4150,34 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           }));
         }
       }, [updateState.info, updateState.applying]);
+      // A DSH panel remount can drop the POST response while the host is still installing.
       R.useEffect(() => {
-        checkForUpdate();
+        let disposed = false, timer, recovering = false;
+        async function resume(target) {
+          let stage;
+          try { stage = (await api("update-progress")).stage; } catch {}
+          if (disposed) return;
+          if (stage && stage !== "idle") {
+            if (!recovering) {
+              recovering = true;
+              setUpdateOpen(true);
+              setUpdateState(s => ({ ...s, applying: true, info: { latestVersion: target } }));
+            }
+            timer = setTimeout(() => resume(target), 500);
+            return;
+          }
+          if (recovering) {
+            await refresh();
+            if (disposed) return;
+            setUpdateState(s => ({ ...s, applying: false, info: null }));
+          }
+          checkForUpdate();
+        }
+        let target;
+        try { target = window.localStorage.getItem(pendingConfettiKey); } catch {}
+        if (target) resume(target);
+        else checkForUpdate();
+        return () => { disposed = true; clearTimeout(timer); };
       }, [checkForUpdate]);
       const [modules, setModules] = R.useState(loadCfModules);
       const hasTrees = modules.tree1 || modules.tree2;
@@ -4235,6 +4302,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       // Both paths use the same version range and the same success dialog.
       const installed = updateState.done?.needsRestart ? updateState.done : null;
       const version = installed?.version || data?.pluginVersion;
+      const restartMode = !updateState.applying && (installed?.restartMode || data?.restartMode ||
+        (installed || (data && !("restartMode" in data)) ? "manual" : null));
       const notes = installed ? installed.notes : data?.pluginNotes;
       R.useEffect(() => {
         if (!version || updateState.applying || celebration === version) return;
@@ -4359,15 +4428,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 "aria-haspopup": "dialog",
                 "aria-label": "自定义显示模块",
               }),
-              updateState.done?.needsRestart
-                ? button(
-                    ["重启生效", h("span", { key: "dot", className: "cfUpdateDot" })],
-                    () => window.location.reload(),
-                    {
-                      className: "cfUpdateBtn",
-                      "aria-label": "立即刷新以启用新版本",
-                    },
-                  )
+              restartMode && restartMode !== "manual"
+                ? h(RestartPrompt, { mode: restartMode, compact: true })
                 : button(
                     updateState.applying ? "更新中…" : updateState.info?.hasUpdate
                       ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
@@ -4462,7 +4524,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         hide: () => hideModule("billCalendar"),
                       }),
                     modules.cycle && h(CycleCard, {
-                      date: data.date, pets: cyclePets, clothes,
+                      date: data.date, pets: cyclePets, clothes, restartMode,
                       hide: () => hideModule("cycle"),
                     }),
                   ),
@@ -4659,7 +4721,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   h(
                     Dialog,
                     {
-                      title: "检查更新",
+                      title: updateState.applying ? "正在更新" : "检查更新",
                       close: () => setUpdateOpen(false),
                     },
                     h(UpdateBox, { updateState, data, checkForUpdate, runUpdate }),
@@ -4681,13 +4743,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                             entry.notes,
                           )),
                       ),
-                      div(
-                        "cfRow",
-                        small("所有本地记录与设置已自动保留"),
-                        installed
-                          ? button("立即重启生效", () => window.location.reload(), { className: "cfWater" })
-                          : button("知道了", dismissWhatsNew, { className: "cfWater" }),
-                      ),
+                      restartMode
+                        ? h(RestartPrompt, { mode: restartMode })
+                        : div("cfRow", small("新版已生效"),
+                            button("知道了", dismissWhatsNew, { className: "cfWater" })),
                     ),
                   ),
               )
