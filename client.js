@@ -3510,12 +3510,18 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         done: null,
         err: "",
       });
+      const updateRequest = R.useRef(0);
       const checkForUpdate = R.useCallback(async () => {
-        setUpdateState((s) => ({ ...s, checking: true, err: "" }));
+        const request = ++updateRequest.current;
+        setUpdateState((s) => ({ ...s, checking: true, info: null, err: "" }));
         try {
           const info = await api("update-check");
-          setUpdateState((s) => ({ ...s, checking: false, info }));
+          if (request !== updateRequest.current) return;
+          setUpdateState((s) => ({
+            ...s, checking: false, info, done: info.hasUpdate ? null : s.done,
+          }));
         } catch (e) {
+          if (request !== updateRequest.current) return;
           setUpdateState((s) => ({
             ...s,
             checking: false,
@@ -3531,7 +3537,13 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             ...s,
             applying: false,
             done,
-            info: s.info ? { ...s.info, hasUpdate: false } : s.info,
+            info: s.info ? {
+              ...s.info,
+              hasUpdate: false,
+              currentVersion: done.version,
+              latestVersion: done.version,
+              currentNotes: done.notes || s.info.currentNotes,
+            } : null,
           }));
         } catch (e) {
           setUpdateState((s) => ({
@@ -3756,7 +3768,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   : "更新",
                 () => {
                   setUpdateOpen(true);
-                  checkForUpdate();
+                  if (!updateState.applying && !updateState.checking) checkForUpdate();
                 },
                 {
                   className: "cfUpdateBtn",
@@ -4041,7 +4053,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                           h("strong", null, "当前版本"),
                           small(
                             "v" +
-                              (updateState.info?.currentVersion || "1.4.4"),
+                              (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.5"),
                           ),
                         ),
                         div(
@@ -4129,7 +4141,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                             runUpdate,
                             {
                               className: "cfWater",
-                              disabled: updateState.applying,
+                              disabled: updateState.checking || updateState.applying,
                             },
                           ),
                       ),
