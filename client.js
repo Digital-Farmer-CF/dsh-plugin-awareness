@@ -1418,13 +1418,6 @@ window.__ModuleLoader__.load({
         div(
           "cfRow",
           h("b", null, "尼泊尔贡噶寺"),
-          button(
-            bows.today
-              ? "今日 " + bows.today + " 拜 ›"
-              : "桑库 · 释迦牟尼佛殿 ›",
-            enter,
-            { className: "cfStats", "aria-haspopup": "dialog" },
-          ),
         ),
         svg(
           "svg",
@@ -2137,6 +2130,8 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfHideCardBtn{position:absolute;top:12px;right:12px;z-index:8;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
 .cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1}
 .cfHideCardBtn:hover{color:var(--ink);border-color:var(--glass-edge)}
+.cfCard .cfStats{transition:margin-right .18s ease}
+.cfCard:hover .cfStats{margin-right:32px}
 .cfThemeEditBtn{font-size:12px;color:var(--muted);padding:3px 8px;border-radius:999px;margin-left:4px;opacity:.72}
 .cfThemeEditBtn:hover{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .cfSeg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line);margin-bottom:10px}
@@ -2931,11 +2926,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       );
     }
     function TreeCard({ read = false, data, water, busy, open, theme, editTheme, hide }) {
-      const [edit, toggle] = R.useState(false),
+      const [mode, setMode] = R.useState(null),
         [amount, change] = R.useState(""),
         [rain, splash] = R.useState(0);
       R.useEffect(() => {
-        toggle(false);
+        setMode(null);
         change("");
       }, [data.date]);
       const total = read ? data.reading : data.total,
@@ -2944,15 +2939,18 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         title = theme.name,
         done = read && data.read;
       const { ages, focus, progress, full } = growth(total, step);
-      const valid =
-        /^[1-9]\d*$/.test(amount) &&
-        Number.isSafeInteger(data.current + Number(amount));
+      const trimmed = amount.trim();
+      const valid = mode === "total"
+        ? /^(?:0|[1-9]\d*)$/.test(trimmed) && Number(trimmed) <= 999999999
+        : /^[1-9]\d*$/.test(trimmed) &&
+          Number.isSafeInteger(data.current + Number(trimmed));
       async function submit() {
-        if (busy || done || (!read && !valid)) return;
-        if (await water(read ? "read" : "bow", Number(amount))) {
-          toggle(false);
+        if (busy || (read && done) || (!read && !valid)) return;
+        const kind = read ? "read" : mode === "total" ? "setBowTotal" : "bow";
+        if (await water(kind, Number(trimmed))) {
+          setMode(null);
           change("");
-          splash((x) => x + 1);
+          if (kind !== "setBowTotal") splash((x) => x + 1);
         }
       }
       return div(
@@ -2973,6 +2971,18 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 className: "cfThemeEditBtn",
                 title: read ? "修改主题名称" : "修改主题名称与计次单位",
               }),
+            !read &&
+              button(
+                "改次数",
+                () => {
+                  setMode("total");
+                  change(String(total));
+                },
+                {
+                  className: "cfThemeEditBtn",
+                  title: "直接修改或重置累计" + unit + "数",
+                },
+              ),
           ),
           button(
             total.toLocaleString("zh-CN") +
@@ -3017,7 +3027,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           ),
           button(
             [h("span", { key: "drop" }, drop()), done ? "已浇水" : "浇水"],
-            () => (read ? submit() : toggle(true)),
+            () => {
+              if (read) {
+                submit();
+              } else {
+                setMode("add");
+                change("");
+              }
+            },
             {
               className: "cfWater",
               disabled: busy || done,
@@ -3025,7 +3042,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             },
           ),
         ),
-        edit
+        mode
           ? h(
               "form",
               {
@@ -3037,11 +3054,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               },
               div(
                 "cfRow",
-                h("b", null, "本次" + title),
+                h("b", null, (mode === "total" ? "修改累计" : "本次") + title),
                 button(
                   "取消",
                   () => {
-                    toggle(false);
+                    setMode(null);
                     change("");
                   },
                   { disabled: busy },
@@ -3049,31 +3066,54 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               ),
               h("input", {
                 autoFocus: true,
-                "aria-label": "本次新增数量",
+                "aria-label": mode === "total" ? "自定义累计次数" : "本次新增数量",
                 inputMode: "numeric",
                 value: amount,
                 onChange: (e) => change(e.target.value),
-                placeholder: "填写本次新增" + unit + "数",
+                placeholder: mode === "total"
+                  ? "输入新的累计" + unit + "数（可填 0 重置）"
+                  : "填写本次新增" + unit + "数",
               }),
               small(
-                valid
-                  ? "今日 " +
-                      data.current +
-                      " + " +
-                      amount +
-                      " = " +
-                      (data.current + Number(amount)) +
-                      " " +
-                      unit
-                  : amount
-                    ? "请填写正整数"
-                    : "确认后将保存到本机记录（可选同步 Obsidian）",
+                mode === "total"
+                  ? valid
+                    ? Number(trimmed) === 0
+                      ? "将累计" + title + "重置为 0 " + unit
+                      : "将累计" +
+                          title +
+                          "调整为 " +
+                          Number(trimmed).toLocaleString("zh-CN") +
+                          " " +
+                          unit
+                    : amount
+                      ? "请填写 0 或正整数"
+                      : "直接修改累计总数，不影响已有笔记文件"
+                  : valid
+                    ? "今日 " +
+                        data.current +
+                        " + " +
+                        trimmed +
+                        " = " +
+                        (data.current + Number(trimmed)) +
+                        " " +
+                        unit
+                    : amount
+                      ? "请填写正整数"
+                      : "确认后将保存到本机记录（可选同步 Obsidian）",
               ),
-              button(busy ? "保存中…" : "确认浇水", undefined, {
-                type: "submit",
-                className: "cfWater",
-                disabled: busy || !valid,
-              }),
+              button(
+                busy
+                  ? "保存中…"
+                  : mode === "total"
+                    ? "确认修改"
+                    : "确认浇水",
+                undefined,
+                {
+                  type: "submit",
+                  className: "cfWater",
+                  disabled: busy || !valid,
+                },
+              ),
             )
           : null,
       );
@@ -3548,7 +3588,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.7"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.8"),
             ),
           ),
           div(
@@ -3846,6 +3886,35 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           return next;
         });
       }, [data?.date]);
+      const templeWorshipStart = R.useRef(null);
+      R.useEffect(() => {
+        const readWorshipTotal = () => {
+          try {
+            const raw = JSON.parse(window.localStorage.getItem("gangkar.worship.v1"));
+            return raw && typeof raw.total === "number" ? Math.max(0, Math.floor(raw.total)) : 0;
+          } catch {
+            return 0;
+          }
+        };
+        if (templeOpen) {
+          templeWorshipStart.current = readWorshipTotal();
+        } else if (templeWorshipStart.current !== null) {
+          const delta = readWorshipTotal() - templeWorshipStart.current;
+          templeWorshipStart.current = null;
+          if (delta > 0) {
+            setBows((prev) => {
+              const day = data?.date || prev.date;
+              const next = {
+                total: prev.total + delta,
+                today: (prev.date === day ? prev.today : 0) + delta,
+                date: day,
+              };
+              saveBows(next);
+              return next;
+            });
+          }
+        }
+      }, [templeOpen, data?.date]);
       R.useEffect(() => {
         if (!data?.pluginVersion) return;
         try {
@@ -3931,13 +4000,13 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           await api("water", {
             kind,
             amount,
-            expected: data.current,
+            expected: kind === "setBowTotal" ? data.total : data.current,
             date: data.date,
           });
-          celebrate((x) => x + 1);
+          if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
         } catch (e) {
-          warn(e.message + "。请先核对今日记录再操作。");
+          warn(e.message + "。请先核对记录再操作。");
           return false;
         } finally {
           writing.current = false;
