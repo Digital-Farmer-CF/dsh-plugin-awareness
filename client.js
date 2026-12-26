@@ -3867,7 +3867,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.10"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.11"),
             ),
           ),
           div(
