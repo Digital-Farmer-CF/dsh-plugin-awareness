@@ -1,11 +1,16 @@
 {
-  "version": "1.4.12",
+  "version": "1.4.13",
   "branch": "main",
-  "revision": "d81e15761ab611c4d24200702d9ccfbb4c526a55",
-  "updatedAt": "2026-12-26T07:47:05.990Z",
-  "buildTime": "2026-12-26T07:47:05.990Z",
-  "notes": "· 经期日历支持点选起止日期，新增今天、昨天、前天和一周前快捷选项\n· 更新时切换页面，回来后可继续查看进度\n· 更新完成后提醒重启，可点击「重启 DSH」让新版生效",
+  "revision": "05e8ec2315b098e3406faee44ea898117c904265",
+  "updatedAt": "2026-12-26T08:10:21.621Z",
+  "buildTime": "2026-12-26T08:10:21.621Z",
+  "notes": "· 修复 Mac 上点击「重启 DSH」后应用退出却没有重新打开的问题，启动失败时自动重试一次\n· 修复更新后只显示「如何重启」的问题，后台切换期间点击重启会等待新版就绪",
   "history": [
+    {
+      "version": "1.4.12",
+      "updatedAt": "2026-12-26T07:47:05.990Z",
+      "notes": "· 经期日历支持点选起止日期，新增今天、昨天、前天和一周前快捷选项\n· 更新时切换页面，回来后可继续查看进度\n· 更新完成后提醒重启，可点击「重启 DSH」让新版生效"
+    },
     {
       "version": "1.4.11",
       "updatedAt": "2026-12-26T07:20:47.036Z",
@@ -59,10 +64,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "d05f1606d32472a3638d733a2951b9c8bbaabeafa3ff55ee1fa5ff7f5dd31fa2",
+    "client.js": "dfb625f1c77a9ee92e242fe40dc93153cef560cc39a13063ed9422667efef291",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "af4a84fd27c0759382e30f094069c309f5520361f3f91525acf0250caeaedf64",
-    "package.json": "7aa6366f705b5c510ba0b14197b55f674124dcc3294c60f02e78d5ab27c7cdfe",
+    "index.js": "e7bfb1b469f353f0e9dc4d72b844cfa996e9431d9f6367c0572eb29408aac933",
+    "package.json": "156690d004db2679e3858d79ecf3a9dd2dbe651b499b9ac94938f91ea165048d",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
