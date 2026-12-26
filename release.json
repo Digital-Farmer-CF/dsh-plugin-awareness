@@ -1,11 +1,16 @@
 {
-  "version": "1.4.9",
+  "version": "1.4.10",
   "branch": "jiuba",
-  "revision": "3ee3f5b5f21bf9b58f4e0c60ad3747f0413ed37a",
-  "updatedAt": "2026-12-26T05:56:49.452Z",
-  "buildTime": "2026-12-26T05:56:49.452Z",
-  "notes": "· 新增「立即重启生效」按钮，更新后点一下即可生效\n· 修复更新中途切走页面导致礼花中断的问题\n· 修复卡片隐藏按钮遮挡「取消」误触的问题",
+  "revision": "f268158917b14143f4923f9c4ee39481f923ba73",
+  "updatedAt": "2026-12-26T06:49:16.251Z",
+  "buildTime": "2026-12-26T06:49:16.251Z",
+  "notes": "· 修复更新后 DSH 自动切页导致礼花不放或放一半的问题\n· 切回插件后完整播放礼花并展示本次更新内容",
   "history": [
+    {
+      "version": "1.4.9",
+      "updatedAt": "2026-12-26T05:56:49.452Z",
+      "notes": "· 新增「立即重启生效」按钮，更新后点一下即可生效\n· 修复更新中途切走页面导致礼花中断的问题\n· 修复卡片隐藏按钮遮挡「取消」误触的问题"
+    },
     {
       "version": "1.4.8",
       "updatedAt": "2026-12-26T05:36:05.419Z",
@@ -20,19 +25,14 @@
       "version": "1.4.6",
       "updatedAt": "2026-12-26T02:56:47.093Z",
       "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。"
-    },
-    {
-      "version": "1.4.5",
-      "updatedAt": "2026-12-26T02:43:26.346Z",
-      "notes": "修复同版本误报更新，以及缓存不同步导致的更新失败。"
     }
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "5461f89ca769f65730027723ecacc04e36a0060f67eb34c759357ef866e14494",
+    "client.js": "d493e90a717dfbbaf5ed2cec3a320abe9915189b449543cba55658210299db9b",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "d10f1c53324ac525ce29448c5aa0a3f286cc7e86827840ffc17a947eb806a523",
-    "package.json": "7e9faf2ab9ec3c728602d452c032c77c86227894a74514f5c476567b51d66d3d",
+    "index.js": "ea5e281a5c19c87309d43061813bbbea565463c188776626b34fe11030f4c8a4",
+    "package.json": "837e75c37e3e8f07f9153fdb853c47d756dc4dc2b6ddb11e0db49f30ecdf9c5d",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
