@@ -635,7 +635,7 @@ export function apply(ctx, config = {}) {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
-                pluginVersion: local.version || "1.4.3",
+                pluginVersion: local.version || "1.4.4",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {
