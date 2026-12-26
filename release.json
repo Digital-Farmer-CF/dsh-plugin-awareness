@@ -1,16 +1,38 @@
 {
-  "version": "1.4.5",
+  "version": "1.4.6",
   "branch": "dudu",
-  "revision": "049bd4a92e0d1842f9f9044dd952cfa1309a292c",
-  "updatedAt": "2026-12-26T02:43:26.346Z",
-  "buildTime": "2026-12-26T02:43:26.346Z",
-  "notes": "修复同版本误报更新，以及缓存不同步导致的更新失败。",
+  "revision": "c1ff8ddf518f3b114a136aa5c69dc0dbbf7fc87f",
+  "updatedAt": "2026-12-26T02:56:46.624Z",
+  "buildTime": "2026-12-26T02:56:46.624Z",
+  "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。",
+  "history": [
+    {
+      "version": "1.4.5",
+      "updatedAt": "2026-12-26T02:43:26.346Z",
+      "notes": "修复同版本误报更新，以及缓存不同步导致的更新失败。"
+    },
+    {
+      "version": "1.4.4",
+      "updatedAt": "2026-12-26T02:36:30.900Z",
+      "notes": "· 优化界面与排版，精简页面文字。\n· 全新的森林成长机制，从一株小树苗开始，慢慢拥有一片森林。\n· 简化打卡树设置，支持自由命名，树木自动成长。\n· 优化宠物互动，食碗空了，小家伙会主动提醒你添粮。\n· 订阅日历新增 10 家常用银行及安逸花图标。\n· 修复部分交互与显示问题。"
+    },
+    {
+      "version": "1.4.3",
+      "updatedAt": "2026-12-25T18:33:04.293Z",
+      "notes": "· 订阅挂历账单支持本地持久化保存，不再丢失\n· 各分支插件配置与数据完全隔离，互不干扰\n· 支持本机配置文件关联 Obsidian 笔记库"
+    },
+    {
+      "version": "1.4.2",
+      "updatedAt": "2026-12-25T17:57:25.723Z",
+      "notes": "- 两棵打卡树支持自由修改主题名称、单位与目标\n- 每张卡片支持鼠标悬停点右上角 × 隐藏，并在「模块」随时恢复\n- 新增插件内「一键更新」与更新日志展示"
+    }
+  ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "e5bd9f7931471658da471c2dc2f14125265d8f756bc1c4c7754044183c1f42a9",
+    "client.js": "389fe8a6745316b608bfae950e721e38ca09d4fad6d6d5ca324250b82fde5d36",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
-    "index.js": "40cac25acf557368cc107d63b0494a77898cd088d336589b228b6bc14284cded",
-    "package.json": "d5b7638a9ad47a3ba3cadf735615fb390dfbcb5d115f2158e4c8ecfe6d8c41d6",
+    "index.js": "bd6460d8083d0ce00f230ffe0d03bb5e35a3bc9c6f6382aff9278f43445bb79d",
+    "package.json": "ef33ff7f317348bf3c2d308307f2355ee2b632faf5b22d341fca714ed3ebf380",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
