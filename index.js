@@ -687,7 +687,7 @@ export function apply(ctx, config = {}) {
               result = {
                 ...(await db.state()),
                 pluginReleases: recentReleases(local),
-                pluginVersion: local.version || "1.4.6",
+                pluginVersion: local.version || "1.4.7",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {
