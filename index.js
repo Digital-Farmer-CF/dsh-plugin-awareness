@@ -478,6 +478,27 @@ async function readLocalRelease(dir = pluginDir) {
   return JSON.parse(raw);
 }
 
+function recentReleases(...manifests) {
+  const byVersion = new Map();
+  for (const release of manifests) {
+    const history = Array.isArray(release.history) ? release.history : [];
+    for (const entry of [release, ...history]) {
+      if (typeof entry?.version !== "string" || !/^\d+\.\d+\.\d+$/.test(entry.version) ||
+          typeof entry.notes !== "string" || !entry.notes.trim() || byVersion.has(entry.version))
+        continue;
+      const date = entry.updatedAt || entry.buildTime;
+      byVersion.set(entry.version, {
+        version: entry.version,
+        updatedAt: typeof date === "string" && Number.isFinite(Date.parse(date)) ? date : null,
+        notes: entry.notes.trim(),
+      });
+    }
+  }
+  return [...byVersion.values()]
+    .sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }))
+    .slice(0, 5);
+}
+
 export async function checkUpdate(dir = pluginDir) {
   const local = await readLocalRelease(dir);
   if (local.branch !== UPDATE_BRANCH) throw new Conflict("本机更新分支不匹配");
@@ -516,6 +537,7 @@ export async function checkUpdate(dir = pluginDir) {
   return {
     hasUpdate,
     changedFiles: changed,
+    releases: recentReleases(remote, local),
     currentVersion: local.version || "1.0.0",
     latestVersion: remote.version || local.version || "1.0.0",
     currentBuildTime: local.buildTime || "",
@@ -539,6 +561,7 @@ export async function applyUpdate(dir = pluginDir) {
       return {
         ok: true,
         alreadyLatest: true,
+        releases: info.releases,
         updatedCount: 0,
         version: info.currentVersion,
         needsRestart: false,
@@ -585,6 +608,7 @@ export async function applyUpdate(dir = pluginDir) {
     return {
       ok: true,
       alreadyLatest: false,
+      releases: info.releases,
       updatedCount: staged.length - 1,
       version: remote.version || info.latestVersion,
       notes: typeof remote.notes === "string" ? remote.notes : "",
@@ -662,7 +686,8 @@ export function apply(ctx, config = {}) {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
-                pluginVersion: local.version || "1.4.5",
+                pluginReleases: recentReleases(local),
+                pluginVersion: local.version || "1.4.6",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {
