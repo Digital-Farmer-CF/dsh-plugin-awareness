@@ -1630,6 +1630,193 @@ window.__ModuleLoader__.load({
       }
       return { cells, daysInMonth };
     }
+    const visiblePets = activePets => [0];
+    function CalendarRings() {
+      return div("cfCalRings", ...Array.from({ length: 9 }, (_, i) =>
+        h("div", { key: i, className: "cfCalRing" }, div("cfCalHole"), div("cfCalWire"))));
+    }
+
+    const phaseNames = {
+      period: "月经期", expected: "预计经期", follicular: "卵泡期",
+      ovulation: "排卵期", luteal: "黄体期",
+    };
+    const shortDate = date => Number(date.slice(5, 7)) + "月" + Number(date.slice(8)) + "日";
+    function phaseAt(calendar, day) {
+      return calendar?.spans.find(span => day >= span.from && day <= span.to)?.phase;
+    }
+    function phaseText(phase) {
+      if (!phase) return "暂无推算";
+      return (phase === "expected" || phase === "period" ? "" : "预计") + phaseNames[phase];
+    }
+    function CycleTip({ phase, pets, clothes, date, late, continuing, selected }) {
+      const [turn, change] = R.useState(0);
+      if (!pets.length || (!phase && !late)) return null;
+      const index = Math.floor(Date.parse(date) / 86400000) + turn;
+      const who = pets[index % pets.length];
+      const lines = {
+        period: ["小肚子不舒服的话，隔着毛巾暖一暖吧。", "今天慢慢来，累了就靠着我歇会儿。"],
+        expected: ["经期可能快到啦，包里放好经期用品哦。", "如果今天来了，记得点「记录」告诉我呀。"],
+        follicular: ["想出去走走吗？我陪你，累了咱们就回家。", "伸个懒腰吧，今天按自己的节奏来。"],
+        ovulation: ["日子只是估算哦，避孕可不能靠数日子。", "这几天可以记记身体变化，日期只是参考哦。"],
+        luteal: ["把喜欢的小毯子留给你啦，今晚早点休息呀。", "要是有点烦，咱们就出去吹吹风，慢慢走。"],
+        late: ["日子可能有变化，来月经了再记一笔吧。", "经期如果一直没来，可以问问医生哦。"],
+      };
+      const topic = late ? "late" : continuing ? "period" : phase;
+      const sound = who === 0 ? "喵" : "汪";
+      return button([
+        h("img", { key: "pet", src: clothes.images[who], width: 48, height: 48, alt: "" }),
+        h("span", { key: "words" },
+          h("strong", null, wardrobe[who].name + (selected ? " · 今天" + (late ? "待记录" : phaseText(phase)) : "")),
+          sound + "～" + lines[topic][Math.floor(index / pets.length) % 2]),
+      ], () => change(t => t + 1), { className: "cfCycleTip", title: "换一句" });
+    }
+
+    function CycleEditor({ date, initial, ending, calendar, close, saved }) {
+      const [original, choose] = R.useState(initial);
+      const [start, setStart] = R.useState(initial.start);
+      const [end, setEnd] = R.useState(ending ? date : initial.end || "");
+      const [length, setLength] = R.useState(calendar.length);
+      const [duration, setDuration] = R.useState(calendar.duration);
+      const [predict, setPredict] = R.useState(calendar.predict);
+      const [confirm, setConfirm] = R.useState(false);
+      const [saving, busy] = R.useState(false);
+      const [error, warn] = R.useState("");
+      function select(record) {
+        choose(record);
+        setStart(record.start);
+        setEnd(record.end || "");
+        setConfirm(false);
+        warn("");
+      }
+      async function saveRecord(remove) {
+        if (saving) return;
+        const records = calendar.records.filter(r => !editing || r.start !== original.start);
+        if (!remove) records.push({ start, end: end || null });
+        busy(true);
+        warn("");
+        try {
+          const result = await api("cycle", {
+            revision: calendar.revision, records, predict: remove ? calendar.predict : predict,
+            length: !remove && predict ? Number(length) : calendar.length,
+            duration: !remove && predict ? Number(duration) : calendar.duration,
+          }, "cycle");
+          saved(result);
+        } catch (e) {
+          warn(e.message || "保存失败，请重试");
+          busy(false);
+        }
+      }
+      const field = (label, type, value, set, options) => h("label", null, label,
+        h("input", { type, value, onChange: e => set(e.target.value), ...options }));
+      const editing = calendar.records.includes(original);
+      return h(Dialog, { title: editing ? "修改经期" : "记录经期", close: () => !saving && close() },
+        h("form", { className: "cfCycleForm", onSubmit: e => {
+          e.preventDefault();
+          if (!confirm) saveRecord(false);
+        } },
+          h("fieldset", { disabled: saving },
+            div("cfCycleFields",
+              field("开始日期", "date", start, setStart, { max: date, required: true }),
+              field("结束日期（可选）", "date", end, setEnd, { min: start, max: date })),
+            h("label", { className: "cfCycleToggle" },
+              h("input", { type: "checkbox", checked: predict, onChange: e => setPredict(e.target.checked) }),
+              "推算周期阶段"),
+            predict && div("cfCycleFields",
+              field("平均周期（天）", "number", length, setLength, { min: 17, max: 90, required: true }),
+              field("通常经期（天）", "number", duration, setDuration, { min: 1, max: Number(length) - 1, required: true })),
+            small(predict
+              ? "周期按两次月经首日的间隔计算。周期不规律时可关闭推算。"
+              : "只记录实际经期，不推算其他阶段。"),
+            error && h("div", { role: "alert", className: "cfError" }, error),
+            confirm
+              ? div("cfRow", "删除这次记录？",
+                  button("取消", () => setConfirm(false)),
+                  button("确认删除", () => saveRecord(true), { className: "cfCycleRemove" }))
+              : div("cfRow", editing ? button("删除记录", () => setConfirm(true), { className: "cfCycleRemove" }) : small("仅保存在本机"),
+                  h("button", { type: "submit", className: "cfWater" }, saving ? "保存中…" : "保存")),
+            calendar.records.length > 0 && h("details", null,
+              h("summary", null, "历史记录 · " + calendar.records.length),
+              ...[...calendar.records].reverse().map(record =>
+                button(record.start + (record.end ? " 至 " + record.end : " 起"), () => select(record),
+                  { key: record.start, className: "cfCycleRecord", "aria-pressed": original === record }))),
+          )));
+    }
+
+    function CycleCard({ date, pets, clothes, hide }) {
+      const [calendar, setCalendar] = R.useState(null);
+      const [error, warn] = R.useState(false);
+      const [retry, reload] = R.useState(0);
+      const [selected, select] = R.useState(null);
+      const [editing, edit] = R.useState(null);
+      const [month, view] = R.useState(null);
+      const current = date.slice(0, 7);
+      const [y, m] = (month || current).split("-").map(Number);
+      R.useEffect(() => {
+        let active = true;
+        warn(false);
+        api("cycle", { read: true }, "cycle").then(value => {
+          if (active) setCalendar(value);
+        }).catch(() => { if (active) warn(true); });
+        return () => { active = false; };
+      }, [date, retry]);
+      function move(step) {
+        const target = new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 7);
+        view(target === current ? null : target);
+        select(null);
+      }
+      const day = selected || date;
+      const phase = phaseAt(calendar, day);
+      const todayPhase = phaseAt(calendar, date);
+      const late = calendar?.next && calendar.next < date;
+      const hasRecords = calendar?.records.length > 0;
+      const existing = calendar?.records.find(r => day >= r.start && day <= (r.end || r.start));
+      const record = () => edit({ initial: existing || { start: day, end: null } });
+      const latest = calendar?.records.at(-1);
+      const continuing = latest && !latest.end && latest.start < date &&
+        (Date.parse(date) - Date.parse(latest.start)) / 86400000 < calendar.duration;
+      const next = calendar?.next;
+      return div("cfBillCard cfCycle",
+        div("cfCalDeck", h(CalendarRings),
+          div("cfCalStage", div("cfCalPage cfCalBase",
+            div("cfCalTop",
+              button(month ? y + "年" + m + "月" : "经期日历 · " + m + "月",
+                () => { view(null); select(null); }, { className: "cfCycleTitle", title: "回到今天" }),
+              div("cfCalCtrls",
+                button("‹", () => move(-1), { className: "cfCalNavBtn", "aria-label": "经期上个月" }),
+                button("›", () => move(1), { className: "cfCalNavBtn", "aria-label": "经期下个月" }),
+                button(existing ? "修改" : "记录", record, { className: "cfCycleAdd", disabled: !calendar || error || day > date }),
+                button("×", hide, { className: "cfHideCardBtn cfHideInline", "aria-label": "隐藏经期日历" }))),
+            div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, w))),
+            div("cfCalGrid", ...buildMonthGrid(y, m).cells.map((cell, i) => {
+              if (cell.outside) return h("span", { key: i, className: "cfCalCell cfCalOut" }, cell.day);
+              const iso = (month || current) + "-" + String(cell.day).padStart(2, "0");
+              const kind = phaseAt(calendar, iso);
+              return button(cell.day, () => select(iso === day ? null : iso), {
+                className: "cfCalCell cfCycleDay", key: i, "data-phase": kind,
+                "aria-current": iso === date ? "date" : undefined,
+                "aria-pressed": iso === selected, "aria-label": iso + (kind ? " " + phaseText(kind) : ""),
+              });
+            })),
+            error ? button("读取失败，点此重试", () => reload(n => n + 1), { className: "cfError" })
+              : !calendar ? small("正在读取…")
+              : !hasRecords ? div("cfCycleEmpty", "记下月经第一天", small("日期只保存在本机"), button("记录经期", record, { className: "cfWater", disabled: day > date }))
+              : div("cfCycleSummary",
+                  calendar.predict && div("cfCycleLegend", ...Object.entries(phaseNames).map(([key, name]) =>
+                    h("span", { key, "data-phase": key }, key === "period" ? "经期" : name))),
+                  div("cfRow",
+                    h("strong", null, (selected ? shortDate(day) : "今天") + " · " +
+                      (phase ? phaseText(phase) : !calendar.predict ? "未记录" : late && !selected ? "待记录" : "暂无推算")),
+                    selected ? button("回今天", () => { select(null); view(null); })
+                      : next && small((late ? "上次预计 " : "下次预计 ") + shortDate(next))),
+                  continuing && !selected && button("今天结束", () => edit({ initial: latest, ending: true }), { className: "cfCycleEnd" }),
+                  h(CycleTip, { phase: todayPhase, pets, clothes, date, late, continuing, selected })),
+          ))),
+        editing && h(CycleEditor, {
+          date, initial: editing.initial, ending: editing.ending, calendar, close: () => edit(null),
+          saved: value => { setCalendar(value); edit(null); select(null); view(null); },
+        }));
+    }
+
     function BillCalendarCard({ date, serverBills, onSaveBills, hide }) {
       const parsed = R.useMemo(() => {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
@@ -1907,12 +2094,7 @@ window.__ModuleLoader__.load({
         "cfBillCard",
         div(
           "cfCalDeck",
-          div(
-            "cfCalRings",
-            ...Array.from({ length: 9 }, () =>
-              div("cfCalRing", div("cfCalHole"), div("cfCalWire")),
-            ),
-          ),
+          h(CalendarRings),
           div(
             "cfCalStage",
             div("cfCalPage cfCalBase", renderSheet(view.y, view.m, cur, true)),
@@ -2221,6 +2403,51 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfBentoLeft{display:flex;flex-direction:column;gap:18px}
 .cfBentoLeft .cfCard{min-height:218px;flex:1}
 .cfBillCard{position:relative;display:flex;flex-direction:column}
+.cfBento.cfBentoSingle{grid-template-columns:minmax(0,1fr)}
+.cfBentoPair .cfBentoLeft{grid-column:1/-1}
+.cfCycle{container-type:inline-size;min-width:0;--rose:#c14c69;--mint:#348875;--violet:#8460ba;--amber:#a66b27}
+body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff;--amber:#efbd7b}
+.cfCycle .cfCalTop{margin:0 0 13px;flex-wrap:wrap;gap:4px}
+.cf .cfCycleTitle{font-weight:650;font-size:16px;letter-spacing:-.02em}
+.cf .cfCycleAdd{font-size:13px;padding:6px 10px;background:var(--glass-pill);border:1px solid var(--line);border-radius:18px}
+.cfCycle .cfCalGrid{row-gap:4px}
+.cfCycle [data-phase=period],.cfCycle [data-phase=expected]{--phase:var(--rose)}
+.cfCycle [data-phase=follicular]{--phase:var(--mint)}
+.cfCycle [data-phase=ovulation]{--phase:var(--violet)}
+.cfCycle [data-phase=luteal]{--phase:var(--amber)}
+.cf .cfCycleDay{min-height:34px;font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;position:relative;border-radius:10px}
+.cfCycleDay[data-phase]{background:color-mix(in srgb,var(--phase) 13%,transparent)}
+.cf .cfCycleDay[data-phase=period]{background:color-mix(in srgb,var(--rose) 32%,transparent)}
+.cf .cfCycleDay[data-phase=expected]{border:1px dashed var(--rose)}
+.cf .cfCycleDay[aria-current=date]{box-shadow:inset 0 0 0 1.6px var(--ink);font-weight:700}
+.cf .cfCycleDay:hover,.cf .cfCycleDay[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cfCycleEmpty,.cfCycleSummary{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:10px;font-size:13px}
+.cfCycleEmpty{justify-items:center;padding:12px 0 6px}
+.cfCycleLegend{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:11px;color:var(--muted)}
+.cfCycleLegend span{display:inline-flex;align-items:center;gap:4px}
+.cfCycleLegend span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phase);box-sizing:border-box}
+.cfCycleLegend [data-phase=expected]::before{background:none;border:1px dashed var(--phase)}
+.cf .cfCycleTip{display:flex;align-items:center;gap:10px;text-align:left;font-size:12px;line-height:1.6}
+.cfCycleTip img{object-fit:contain;flex:none}
+.cfCycleTip strong{display:block;font-weight:550;color:var(--muted);font-size:11px}
+.cfCyclePick.cfPetPick{align-items:center;margin:0;padding:10px 14px}
+.cfCyclePick small{margin-right:auto}
+.cf .cfCycleEnd{color:var(--green);font-size:12px}
+.cfCycleForm fieldset{border:0;min-width:0;padding:0;margin:20px 0 0;display:grid;gap:16px}
+.cfCycleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cfCycleForm label{font-size:13px;display:flex;align-items:center;gap:8px}
+.cfCycleFields label{align-items:stretch;flex-direction:column}
+.cfCycleFields input,.cf .cfCycleRecord{min-width:0;width:100%;padding:10px 12px;border-radius:12px;background:var(--glass-pill);border:1px solid var(--line);font-size:14px}
+body[data-ds-dark-theme] .cfCycleFields input{color-scheme:dark}
+.cfCycleToggle input{accent-color:var(--green);margin:0}
+.cfCycleForm small{line-height:1.6}
+.cfCycleForm summary{cursor:pointer;font-size:13px}
+.cf .cfCycleRecord{margin-top:8px;text-align:left}
+.cf .cfCycleRecord[aria-pressed=true]{border-color:var(--green)}
+.cf .cfCycleRemove{color:#bb3757;font-size:13px}
+body[data-ds-dark-theme] .cf .cfCycleRemove{color:#ff92ad}
+@container(max-width:335px){.cfCycle .cfCalPage{padding-inline:11px}.cf .cfCycleTitle{font-size:14px}.cfCycle .cfCalCtrls{gap:1px}}
+@media(max-width:500px){.cfCycleFields{grid-template-columns:1fr}}
 .cfCalDeck{position:relative;padding-top:9px;flex:1;display:flex;flex-direction:column}
 .cfCalRings{position:absolute;top:0;left:28px;right:28px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
 .cfCalRing{position:relative;width:8px;height:18px;display:flex;flex-direction:column;align-items:center}
@@ -3401,7 +3628,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
       }, [pet]);
       const [y, m, d] = data.date.split("-").map(Number);
-      const shown = [0];
+      const shown = visiblePets(activePets);
       return div(
         "cfCard cfDate",
         hide &&
@@ -3473,6 +3700,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       tree1: true,
       tree2: true,
       billCalendar: true,
+      cycle: false,
+      cyclePet0: true,
+      cyclePet1: true,
     };
     function loadCfModules() {
       try {
@@ -3493,6 +3723,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             typeof parsed.tree1 === "boolean" ? parsed.tree1 : legacyTrees,
           tree2:
             typeof parsed.tree2 === "boolean" ? parsed.tree2 : legacyTrees,
+          cycle: parsed.cycle === true,
+          cyclePet0: parsed.cyclePet0 !== false,
+          cyclePet1: parsed.cyclePet1 !== false,
           billCalendar:
             typeof parsed.billCalendar === "boolean"
               ? parsed.billCalendar
@@ -3880,6 +4113,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         checkForUpdate();
       }, [checkForUpdate]);
       const [modules, setModules] = R.useState(loadCfModules);
+      const hasTrees = modules.tree1 || modules.tree2;
+      const hasCalendar = modules.billCalendar || modules.cycle;
+      const paired = modules.billCalendar && modules.cycle;
+      const cycleOptions = visiblePets({ jiuba: true, dudu: true });
+      const cyclePets = cycleOptions.filter(who => modules["cyclePet" + who]);
       const [themes, setThemes] = R.useState(loadTreeThemes);
       const [activePets, setActivePets] = R.useState(loadActivePetFlags);
       const togglePet = (id) => {
@@ -4178,17 +4416,12 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                     onTogglePet: togglePet,
                     hide: () => hideModule("dailyDate"),
                   }),
-                (modules.tree1 || modules.tree2 || modules.billCalendar) &&
+                (hasTrees || hasCalendar) &&
                   div(
                     "cfBento" +
-                      ((!(modules.tree1 || modules.tree2) ||
-                        !modules.billCalendar)
-                        ? " cfBentoSingle"
-                        : "") +
-                      (modules.tree1 && modules.tree2 && !modules.billCalendar
-                        ? " cfBentoTreesOnly"
-                        : ""),
-                    (modules.tree1 || modules.tree2) &&
+                      (paired ? " cfBentoPair" : !hasTrees || !hasCalendar ? " cfBentoSingle" : "") +
+                      (modules.tree1 && modules.tree2 && (!hasCalendar || paired) ? " cfBentoTreesOnly" : ""),
+                    hasTrees &&
                       div(
                         "cfBentoLeft",
                         modules.tree1 &&
@@ -4228,12 +4461,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         },
                         hide: () => hideModule("billCalendar"),
                       }),
+                    modules.cycle && h(CycleCard, {
+                      date: data.date, pets: cyclePets, clothes,
+                      hide: () => hideModule("cycle"),
+                    }),
                   ),
                 !modules.temple &&
                   !modules.dailyDate &&
-                  !modules.tree1 &&
-                  !modules.tree2 &&
-                  !modules.billCalendar &&
+                  !hasTrees && !hasCalendar &&
                   div(
                     "cfCard cfTempleCard",
                     small("所有卡片已隐藏，点击下方按钮可随时恢复。"),
@@ -4347,6 +4582,21 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                             "aria-pressed": modules.billCalendar,
                           },
                         ),
+                        button(
+                          [h("strong", null, "经期日历"), div("cfSwitch" + (modules.cycle ? " isOn" : ""))],
+                          () => toggleModule("cycle"),
+                          { className: "cfModRow", "aria-pressed": modules.cycle },
+                        ),
+                        modules.cycle && div("cfCyclePick cfPetPick",
+                          small(cyclePets.length > 1 ? "经期提醒 · 轮流" : cyclePets.length ? "经期提醒" : "经期提醒 · 已关闭"),
+                          ...cycleOptions.map(who => {
+                            const key = "cyclePet" + who;
+                            return button((modules[key] ? "✓ " : "") + wardrobe[who].name,
+                              () => toggleModule(key), {
+                                key, "aria-pressed": modules[key],
+                                "aria-label": "经期提醒 · " + wardrobe[who].name,
+                              });
+                          })),
                       ),
                     ),
                     div(
