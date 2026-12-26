@@ -806,7 +806,7 @@ export function createHandler(config = {}, onReload = null) {
               result = {
                 ...(await db.state()),
                 pluginReleases: recentReleases(local),
-                pluginVersion: local.version || "1.4.9",
+                pluginVersion: local.version || "1.4.10",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-check") {

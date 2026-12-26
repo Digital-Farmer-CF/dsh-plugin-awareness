@@ -3580,7 +3580,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.9"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.10"),
             ),
           ),
           div(
@@ -3652,6 +3652,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
     }
 
     const confettiKey = "awareness-dudu.confettiVersion.v1";
+    const pendingConfettiKey = "awareness-dudu.pendingConfetti.v1";
     const seenVersionKey = "awareness-dudu.seenVersion.v1";
     function launchConfetti(onComplete) {
       const canvas = document.createElement("canvas");
@@ -3735,30 +3736,50 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       return stop;
     }
 
-    function useUpdateConfetti(done, whatsNew) {
-      const version = done?.ok && done.needsRestart && !done.alreadyLatest
-        ? done.version : whatsNew?.version;
+    function useUpdateConfetti(done, whatsNew, pluginVersion) {
+      const pendingVersion = (() => {
+        try {
+          const p = window.localStorage.getItem(pendingConfettiKey);
+          return p && pluginVersion && p === pluginVersion ? p : null;
+        } catch {
+          return null;
+        }
+      })();
+      const version = pendingVersion || whatsNew?.version ||
+        (done?.ok && done.needsRestart && !done.alreadyLatest ? done.version : null);
+      const fromDoneOnly = Boolean(!pendingVersion && !whatsNew?.version && done?.ok && done.needsRestart && !done.alreadyLatest);
       const played = R.useRef(null);
       R.useEffect(() => {
         if (!version || !window.requestAnimationFrame) return;
-        let stop;
-        const frame = window.requestAnimationFrame(() => {
-          if (played.current === version) return;
-          try {
-            if (window.localStorage.getItem(confettiKey) === version) return;
-          } catch {}
-          played.current = version;
-          stop = launchConfetti(() => {
+        let stop, frame;
+        const startPlay = () => {
+          frame = window.requestAnimationFrame(() => {
+            if (played.current === version) return;
             try {
-              window.localStorage.setItem(confettiKey, version);
+              if (window.localStorage.getItem(confettiKey) === version) {
+                window.localStorage.removeItem(pendingConfettiKey);
+                return;
+              }
             } catch {}
+            played.current = version;
+            stop = launchConfetti(() => {
+              try {
+                window.localStorage.setItem(confettiKey, version);
+                if (window.localStorage.getItem(pendingConfettiKey) === version) {
+                  window.localStorage.removeItem(pendingConfettiKey);
+                }
+              } catch {}
+            });
           });
-        });
+        };
+        const timer = fromDoneOnly ? setTimeout(startPlay, 450) : null;
+        if (!fromDoneOnly) startPlay();
         return () => {
+          if (timer) clearTimeout(timer);
           window.cancelAnimationFrame(frame);
           stop?.();
         };
-      }, [version]);
+      }, [version, fromDoneOnly]);
     }
 
     function Panel() {
@@ -3776,7 +3797,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         done: null,
         err: "",
       });
-      useUpdateConfetti(updateState.done, whatsNew);
       const updateRequest = R.useRef(0);
       const checkForUpdate = R.useCallback(async () => {
         const request = ++updateRequest.current;
@@ -3797,9 +3817,23 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
       }, []);
       const runUpdate = R.useCallback(async () => {
-        setUpdateState((s) => ({ ...s, applying: true, err: "" }));
+        setUpdateState((s) => {
+          try {
+            if (s.info?.latestVersion) {
+              window.localStorage.setItem(pendingConfettiKey, s.info.latestVersion);
+            }
+          } catch {}
+          return { ...s, applying: true, err: "" };
+        });
         try {
           const done = await api("update-apply", {}, "update");
+          try {
+            if (done?.ok && done.version && !done.alreadyLatest) {
+              window.localStorage.setItem(pendingConfettiKey, done.version);
+            } else {
+              window.localStorage.removeItem(pendingConfettiKey);
+            }
+          } catch {}
           setUpdateState((s) => ({
             ...s,
             applying: false,
@@ -3814,6 +3848,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             } : null,
           }));
         } catch (e) {
+          try {
+            window.localStorage.removeItem(pendingConfettiKey);
+          } catch {}
           setUpdateState((s) => ({
             ...s,
             applying: false,
@@ -3888,6 +3925,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const [data, set] = R.useState(null),
         [busy, lock] = R.useState(false),
         [error, warn] = R.useState("");
+      useUpdateConfetti(updateState.done, whatsNew, data?.pluginVersion);
       const [bows, setBows] = R.useState(() =>
         loadBows(new Date().toISOString().slice(0, 10)),
       );
@@ -3938,8 +3976,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       R.useEffect(() => {
         if (!data?.pluginVersion) return;
         try {
-          const seen = window.localStorage.getItem(seenVersionKey);
-          if (seen && seen !== data.pluginVersion && data.pluginNotes) {
+          const pending = window.localStorage.getItem(pendingConfettiKey);
+          const seen = window.localStorage.getItem(seenVersionKey) ||
+            window.localStorage.getItem("awareness.seenVersion.v1");
+          if (
+            data.pluginNotes &&
+            ((seen && seen !== data.pluginVersion) ||
+              (pending && pending === data.pluginVersion))
+          ) {
             setWhatsNew({
               version: data.pluginVersion,
               notes: data.pluginNotes,
