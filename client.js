@@ -2161,7 +2161,16 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfReleaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7;padding:0 0 13px}
 @media(max-width:420px){.cfUpdateBox .cfUpdateVer{gap:10px;font-size:13px}.cfHistoryList{padding:0 10px}.cfHistoryList summary{gap:5px;font-size:13px}.cfHistoryList time{font-size:11px}}
 .cfUpdateMsg{font-size:13px;line-height:1.6;color:var(--ink)}
-.cfChangelog{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--ink)}
+.cfChangelog{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--ink);max-height:50vh;overflow:auto;overscroll-behavior:contain}
+.cfChangelog section+section{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.cfChangelog strong{display:block;margin-bottom:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.cfProgress{display:grid;gap:8px;padding:3px 1px;font-size:13px}
+.cfProgressLabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.cfProgressTrack{height:5px;background:var(--line);border-radius:9px;overflow:hidden}
+.cfProgressTrack>span{display:block;height:100%;background:var(--green);border-radius:inherit;transition:width .22s ease-out}
+.cfProgressTrack:not([aria-valuenow])>span{width:36%;animation:cfProgressSlide 1.2s ease-in-out infinite alternate}
+@keyframes cfProgressSlide{from{transform:translateX(0)}to{transform:translateX(178%)}}
+@media(prefers-reduced-motion:reduce){.cfProgressTrack>span,.cfProgressTrack:not([aria-valuenow])>span{transition:none;animation:none}}
 .cfChangelogHead{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
 .cfConfetti::backdrop{background:transparent;pointer-events:none}
 .cfDialog::backdrop{background:rgba(4,6,10,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -3552,7 +3561,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         div("cfChangelogHead", "最近更新"),
         div(
           "cfHistoryList",
-          ...entries.map(({ version, notes, updatedAt }, i) =>
+          ...entries.slice(0, 5).map(({ version, notes, updatedAt }, i) =>
             h(
               "details",
               { key: version, open: i === 0 },
@@ -3568,6 +3577,51 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           ),
         ),
       );
+    }
+
+    function UpdateProgress() {
+      const [progress, setProgress] = R.useState({ stage: "prepare" });
+      R.useEffect(() => {
+        let stopped = false, timer;
+        async function poll() {
+          try {
+            const next = await api("update-progress");
+            if (!stopped && next.stage !== "idle") setProgress(next);
+          } catch {
+            // Older backends can still install updates without progress reports.
+            if (!stopped) setProgress({ stage: "unknown" });
+          }
+          if (!stopped) timer = setTimeout(poll, 350);
+        }
+        poll();
+        return () => { stopped = true; clearTimeout(timer); };
+      }, []);
+      const { stage, completed, total } = progress;
+      const label = {
+        prepare: "正在准备更新",
+        download: "正在下载并校验",
+        install: "正在安装",
+        finish: "正在完成更新",
+      }[stage] || "正在更新";
+      const downloading = stage === "download" && total > 0;
+      const measured = downloading && completed > 0;
+      const count = downloading ? completed + " / " + total + " 个文件" : undefined;
+      return div(
+        "cfProgress",
+        div("cfProgressLabel", h("span", { role: "status" }, label), count && small(count)),
+        h("div", {
+          className: "cfProgressTrack", role: "progressbar", "aria-label": label,
+          "aria-valuemin": 0, "aria-valuemax": measured ? total : undefined,
+          "aria-valuenow": measured ? completed : undefined, "aria-valuetext": count,
+        }, h("span", { style: measured ? { width: (100 * completed / total) + "%" } : undefined })),
+      );
+    }
+
+    function upgradeNotes(previous, version, notes, history) {
+      const compare = (a, b) => a.localeCompare(b, "en", { numeric: true });
+      const earlier = (history || []).filter(entry =>
+        previous && compare(entry.version, previous) > 0 && compare(entry.version, version) < 0);
+      return [{ version, notes: notes || "暂无更新说明" }, ...earlier];
     }
 
     function UpdateBox({ updateState, data, checkForUpdate, runUpdate }) {
@@ -3595,13 +3649,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             ),
           ),
         ),
-        updateState.done?.needsRestart
-          ? div(
-              "cfUpdateMsg",
-              updateState.done.hotReloaded
-                ? "已更新到 v" + updateState.done.version + "，点击「立即重启生效」即可使用新版。"
-                : "已更新到 v" + updateState.done.version + "，点击「立即重启生效」刷新页面。",
-            )
+        updateState.applying
+          ? h(UpdateProgress)
           : updateState.info?.hasUpdate
             ? div("cfUpdateMsg", "发现新版本，点击「一键更新」即可安装。")
             : !updateState.checking && !updateState.err &&
@@ -3621,26 +3670,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 updateState.checking || updateState.applying,
             },
           ),
-          updateState.done?.needsRestart &&
-            button(
-              "立即重启生效",
-              () => {
-                try {
-                  const v = updateState.done?.version;
-                  if (v && window.localStorage.getItem(confettiKey) === v) {
-                    window.localStorage.setItem(seenVersionKey, v);
-                  }
-                } catch {}
-                window.location.reload();
-              },
-              { className: "cfWater" },
-            ),
           updateState.info?.hasUpdate &&
             !updateState.done &&
             button(
-              updateState.applying
-                ? "正在下载并校验…"
-                : "一键更新",
+              updateState.applying ? "更新中…" : "一键更新",
               runUpdate,
               {
                 className: "cfWater",
@@ -3657,9 +3690,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
     function launchConfetti(onComplete) {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      if (!ctx) return onComplete();
       const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-      if (motion?.matches) return;
+      if (motion?.matches) return onComplete();
       canvas.setAttribute("aria-hidden", "true");
       canvas.className = "cfConfetti";
       canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:2147483647";
@@ -3671,7 +3704,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           canvas.showPopover();
         } catch {
           canvas.remove();
-          return;
+          return onComplete();
         }
       } else {
         (document.querySelector(".cfDialog[open]") || document.body).append(canvas);
@@ -3698,17 +3731,17 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       let frame, start;
       function stop() {
         window.cancelAnimationFrame(frame);
-        motion?.removeEventListener?.("change", stop);
+        motion?.removeEventListener?.("change", finish);
         canvas.remove();
+      }
+      function finish() {
+        stop();
+        onComplete();
       }
       function draw(now) {
         start ??= now;
         const elapsed = (now - start) / 1000;
-        if (elapsed >= 2.65) {
-          stop();
-          onComplete?.();
-          return;
-        }
+        if (elapsed >= 2.65) return finish();
         if (!canvas.isConnected) return stop();
         ctx.clearRect(0, 0, width, height);
         for (const p of pieces) {
@@ -3731,55 +3764,40 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
         frame = window.requestAnimationFrame(draw);
       }
-      motion?.addEventListener?.("change", stop);
+      motion?.addEventListener?.("change", finish);
       frame = window.requestAnimationFrame(draw);
       return stop;
     }
 
-    function useUpdateConfetti(done, whatsNew, pluginVersion) {
-      const pendingVersion = (() => {
-        try {
-          const p = window.localStorage.getItem(pendingConfettiKey);
-          return p && pluginVersion && p === pluginVersion ? p : null;
-        } catch {
-          return null;
-        }
-      })();
-      const version = pendingVersion || whatsNew?.version ||
-        (done?.ok && done.needsRestart && !done.alreadyLatest ? done.version : null);
-      const fromDoneOnly = Boolean(!pendingVersion && !whatsNew?.version && done?.ok && done.needsRestart && !done.alreadyLatest);
-      const played = R.useRef(null);
+    function useUpdateConfetti(version, beforeReload) {
       R.useEffect(() => {
-        if (!version || !window.requestAnimationFrame) return;
-        let stop, frame;
-        const startPlay = () => {
-          frame = window.requestAnimationFrame(() => {
-            if (played.current === version) return;
-            try {
-              if (window.localStorage.getItem(confettiKey) === version) {
-                window.localStorage.removeItem(pendingConfettiKey);
-                return;
-              }
-            } catch {}
-            played.current = version;
-            stop = launchConfetti(() => {
-              try {
-                window.localStorage.setItem(confettiKey, version);
-                if (window.localStorage.getItem(pendingConfettiKey) === version) {
-                  window.localStorage.removeItem(pendingConfettiKey);
-                }
-              } catch {}
-            });
-          });
+        if (!version) return;
+        let stop;
+        const finish = () => {
+          try {
+            window.localStorage.setItem(confettiKey, version);
+            window.localStorage.setItem(seenVersionKey, version);
+            if (window.localStorage.getItem(pendingConfettiKey) === version)
+              window.localStorage.removeItem(pendingConfettiKey);
+          } catch {}
         };
-        const timer = fromDoneOnly ? setTimeout(startPlay, 450) : null;
-        if (!fromDoneOnly) startPlay();
+        if (!window.requestAnimationFrame) return finish();
+        // Let an imminent host reload settle before starting the animation.
+        let frame;
+        const timer = setTimeout(() => {
+          frame = window.requestAnimationFrame(() => {
+            try {
+              if (window.localStorage.getItem(confettiKey) === version) return finish();
+            } catch {}
+            stop = launchConfetti(finish);
+          });
+        }, beforeReload ? 450 : 0);
         return () => {
-          if (timer) clearTimeout(timer);
+          clearTimeout(timer);
           window.cancelAnimationFrame(frame);
           stop?.();
         };
-      }, [version, fromDoneOnly]);
+      }, [version, beforeReload]);
     }
 
     function Panel() {
@@ -3817,16 +3835,16 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
       }, []);
       const runUpdate = R.useCallback(async () => {
-        setUpdateState((s) => {
-          try {
-            if (s.info?.latestVersion) {
-              window.localStorage.setItem(pendingConfettiKey, s.info.latestVersion);
-            }
-          } catch {}
-          return { ...s, applying: true, err: "" };
-        });
+        const info = updateState.info;
+        if (!info?.hasUpdate || updateState.applying) return;
+        try {
+          window.localStorage.setItem(seenVersionKey, info.currentVersion);
+          window.localStorage.setItem(pendingConfettiKey, info.latestVersion);
+        } catch {}
+        setUpdateState((s) => ({ ...s, applying: true, err: "" }));
         try {
           const done = await api("update-apply", {}, "update");
+          if (!done.ok || !done.version) throw Error("更新结果未确认，请重新检查。");
           try {
             if (done?.ok && done.version && !done.alreadyLatest) {
               window.localStorage.setItem(pendingConfettiKey, done.version);
@@ -3837,7 +3855,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           setUpdateState((s) => ({
             ...s,
             applying: false,
-            done,
+            done: { previousVersion: info.currentVersion, ...done },
             info: s.info ? {
               ...s.info,
               hasUpdate: false,
@@ -3857,7 +3875,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             err: e.message || "更新失败，请稍后重试",
           }));
         }
-      }, []);
+      }, [updateState.info, updateState.applying]);
       R.useEffect(() => {
         checkForUpdate();
       }, [checkForUpdate]);
@@ -3925,7 +3943,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const [data, set] = R.useState(null),
         [busy, lock] = R.useState(false),
         [error, warn] = R.useState("");
-      useUpdateConfetti(updateState.done, whatsNew, data?.pluginVersion);
+      // Keep playing even if the user dismisses the notes before the last frame.
+      const [celebration, setCelebration] = R.useState(null);
+      useUpdateConfetti(celebration, Boolean(updateState.done?.needsRestart));
       const [bows, setBows] = R.useState(() =>
         loadBows(new Date().toISOString().slice(0, 10)),
       );
@@ -3973,37 +3993,36 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           }
         }
       }, [templeOpen, data?.date]);
+      // The host can remount the panel before the install request returns.
+      // Both paths use the same version range and the same success dialog.
+      const installed = updateState.done?.needsRestart ? updateState.done : null;
+      const version = installed?.version || data?.pluginVersion;
+      const notes = installed ? installed.notes : data?.pluginNotes;
       R.useEffect(() => {
-        if (!data?.pluginVersion) return;
+        if (!version || updateState.applying || celebration === version) return;
+        let seen, pending;
         try {
-          const pending = window.localStorage.getItem(pendingConfettiKey);
-          const seen = window.localStorage.getItem(seenVersionKey) ||
-            window.localStorage.getItem("awareness.seenVersion.v1");
-          if (
-            data.pluginNotes &&
-            ((seen && seen !== data.pluginVersion) ||
-              (pending && pending === data.pluginVersion))
-          ) {
-            setWhatsNew({
-              version: data.pluginVersion,
-              notes: data.pluginNotes,
-            });
-          } else if (!seen) {
-            window.localStorage.setItem(seenVersionKey, data.pluginVersion);
+          seen = window.localStorage.getItem(seenVersionKey);
+          pending = window.localStorage.getItem(pendingConfettiKey);
+          // Before 1.4.9 these editions shared the seen-version key.
+          if (!seen) {
+            const legacy = window.localStorage.getItem("awareness.seenVersion.v1");
+            const played = window.localStorage.getItem(confettiKey);
+            if (played && played !== version) seen = played;
+            else if (legacy && /^1\.4\.[0-8]$/.test(legacy)) seen = legacy;
           }
+          if (!seen && !installed && pending !== version)
+            window.localStorage.setItem(seenVersionKey, version);
         } catch {}
-      }, [data?.pluginVersion, data?.pluginNotes]);
-      const dismissWhatsNew = () => {
-        try {
-          if (whatsNew?.version) {
-            window.localStorage.setItem(
-              seenVersionKey,
-              whatsNew.version,
-            );
-          }
-        } catch {}
-        setWhatsNew(null);
-      };
+        const previous = installed?.previousVersion || seen;
+        const upgraded = previous && version.localeCompare(previous, "en", { numeric: true }) > 0;
+        if (!installed && !upgraded && pending !== version) return;
+        const history = installed?.history || installed?.releases || data?.pluginReleases;
+        setUpdateOpen(false);
+        setWhatsNew({ version, entries: upgradeNotes(previous, version, notes, history) });
+        setCelebration(version);
+      }, [version, notes, installed, updateState.applying, data?.pluginReleases, celebration]);
+      const dismissWhatsNew = () => setWhatsNew(null);
       const clothes = useClothes();
       const writing = R.useRef(false),
         generation = R.useRef(0);
@@ -4105,22 +4124,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               updateState.done?.needsRestart
                 ? button(
                     ["重启生效", h("span", { key: "dot", className: "cfUpdateDot" })],
-                    () => {
-                      try {
-                        const v = updateState.done?.version;
-                        if (v && window.localStorage.getItem(confettiKey) === v) {
-                          window.localStorage.setItem(seenVersionKey, v);
-                        }
-                      } catch {}
-                      window.location.reload();
-                    },
+                    () => window.location.reload(),
                     {
                       className: "cfUpdateBtn",
                       "aria-label": "立即刷新以启用新版本",
                     },
                   )
                 : button(
-                    updateState.info?.hasUpdate
+                    updateState.applying ? "更新中…" : updateState.info?.hasUpdate
                       ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
                       : "更新",
                     () => {
@@ -4414,15 +4425,18 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                       "cfUpdateBox",
                       div(
                         "cfChangelog",
-                        div("cfChangelogHead", "更新日志"),
-                        whatsNew.notes,
+                        ...whatsNew.entries.map(entry =>
+                          h("section", { key: entry.version },
+                            h("strong", null, "v" + entry.version),
+                            entry.notes,
+                          )),
                       ),
                       div(
                         "cfRow",
                         small("所有本地记录与设置已自动保留"),
-                        button("知道了", dismissWhatsNew, {
-                          className: "cfWater",
-                        }),
+                        installed
+                          ? button("立即重启生效", () => window.location.reload(), { className: "cfWater" })
+                          : button("知道了", dismissWhatsNew, { className: "cfWater" }),
                       ),
                     ),
                   ),

@@ -537,7 +537,7 @@ async function readLocalRelease(dir = pluginDir) {
   return JSON.parse(raw);
 }
 
-function recentReleases(...manifests) {
+function releaseHistory(...manifests) {
   const byVersion = new Map();
   for (const release of manifests) {
     const history = Array.isArray(release.history) ? release.history : [];
@@ -554,8 +554,7 @@ function recentReleases(...manifests) {
     }
   }
   return [...byVersion.values()]
-    .sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }))
-    .slice(0, 5);
+    .sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }));
 }
 
 export async function checkUpdate(dir = pluginDir) {
@@ -596,7 +595,7 @@ export async function checkUpdate(dir = pluginDir) {
   return {
     hasUpdate,
     changedFiles: changed,
-    releases: recentReleases(remote, local),
+    releases: releaseHistory(remote, local).slice(0, 5),
     currentVersion: local.version || "1.0.0",
     latestVersion: remote.version || local.version || "1.0.0",
     currentBuildTime: local.buildTime || "",
@@ -666,10 +665,10 @@ export async function syncPnpmLockfile(dir, pkgName, commitSha, newVersion) {
   return true;
 }
 
-let updateRunning = false;
+let updateProgress = null;
 export async function applyUpdate(dir = pluginDir) {
-  if (updateRunning) throw new Conflict("正在更新中，请稍候");
-  updateRunning = true;
+  if (updateProgress) throw new Conflict("正在更新中，请稍候");
+  updateProgress = { stage: "prepare" };
   const staged = [];
   try {
     const info = await checkUpdate(dir);
@@ -684,6 +683,7 @@ export async function applyUpdate(dir = pluginDir) {
       };
     }
     const remote = info.remote;
+    updateProgress = { stage: "download", completed: 0, total: info.changedFiles };
     // Download & verify SHA-256 for every changed file into temp files first
     for (const [rel, expectedHash] of Object.entries(remote.files)) {
       if (!isAllowedUpdateFile(rel)) {
@@ -708,8 +708,10 @@ export async function applyUpdate(dir = pluginDir) {
       const tmp = dest + "." + randomUUID() + ".tmp";
       await writeFile(tmp, buf, { mode: 0o644 });
       staged.push({ tmp, dest });
+      updateProgress.completed = staged.length;
     }
 
+    updateProgress = { stage: "install" };
     // Also stage updated release.json
     const relDest = join(dir, "release.json");
     const relTmp = relDest + "." + randomUUID() + ".tmp";
@@ -722,6 +724,7 @@ export async function applyUpdate(dir = pluginDir) {
     }
 
     // Best-effort sync DSH pnpm-lock.yaml so installing other plugins won't revert this update
+    updateProgress = { stage: "finish" };
     await syncPnpmLockfile(
       dir,
       "dsh-plugin-" + name,
@@ -732,6 +735,8 @@ export async function applyUpdate(dir = pluginDir) {
     return {
       ok: true,
       alreadyLatest: false,
+      previousVersion: info.currentVersion,
+      history: releaseHistory(remote),
       releases: info.releases,
       updatedCount: staged.length - 1,
       version: remote.version || info.latestVersion,
@@ -744,7 +749,7 @@ export async function applyUpdate(dir = pluginDir) {
     }
     throw e;
   } finally {
-    updateRunning = false;
+    updateProgress = null;
   }
 }
 
@@ -805,10 +810,12 @@ export function createHandler(config = {}, onReload = null) {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
-                pluginReleases: recentReleases(local),
+                pluginReleases: releaseHistory(local),
                 pluginVersion: local.version || "1.4.10",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
+            } else if (req.method === "GET" && route === "/update-progress") {
+              result = updateProgress || { stage: "idle" };
             } else if (req.method === "GET" && route === "/update-check") {
               const info = await checkUpdate();
               const { remote: _omit, ...safe } = info;
