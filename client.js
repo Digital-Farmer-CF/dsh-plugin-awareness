@@ -2166,6 +2166,7 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfUpdateMsg{font-size:13px;line-height:1.6;color:var(--ink)}
 .cfChangelog{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass-pill);font-size:13px;line-height:1.75;white-space:pre-wrap;color:var(--ink)}
 .cfChangelogHead{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.cfConfetti::backdrop{background:transparent;pointer-events:none}
 .cfDialog::backdrop{background:rgba(4,6,10,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .cfDialog b{font-size:17px;letter-spacing:-.02em}.cfDialog .cfRow{flex-wrap:wrap}
 .cfKinds{margin-top:14px}.cfSummary{margin:12px 0}
@@ -3534,7 +3535,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.6"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.7"),
             ),
           ),
           div(
@@ -3586,6 +3587,107 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       );
     }
 
+    const confettiKey = "awareness-dudu.confettiVersion.v1";
+    function launchConfetti() {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (motion?.matches) return;
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.className = "cfConfetti";
+      canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:2147483647";
+      // A modal dialog sits above normal page layers, including fixed elements.
+      if (canvas.showPopover) {
+        canvas.setAttribute("popover", "manual");
+        document.body.append(canvas);
+        try {
+          canvas.showPopover();
+        } catch {
+          canvas.remove();
+          return;
+        }
+      } else {
+        (document.querySelector(".cfDialog[open]") || document.body).append(canvas);
+      }
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.ceil(width * ratio);
+      canvas.height = Math.ceil(height * ratio);
+      ctx.scale(ratio, ratio);
+      const colors = ["#54ce9a", "#ffce55", "#ff8874", "#86baff", "#b39aff", "#ffafce"];
+      const rand = Math.random;
+      const pieces = Array.from({ length: Math.min(144, Math.ceil(width / 6)) }, (_, i) => ({
+        right: i % 2,
+        delay: rand() * .13 + (i % 2) * .055,
+        reach: .09 + rand() ** 1.5 * .74,
+        rise: .75 + rand() * .63,
+        fall: .41 + rand() * .3,
+        spin: (rand() - .5) * 15,
+        phase: rand() * Math.PI * 2,
+        size: 4 + rand() * 4,
+        color: colors[Math.floor(rand() * colors.length)],
+        ribbon: i % 5 === 0,
+      }));
+      let frame, start;
+      function stop() {
+        window.cancelAnimationFrame(frame);
+        motion?.removeEventListener?.("change", stop);
+        canvas.remove();
+      }
+      function draw(now) {
+        start ??= now;
+        const elapsed = (now - start) / 1000;
+        if (elapsed >= 2.65 || !canvas.isConnected) return stop();
+        ctx.clearRect(0, 0, width, height);
+        for (const p of pieces) {
+          const t = elapsed - p.delay;
+          if (t < 0) continue;
+          const drift = p.reach * (1 - Math.exp(-2.6 * t));
+          const x = width * (p.right ? 1 - drift : drift) + Math.sin(t * 5 + p.phase) * 12;
+          const y = height * (.78 - p.rise * (1 - Math.exp(-3.6 * t)) + p.fall * t);
+          const flip = Math.cos(p.phase + t * 9);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.phase + t * p.spin);
+          const opacity = Math.min(1, .4 + Math.abs(x / width - .5) * 2);
+          ctx.globalAlpha = opacity * Math.min(1, (2.65 - elapsed) * 1.8) * (flip > 0 ? 1 : .74);
+          ctx.fillStyle = p.color;
+          const w = p.size * (.18 + .82 * Math.abs(flip));
+          const h = p.size * (p.ribbon ? 2.8 : 1.35);
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
+        frame = window.requestAnimationFrame(draw);
+      }
+      motion?.addEventListener?.("change", stop);
+      frame = window.requestAnimationFrame(draw);
+      return stop;
+    }
+
+    function useUpdateConfetti(done, whatsNew) {
+      const version = done?.ok && done.needsRestart && !done.alreadyLatest
+        ? done.version : whatsNew?.version;
+      const played = R.useRef(null);
+      R.useEffect(() => {
+        if (!version || !window.requestAnimationFrame) return;
+        let stop;
+        const frame = window.requestAnimationFrame(() => {
+          if (played.current === version) return;
+          played.current = version;
+          try {
+            if (window.localStorage.getItem(confettiKey) === version) return;
+            window.localStorage.setItem(confettiKey, version);
+          } catch {}
+          stop = launchConfetti();
+        });
+        return () => {
+          window.cancelAnimationFrame(frame);
+          stop?.();
+        };
+      }, [version]);
+    }
+
     function Panel() {
       const [inside, home] = R.useState(false);
       const [templeOpen, setTempleOpen] = R.useState(false);
@@ -3601,6 +3703,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         done: null,
         err: "",
       });
+      useUpdateConfetti(updateState.done, whatsNew);
       const updateRequest = R.useRef(0);
       const checkForUpdate = R.useCallback(async () => {
         const request = ++updateRequest.current;
