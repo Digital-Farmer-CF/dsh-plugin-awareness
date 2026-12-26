@@ -889,7 +889,7 @@ export function createHandler(config = {}, onReload = null) {
               result = {
                 ...(await db.state()),
                 pluginReleases: releaseHistory(local),
-                pluginVersion: local.version || "1.4.10",
+                pluginVersion: local.version || "1.4.11",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-progress") {
