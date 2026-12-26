@@ -183,6 +183,61 @@ function readLocalBills(raw) {
   }
 }
 
+const dayMs = 86400000;
+function cycleDate(value) {
+  const ms = Date.parse(value + "T00:00:00Z");
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      !Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== value)
+    throw new Conflict("请填写有效日期");
+  return ms / dayMs;
+}
+const isoDay = day => new Date(day * dayMs).toISOString().slice(0, 10);
+
+export function cycleCalendar(input, date = today()) {
+  const { records, length, duration, predict } = input || {};
+  if (!Array.isArray(records) || records.length > 1000 || typeof predict !== "boolean")
+    throw new Conflict("经期记录格式有误");
+  if (!Number.isInteger(length) || length < 17 || length > 90 ||
+      !Number.isInteger(duration) || duration < 1 || duration >= length)
+    throw new Conflict("周期请填 17–90 天，经期天数应小于周期。也可以选择只记录。");
+  const now = cycleDate(date);
+  const periods = records.map(row => {
+    const start = cycleDate(row?.start);
+    const end = row.end == null ? start : cycleDate(row.end);
+    if (end < start || end > now) throw new Conflict("请检查起止顺序，只能记录今天或更早的日期");
+    return { start, end, closed: row.end != null };
+  }).sort((a, b) => a.start - b.start);
+  const spans = [];
+  function span(phase, from, to) {
+    if (from <= to) spans.push({ phase, from: isoDay(from), to: isoDay(to) });
+  }
+  let next = null;
+  periods.forEach(({ start, end, closed }, i) => {
+    const following = periods[i + 1]?.start;
+    if (following != null && following <= end) throw new Conflict("经期日期重叠，请修改已有记录");
+    span("period", start, end);
+    if (!predict) return;
+    // Anchor on recorded starts. Never invent intervening cycles across a gap.
+    const due = following ?? start + length;
+    const last = closed ? end : Math.min(start + duration - 1, due - 1);
+    span("expected", end + 1, last);
+    if (following != null && Math.abs(due - start - length) > 7) return;
+    // NHS: ovulation often falls 10–16 days before the next period.
+    // Bleeding takes visual precedence over the overlapping follicular phase.
+    span("follicular", last + 1, due - 17);
+    span("ovulation", Math.max(last + 1, due - 16), due - 10);
+    span("luteal", Math.max(last + 1, due - 9), due - 1);
+    if (following == null && due > last) {
+      next = isoDay(due);
+      if (due >= now) span("expected", due, due + duration - 1);
+    }
+  });
+  return {
+    length, duration, predict, spans, next,
+    records: periods.map(p => ({ start: isoDay(p.start), end: p.closed ? isoDay(p.end) : null })),
+  };
+}
+
 /**
  * Storage engine:
  * - Zero external requirements by default: stores bowing counts in `<dir>/bows.json`.
@@ -306,6 +361,29 @@ export function store(vault, dir) {
   }
 
   let pending = Promise.resolve();
+  // Keep intimate records out of counts, Obsidian and shared pet settings.
+  const cycleFile = join(dir, "cycle.json");
+  async function readCycle() {
+    const raw = await optional(cycleFile);
+    const data = raw ? JSON.parse(raw) : { records: [], length: 28, duration: 5, predict: true };
+    return { ...cycleCalendar(data), revision: data.revision || null };
+  }
+  function saveCycle(body) {
+    const task = pending.then(async () => {
+      const before = await optional(cycleFile);
+      if (body?.revision !== (before ? JSON.parse(before).revision : null))
+        throw new Conflict("记录已变化，请重新打开经期日历");
+      const calendar = cycleCalendar(body);
+      const { length, duration, predict, records } = calendar;
+      const revision = randomUUID();
+      await mkdir(dir, { recursive: true });
+      await save(cycleFile, before, JSON.stringify({ length, duration, predict, records, revision }));
+      return { ...calendar, revision };
+    });
+    pending = task.catch(() => {});
+    return task;
+  }
+
   function saveBills(rawList) {
     const list = normalizeServerBills(rawList);
     if (!list) throw new Conflict("账单格式有误");
@@ -443,7 +521,7 @@ export function store(vault, dir) {
     return task;
   }
 
-  return { state, water, saveBills };
+  return { state, water, saveBills, readCycle, saveCycle };
 }
 
 function sha256(buf) {
@@ -831,6 +909,19 @@ export function createHandler(config = {}, onReload = null) {
               if (result?.ok && !result.alreadyLatest && typeof onReload === "function") {
                 result = { ...result, hotReloaded: Boolean(await onReload()) };
               }
+            } else if (
+              route === "/cycle" && req.method === "POST" &&
+              req.headers["x-cf-action"] === "cycle" &&
+              req.headers["content-type"] === "application/json" &&
+              (!req.headers["sec-fetch-site"] || req.headers["sec-fetch-site"] === "same-origin")
+            ) {
+              let body = "";
+              for await (const chunk of req) {
+                body += chunk;
+                if (body.length > 65536) throw new Conflict("经期记录过长");
+              }
+              const input = JSON.parse(body);
+              result = input?.read === true ? await db.readCycle() : await db.saveCycle(input);
             } else if (
               req.method === "POST" &&
               route === "/bills" &&
