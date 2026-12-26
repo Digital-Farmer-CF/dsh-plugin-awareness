@@ -1,11 +1,16 @@
 {
-  "version": "1.4.10",
+  "version": "1.4.11",
   "branch": "dudu",
-  "revision": "c27c0dcb171b2999a3b04eba3bc6b47715efdba8",
-  "updatedAt": "2026-12-26T06:49:16.681Z",
-  "buildTime": "2026-12-26T06:49:16.681Z",
-  "notes": "· 修复更新后 DSH 自动切页导致礼花不放或放一半的问题\n· 切回插件后完整播放礼花并展示本次更新内容",
+  "revision": "6fedb66661390a7bcf5adfa4fca2e4f6eb8bd2ac",
+  "updatedAt": "2026-12-26T07:20:47.531Z",
+  "buildTime": "2026-12-26T07:20:47.531Z",
+  "notes": "· 新增经期日历，可记录经期、推算阶段并选择提醒的宠物\n· 跨版本更新后，可按版本查看本次全部改动\n· 更新时显示下载和校验进度",
   "history": [
+    {
+      "version": "1.4.10",
+      "updatedAt": "2026-12-26T06:49:16.681Z",
+      "notes": "· 修复更新后 DSH 自动切页导致礼花不放或放一半的问题\n· 切回插件后完整播放礼花并展示本次更新内容"
+    },
     {
       "version": "1.4.9",
       "updatedAt": "2026-12-26T05:56:49.920Z",
@@ -25,14 +30,34 @@
       "version": "1.4.6",
       "updatedAt": "2026-12-26T02:56:46.624Z",
       "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。"
+    },
+    {
+      "version": "1.4.5",
+      "updatedAt": "2026-12-26T02:43:26.346Z",
+      "notes": "修复同版本误报更新，以及缓存不同步导致的更新失败。"
+    },
+    {
+      "version": "1.4.4",
+      "updatedAt": "2026-12-26T02:36:30.900Z",
+      "notes": "· 优化界面与排版，精简页面文字。\n· 全新的森林成长机制，从一株小树苗开始，慢慢拥有一片森林。\n· 简化打卡树设置，支持自由命名，树木自动成长。\n· 优化宠物互动，食碗空了，小家伙会主动提醒你添粮。\n· 订阅日历新增 10 家常用银行及安逸花图标。\n· 修复部分交互与显示问题。"
+    },
+    {
+      "version": "1.4.3",
+      "updatedAt": "2026-12-25T18:33:04.293Z",
+      "notes": "· 订阅挂历账单支持本地持久化保存，不再丢失\n· 各分支插件配置与数据完全隔离，互不干扰\n· 支持本机配置文件关联 Obsidian 笔记库"
+    },
+    {
+      "version": "1.4.2",
+      "updatedAt": "2026-12-25T17:57:25.723Z",
+      "notes": "- 两棵打卡树支持自由修改主题名称、单位与目标\n- 每张卡片支持鼠标悬停点右上角 × 隐藏，并在「模块」随时恢复\n- 新增插件内「一键更新」与更新日志展示"
     }
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "ec2d4dbd2241d7ba4dcff993547b996dd6650cadb303fe501a6563c6cc41f060",
+    "client.js": "e97999eee49453cc8c7933342cc142164965c5f0e1a4fd0eeeb0d7099955b82b",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
-    "index.js": "e0d888508ac532aba6db1746cf0b05270b58a5000794c007940d1f88d4c739f2",
-    "package.json": "793f9cdfc3f0d4dbb3a53287c3614157e9ffa7563326a5d08616883b6d432d48",
+    "index.js": "4f7cfb323e59ec0a7435effe20b7aa19643ee81448bdcdc1ea6957bf1953c576",
+    "package.json": "54d5a73de8fcf517a69daa986c24a114d79b38b5a0b85a184cb1ec88e9217745",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
