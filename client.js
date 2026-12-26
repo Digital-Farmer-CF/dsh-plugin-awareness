@@ -3961,21 +3961,31 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const [busy, setBusy] = R.useState(false);
       const [error, setError] = R.useState("");
       const plugin = mode === "plugin";
-      const label = mode === "manual" ? "如何重启" : plugin ? "重启插件" : "重启 DSH";
+      const label = plugin ? "重启插件" : "重启 DSH";
       async function restart() {
         if (busy) return;
-        if (mode === "manual") {
-          setError("请完全退出 DeepSeek Harness 后重新打开。");
-          return;
-        }
         setBusy(true);
         setError("");
         try {
+          // The old handler can still serve counts while the new one loads.
+          // Wait for the route before sending a single restart request.
+          if (mode === "pending") {
+            for (let i = 0; i < 6; i++) {
+              const state = await api("counts");
+              if (state.restartMode) break;
+              if ("restartMode" in state) {
+                setError("新版已生效，无需重启。");
+                return;
+              }
+              if (i === 5) throw Error();
+              await new Promise(resolve => setTimeout(resolve, 500));
+            }
+          }
           const result = await api("restart", {}, "restart");
           if (!result.ok) throw Error();
           if (result.mode === "plugin") window.location.reload();
-        } catch {
-          setError("请完全退出 DeepSeek Harness 后重新打开。");
+        } catch (e) {
+          setError(e.status === 409 ? e.message : "暂时无法自动重启，请重试或退出并重新打开 DeepSeek Harness。");
         } finally {
           setBusy(false);
         }
@@ -4050,7 +4060,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             h("strong", null, "当前版本"),
             small(
               "v" +
-                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.12"),
+                (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.13"),
             ),
           ),
           div(
@@ -4259,6 +4269,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         try {
           const done = await api("update-apply", {}, "update");
           if (!done.ok || !done.version) throw Error("更新结果未确认，请重新检查。");
+          if (done.needsRestart && !done.restartMode) refresh();
           try {
             if (done?.ok && done.version && !done.alreadyLatest) {
               window.localStorage.setItem(pendingConfettiKey, done.version);
@@ -4442,8 +4453,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       // Both paths use the same version range and the same success dialog.
       const installed = updateState.done?.needsRestart ? updateState.done : null;
       const version = installed?.version || data?.pluginVersion;
-      const restartMode = !updateState.applying && (installed?.restartMode || data?.restartMode ||
-        (installed || (data && !("restartMode" in data)) ? "manual" : null));
+      const awaitingBackend = (installed && data?.pluginVersion !== version) ||
+        (data && !("restartMode" in data));
+      const restartMode = !updateState.applying &&
+        (installed?.restartMode || data?.restartMode || (awaitingBackend ? "pending" : null));
       const notes = installed ? installed.notes : data?.pluginNotes;
       R.useEffect(() => {
         if (!version || updateState.applying || celebration === version) return;
@@ -4561,7 +4574,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 "aria-haspopup": "dialog",
                 "aria-label": "自定义显示模块",
               }),
-              restartMode && restartMode !== "manual"
+              restartMode
                 ? h(RestartPrompt, { mode: restartMode, compact: true })
                 : button(
                     updateState.applying ? "更新中…" : updateState.info?.hasUpdate

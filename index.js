@@ -862,10 +862,27 @@ function run(args) {
   ui.displayDialog("请先保存正在进行的工作。重启后，Awareness 的更新将生效。", {
     withTitle: "重启 DeepSeek Harness？", buttons: ["取消", "重启"], cancelButton: "取消", defaultButton: "重启"
   });
+  const wait = () => $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.25));
   if (target.terminated || !target.terminate) return;
-  for (let i = 0; i < 240 && !target.terminated; i++)
-    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.25));
-  if (target.terminated) $.NSWorkspace.sharedWorkspace.openURL(bundle);
+  for (let i = 0; i < 240 && !target.terminated; i++) wait();
+  if (!target.terminated) return;
+
+  // Launch Services may accept the request even if Electron immediately exits.
+  const running = () => $.NSRunningApplication.runningApplicationsWithBundleIdentifier("com.deepseek.dsh")
+    .js.find(app => app.processIdentifier !== target.processIdentifier && !app.terminated);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!running()) $.NSWorkspace.sharedWorkspace.openURL(bundle);
+    for (let i = 0; i < 24; i++) {
+      wait();
+      const app = running();
+      if (!app || !app.finishedLaunching) continue;
+      for (let j = 0; j < 4 && !app.terminated; j++) wait();
+      if (!app.terminated) return;
+    }
+  }
+  if (!running()) ui.displayDialog("未能重新打开 DeepSeek Harness，请从应用程序中打开。", {
+    buttons: ["知道了"], defaultButton: "知道了"
+  });
 }`;
 
 let restartTask;
@@ -874,7 +891,9 @@ function requestDesktopRestart() {
   return new Promise((resolve, reject) => {
     const child = spawn("/usr/bin/osascript",
       ["-l", "JavaScript", "-e", restartScript, String(process.ppid)],
-      { detached: true, stdio: "ignore" });
+      // NSWorkspace forwards the launcher's environment. DSH's backend sets
+      // ELECTRON_RUN_AS_NODE=1, which would start the GUI executable as Node.
+      { detached: true, stdio: "ignore", env: { HOME: homedir(), PATH: "/usr/bin:/bin:/usr/sbin:/sbin" } });
     restartTask = child;
     child.once("error", () => {
       restartTask = null;
@@ -944,7 +963,7 @@ export function createHandler(config = {}, onReload = null) {
                 ...(await db.state()),
                 restartMode: await restartStatus(onReload),
                 pluginReleases: releaseHistory(local),
-                pluginVersion: local.version || "1.4.12",
+                pluginVersion: local.version || "1.4.13",
                 pluginNotes: typeof local.notes === "string" ? local.notes : "",
               };
             } else if (req.method === "GET" && route === "/update-progress") {
