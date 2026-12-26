@@ -1,11 +1,16 @@
 {
-  "version": "1.4.9",
+  "version": "1.4.10",
   "branch": "main",
-  "revision": "00e9ab1852f4e1dc36e33b849cf95427f206c8e0",
-  "updatedAt": "2026-12-26T05:56:48.970Z",
-  "buildTime": "2026-12-26T05:56:48.970Z",
-  "notes": "· 新增「立即重启生效」按钮，更新后点一下即可生效\n· 修复更新中途切走页面导致礼花中断的问题\n· 修复卡片隐藏按钮遮挡「取消」误触的问题",
+  "revision": "d7f4f599a2634dc8184413ef1af10461615b7c56",
+  "updatedAt": "2026-12-26T06:49:15.821Z",
+  "buildTime": "2026-12-26T06:49:15.821Z",
+  "notes": "· 修复更新后 DSH 自动切页导致礼花不放或放一半的问题\n· 切回插件后完整播放礼花并展示本次更新内容",
   "history": [
+    {
+      "version": "1.4.9",
+      "updatedAt": "2026-12-26T05:56:48.970Z",
+      "notes": "· 新增「立即重启生效」按钮，更新后点一下即可生效\n· 修复更新中途切走页面导致礼花中断的问题\n· 修复卡片隐藏按钮遮挡「取消」误触的问题"
+    },
     {
       "version": "1.4.8",
       "updatedAt": "2026-12-26T05:36:04.972Z",
@@ -20,19 +25,14 @@
       "version": "1.4.6",
       "updatedAt": "2026-12-26T02:56:46.175Z",
       "notes": "在检查更新中可查看最近 5 次更新日志，离线也能阅读。"
-    },
-    {
-      "version": "1.4.5",
-      "updatedAt": "2026-12-26T02:43:26.346Z",
-      "notes": "修复同版本误报更新，以及缓存不同步导致的更新失败。"
     }
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "f76fbbf49699a1756d7603972d46a4b9e88d20d7126d6f04712ab512601b86da",
+    "client.js": "f7a1eb73fbdc258f4a2278c4855ac21ea7e3ede839b8d84be3bf6063ef22111d",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "b24e390aef2883272ec237817e5ccf33511e9f745f2216271b8dbe77a87ed591",
-    "package.json": "9e5c5c8d9c2543bbb8960fa466f1d71e401d1af56e90b56d57aff8c66fade61a",
+    "index.js": "447e49fb85bb736521079362a86c74fb5d042e21cf498405f0ba6e7641335be0",
+    "package.json": "49f29424ccb680cd78ba3021fbebabbb44dc8b6947f388800a2d991ab895cf4e",
     "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
     "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
