@@ -202,3 +202,49 @@ test("progress counts only verified files, including retries, and clears on succ
     [0, 1, 1, 2].map(completed => ({ stage: "download", completed, total: 3 })));
   assert.equal((await progress()).stage, "idle");
 });
+
+test("restart is opt-in and a cross-site request cannot trigger it", async () => {
+  let calls = 0;
+  const handler = createHandler({}, () => { calls++; return true; });
+  for (const [method, action, site] of [
+    ["GET", "restart", "same-origin"], ["POST", "update", "same-origin"],
+    ["POST", "restart", "cross-site"], ["POST", "restart", "same-site"],
+  ]) {
+    const res = { setHeader() {}, end() {} };
+    await handler({ method, url: "/api/" + name + "/restart",
+      headers: { "content-type": "application/json", "x-cf-action": action, "sec-fetch-site": site } }, res);
+    assert.equal(res.statusCode, 404);
+  }
+  assert.equal(calls, 0);
+});
+
+test("a requested plugin restart clears the reminder across handler replacements", async t => {
+  // Use a disposable plugin root and the old host's zero-argument reload callback.
+  assert.equal(process.release.name, "node");
+  const { copyFile, utimes } = await import("node:fs/promises");
+  const { pathToFileURL } = await import("node:url");
+  const dir = await mkdtemp(join(import.meta.dirname, "restart-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await copyFile(new URL("../index.js", import.meta.url), join(dir, "index.js"));
+  const manifest = join(dir, "release.json");
+  await writeFile(manifest, "{}");
+  await utimes(manifest, 1, 1);
+  let handle, calls = 0;
+  async function reload() {
+    const mod = await import(pathToFileURL(join(dir, "index.js")).href + "?id=" + calls++);
+    handle = mod.createHandler({}, reload);
+    return true;
+  }
+  await reload();
+  const restart = async () => {
+    const res = { statusCode: 200, setHeader() {}, end() {} };
+    await handle({ method: "POST", url: "/api/" + name + "/restart",
+      headers: { "content-type": "application/json", "x-cf-action": "restart", "sec-fetch-site": "same-origin" } }, res);
+    return res.statusCode;
+  };
+  assert.equal(await restart(), 409);
+  await writeFile(manifest, '{"version":"1.4.12"}');
+  assert.equal(await restart(), 200);
+  assert.equal(await restart(), 409);
+  assert.equal(calls, 2);
+});
