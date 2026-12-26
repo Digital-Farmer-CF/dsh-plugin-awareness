@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyUpdate, checkUpdate, name, syncPnpmLockfile } from "../index.js";
+import { applyUpdate, checkUpdate, createHandler, name, syncPnpmLockfile } from "../index.js";
 
 const branch = name === "awareness" ? "main" : name.slice("awareness-".length);
 const commit = "a".repeat(40);
@@ -161,4 +161,44 @@ snapshots:
   const updatedMod = await readFile(join(nmDir, ".modules.yaml"), "utf8");
   assert.ok(updatedMod.includes(`${pkgName}@${baseUrl}${newSha}`));
   assert.ok(updatedMod.includes(`${siblingName}@${baseUrl}${siblingSha}`));
+});
+
+test("cross-version installs retain all notes, while the regular list stays at five", async (t) => {
+  const history = [2, 5, 7, 4, 3, 6, 8, 9].map(n => ({ version: "1.4." + n, notes: "note " + n }));
+  const { dir } = await fixture(t, { manifest: { notes: "latest", history } });
+  await writeFile(join(dir, "release.json"), JSON.stringify({ branch, version: "1.4.3" }));
+  const result = await applyUpdate(dir);
+  assert.equal(result.previousVersion, "1.4.3");
+  assert.equal(result.releases.length, 5);
+  assert.deepEqual(result.history.map(entry => entry.version),
+    [10, 9, 8, 7, 6, 5, 4, 3, 2].map(n => "1.4." + n));
+  assert.deepEqual(JSON.parse(await readFile(join(dir, "release.json"))).history, history);
+});
+
+test("progress counts only verified files, including retries, and clears on success and failure", async (t) => {
+  const { dir } = await fixture(t);
+  const handle = createHandler();
+  async function progress() {
+    let result;
+    await handle({ method: "GET", url: "/api/" + name + "/update-progress" },
+      { setHeader() {}, end(data) { result = JSON.parse(data); } });
+    return result;
+  }
+  const originalFetch = globalThis.fetch;
+  const observations = [];
+  let fail = true;
+  t.mock.method(globalThis, "fetch", async url => {
+    observations.push(await progress());
+    if (fail && url.endsWith("/client.js")) return new Response("invalid");
+    return originalFetch(url);
+  });
+  await assert.rejects(applyUpdate(dir), /校验/);
+  assert.equal((await progress()).stage, "idle");
+  observations.length = 0;
+  fail = false;
+  await applyUpdate(dir);
+  assert.equal(observations[0].stage, "prepare");
+  assert.deepEqual(observations.filter(p => p.stage === "download"),
+    [0, 1, 1, 2].map(completed => ({ stage: "download", completed, total: 3 })));
+  assert.equal((await progress()).stage, "idle");
 });
