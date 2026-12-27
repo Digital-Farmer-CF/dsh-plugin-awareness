@@ -1,11 +1,16 @@
 {
-  "version": "1.4.15",
+  "version": "1.4.16",
   "branch": "jiuba",
-  "revision": "cd75885acc8e8a1e17a0c9d15e0bd28fb3dd6013",
-  "updatedAt": "2026-12-27T06:05:46.249Z",
-  "buildTime": "2026-12-27T06:05:46.249Z",
-  "notes": "1. 新增三种卡片风格，支持自由切换。\n2. 新增配色切换，支持浅色、深色及跟随系统。\n3. 新增英语，支持中英文切换。\n4. 优化卡片 3D 倾斜及鼠标追光效果。\n5. 优化猫狗吃饭动画，修复吃饭时衣服消失的问题。\n6. 优化部分卡片布局与细节。",
+  "revision": "f8c7cf172eb7aa1bb166a65dd0780dcb664d3d56",
+  "updatedAt": "2026-12-27T06:15:44.681Z",
+  "buildTime": "2026-12-27T06:15:44.681Z",
+  "notes": "1. 去掉寺庙卡片内框，改为整卡倾斜。\n2. 去掉风格说明，统一设置面板和首页卡片字号。",
   "history": [
+    {
+      "version": "1.4.15",
+      "updatedAt": "2026-12-27T06:05:46.249Z",
+      "notes": "1. 新增三种卡片风格，支持自由切换。\n2. 新增配色切换，支持浅色、深色及跟随系统。\n3. 新增英语，支持中英文切换。\n4. 优化卡片 3D 倾斜及鼠标追光效果。\n5. 优化猫狗吃饭动画，修复吃饭时衣服消失的问题。\n6. 优化部分卡片布局与细节。"
+    },
     {
       "version": "1.4.14",
       "updatedAt": "2026-12-26T10:20:00.788Z",
@@ -74,10 +79,10 @@
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "a155c900a0dd6d00d79dd3576d595eafebd6bb1d389d67bfcf591ec3d0906559",
+    "client.js": "6fe2bc7b822a5a4bbc88cee308722b3e3b9f563fc3bc157f0d72751c429dafcb",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
     "index.js": "80dedd63c9d7344613dcc03cd0230ea9609708a49e942013299dddf242a6c8e5",
-    "package.json": "dad988c4456c16ddc153b717ada981227c3454fc1512ae9a6103c998a0c564ed",
+    "package.json": "a2a420a25a0a011ec60e0bd59d47fa7746eec1e699bfd1559512fbe40b9e1840",
     "sanctuary/assets/index-C83O3N_6.js": "c0157711f1fe28a474a686c83d785086f46dbd7be592df244babfb068c252d34",
     "sanctuary/assets/index-XvkkNzlp.css": "7eff9b52507b3f963660d016594c077d832189c02c11e69d9e7a706eaa43bda0",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
