@@ -1408,7 +1408,7 @@ window.__ModuleLoader__.load({
     }
     function TempleCard({ bows, enter, hide }) {
       const { tr, en } = R.useContext(Locale);
-      return div(
+      const card = div(
         "cfCard cfTempleCard",
         div(
           "cfRow",
@@ -1420,56 +1420,52 @@ window.__ModuleLoader__.load({
               "aria-label": tr("隐藏尼泊尔贡噶寺卡片"),
             }),
         ),
-        div("cfStage",
-          div("cfShowcase",
-            svg(
-              "svg",
-              {
-                viewBox: "0 0 420 172",
-                className: "cfTempleScene",
-                role: "button",
-                tabIndex: 0,
-                "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿拜拜"),
-                onClick: enter,
-                onKeyDown: (e) => {
-                  if (["Enter", " "].includes(e.key)) {
-                    e.preventDefault();
-                    enter();
-                  }
-                },
-              },
-              svg("title", null, tr("点击进入尼泊尔贡噶寺大殿拜拜")),
-              svg("ellipse", {
-                cx: 210,
-                cy: 118,
-                rx: 122,
-                ry: 6.5,
-                fill: "currentColor",
-                opacity: 0.08,
-              }),
-              svg("image", {
-                className: "cfMonastery",
-                href: sacredArt.temple,
-                x: 112,
-                y: 2,
-                width: 196,
-                height: 118,
-              }),
-              // Cute pixel-me standing cleanly below the temple stairs
-              svg(
-                "g",
-                { transform: "translate(210 166) scale(1.55)" },
-                svg("ellipse", {
-                  cx: 0,
-                  cy: -0.5,
-                  rx: 7.5,
-                  ry: 1.6,
-                  fill: "currentColor",
-                  opacity: 0.2,
-                }),
-                svg("g", { className: "cfCardMe" }, h(PixelMe, { pose: "front" })),
-              ),
-            ),
+        svg(
+          "svg",
+          {
+            viewBox: "0 0 420 172",
+            className: "cfTempleScene",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿拜拜"),
+            onClick: enter,
+            onKeyDown: (e) => {
+              if (["Enter", " "].includes(e.key)) {
+                e.preventDefault();
+                enter();
+              }
+            },
+          },
+          svg("title", null, tr("点击进入尼泊尔贡噶寺大殿拜拜")),
+          svg("ellipse", {
+            cx: 210,
+            cy: 118,
+            rx: 122,
+            ry: 6.5,
+            fill: "currentColor",
+            opacity: 0.08,
+          }),
+          svg("image", {
+            className: "cfMonastery",
+            href: sacredArt.temple,
+            x: 112,
+            y: 2,
+            width: 196,
+            height: 118,
+          }),
+          // Cute pixel-me standing cleanly below the temple stairs
+          svg(
+            "g",
+            { transform: "translate(210 166) scale(1.55)" },
+            svg("ellipse", {
+              cx: 0,
+              cy: -0.5,
+              rx: 7.5,
+              ry: 1.6,
+              fill: "currentColor",
+              opacity: 0.2,
+            }),
+            svg("g", { className: "cfCardMe" }, h(PixelMe, { pose: "front" })),
           ),
         ),
         div(
@@ -1481,6 +1477,7 @@ window.__ModuleLoader__.load({
           }),
         ),
       );
+      return div("cfStage cfTempleStage", card);
     }
     const billsKey = "awareness-dudu.bills.v1";
     const legacyBillsKey = "awareness-dudu.bills.v0";
@@ -2334,17 +2331,15 @@ window.__ModuleLoader__.load({
   :is(.cfCard,.cfCalBase,.cfStyles button)::before,:is(.cfCard,.cfCalBase,.cfStyles button)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .32s ease;background:radial-gradient(210px circle at var(--spot,50% 50%),var(--accent),transparent)}
   :is(.cfCard,.cfCalBase,.cfStyles button)::before{z-index:-1}
   :is(.cfCard,.cfCalBase,.cfStyles button)::after{z-index:5;padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-  :is(.cfCard,.cfCalBase,.cfStyles button):hover::before,.cfTreeStage:hover>.cfTree::before{opacity:.07}
-  :is(.cfCard,.cfCalBase,.cfStyles button):hover::after,.cfTreeStage:hover>.cfTree::after{opacity:.65}
+  :is(.cfCard,.cfCalBase,.cfStyles button):hover::before,.cfStage:hover>.cfCard::before{opacity:.07}
+  :is(.cfCard,.cfCalBase,.cfStyles button):hover::after,.cfStage:hover>.cfCard::after{opacity:.65}
 }
-.cfStage,.cfShowcase,.cfTreeBody,.cfArt,.cfPortrait{display:contents}
+.cfStage,.cfTreeBody,.cfArt,.cfPortrait{display:contents}
 .cfPetBadge,.cfFoil{display:none}
 .cf[data-style=tilted] .cfStage{display:block;perspective:950px}
-.cf[data-style=tilted] .cfDateStage{grid-column:1/-1}
+.cf[data-style=tilted] :is(.cfDateStage,.cfTempleStage){grid-column:1/-1}
 .cf[data-style=tilted] .cfTreeStage{display:flex;flex-direction:column;flex:1;min-width:0}
-.cf[data-style=tilted] .cfTempleCard .cfStage{margin:12px 0}
-.cf[data-style=tilted] .cfShowcase{display:flex;flex-direction:column-reverse;align-items:center;position:relative;padding:8px 10px 10px;border-radius:20px;background:color-mix(in srgb,var(--accent) 11%,var(--paper));box-shadow:var(--glass-spec),var(--glass-shadow)}
-.cf[data-style=tilted] .cfTempleScene{margin:0 auto}
+.cf[data-style=tilted] .cfTempleScene{margin:12px auto}
 .cf[data-style=tilted] .cfTempleScene:focus-visible{outline:2px solid var(--accent);border-radius:12px}
 .cf[data-style=profile] .cfTreeBody{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:center;gap:clamp(10px,5cqw,22px);align-items:center;margin-block:auto;padding:14px 0}
 .cf[data-style=profile] .cfStats{align-self:center;min-width:0;max-width:100%;padding:0}
@@ -2371,8 +2366,8 @@ window.__ModuleLoader__.load({
 @container(max-width:355px){.cf[data-style=profile] .cfPair:not(.cfPairOne) .cfPetSlot{padding-top:57px}.cf[data-style=profile] .cfPetBadge{flex-direction:column}}
 
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .cf[data-style=tilted] :is(.cfDate,.cfTree){transition-property:border-color,box-shadow}
-  .cf[data-style=tilted] :is(.cfShowcase,.cfDate,.cfTree:not(:has(.cfInput))),.cf[data-style=profile] .cfPetSlot{transform-style:preserve-3d;transform:rotateX(calc(var(--py,0) * -10deg)) rotateY(calc(var(--px,0) * 10deg))}
+  .cf[data-style=tilted] :is(.cfDate,.cfTree,.cfTempleCard){transition-property:border-color,box-shadow}
+  .cf[data-style=tilted] :is(.cfTempleStage>.cfTempleCard,.cfDate,.cfTree:not(:has(.cfInput))),.cf[data-style=profile] .cfPetSlot{transform-style:preserve-3d;transform:rotateX(calc(var(--py,0) * -10deg)) rotateY(calc(var(--px,0) * 10deg))}
   .cf[data-style=profile] .cfPetSlot>svg{transition:transform .22s var(--ease-spring)}
   .cf[data-style=profile] .cfPortrait:hover .cfPetBadge{transform:translateZ(34px) scale(.965)}
   .cf[data-style=tilted] .cfScene{width:calc(100% + 32px);margin-inline:-16px}
@@ -5392,7 +5387,7 @@ window.__ModuleLoader__.load({
       function onSpotMove(e) {
         if (e.pointerType === "touch" || !pointerEffects?.matches) return;
         moveDepth(e);
-        const card = e.target.matches(".cfTreeStage")
+        const card = e.target.matches(".cfStage")
           ? e.target.firstElementChild
           : e.target.closest(".cfCard, .cfCalBase, .cfStyles button");
         if (!card) return;
