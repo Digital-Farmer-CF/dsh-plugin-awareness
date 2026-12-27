@@ -859,8 +859,11 @@ function run(args) {
   const ui = Application.currentApplication();
   ui.includeStandardAdditions = true;
   ui.activate();
-  ui.displayDialog("请先保存正在进行的工作。重启后，Awareness 的更新将生效。", {
-    withTitle: "重启 DeepSeek Harness？", buttons: ["取消", "重启"], cancelButton: "取消", defaultButton: "重启"
+  const en = args[1] === "en";
+  const cancel = en ? "Cancel" : "取消";
+  const restart = en ? "Restart" : "重启";
+  ui.displayDialog(en ? "Save your work before restarting to apply the Awareness update." : "请先保存正在进行的工作。重启后，Awareness 的更新将生效。", {
+    withTitle: en ? "Restart DeepSeek Harness?" : "重启 DeepSeek Harness？", buttons: [cancel, restart], cancelButton: cancel, defaultButton: restart
   });
   const wait = () => $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.25));
   if (target.terminated || !target.terminate) return;
@@ -880,17 +883,17 @@ function run(args) {
       if (!app.terminated) return;
     }
   }
-  if (!running()) ui.displayDialog("未能重新打开 DeepSeek Harness，请从应用程序中打开。", {
-    buttons: ["知道了"], defaultButton: "知道了"
+  if (!running()) ui.displayDialog(en ? "Open DeepSeek Harness from Applications to finish restarting." : "未能重新打开 DeepSeek Harness，请从应用程序中打开。", {
+    buttons: [en ? "OK" : "知道了"], defaultButton: 1
   });
 }`;
 
 let restartTask;
-function requestDesktopRestart() {
+function requestDesktopRestart(english) {
   if (restartTask) throw new Conflict("请先处理已打开的重启确认框");
   return new Promise((resolve, reject) => {
     const child = spawn("/usr/bin/osascript",
-      ["-l", "JavaScript", "-e", restartScript, String(process.ppid)],
+      ["-l", "JavaScript", "-e", restartScript, String(process.ppid), english ? "en" : "zh"],
       // NSWorkspace forwards the launcher's environment. DSH's backend sets
       // ELECTRON_RUN_AS_NODE=1, which would start the GUI executable as Node.
       { detached: true, stdio: "ignore", env: { HOME: homedir(), PATH: "/usr/bin:/bin:/usr/sbin:/sbin" } });
@@ -993,7 +996,7 @@ export function createHandler(config = {}, onReload = null) {
               const mode = await restartStatus(onReload);
               if (!mode || updateProgress) throw new Conflict("当前无法重启，请稍后刷新");
               if (mode === "desktop") {
-                await requestDesktopRestart();
+                await requestDesktopRestart(req.headers["accept-language"] === "en");
               } else {
                 if (!onReload || !await onReload())
                   throw new Conflict("请完全退出 DeepSeek Harness 后重新打开");

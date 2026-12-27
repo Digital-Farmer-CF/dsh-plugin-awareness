@@ -112,6 +112,7 @@ window.__ModuleLoader__.load({
       };
     }
     function friend(
+      tr,
       petted,
       touch,
       who,
@@ -122,7 +123,7 @@ window.__ModuleLoader__.load({
       const hour = new Date(Date.now() + 28800000).getUTCHours();
       const sleeping =
         resting || (!indoors && !petted && (hour >= 22 || hour < 7));
-      const label = (sleeping ? "叫醒" : "摸摸") + wardrobe[who].name;
+      const label = (sleeping ? tr("叫醒") : tr("摸摸")) + tr(wardrobe[who].name);
       const href = sleeping
         ? who === 0
           ? sleep
@@ -170,7 +171,9 @@ window.__ModuleLoader__.load({
       books: ["橡木书柜", 15],
     };
     function Furnishing({ id, position, editable, move }) {
-      const [name, size] = furniture[id];
+      const { tr } = R.useContext(Locale);
+      const [item, size] = furniture[id];
+      const name = tr(item);
       const [drag, show] = R.useState(null);
       const offset = R.useRef(null);
       function point(e) {
@@ -193,8 +196,8 @@ window.__ModuleLoader__.load({
           type: "button",
           className: "cfFurnish",
           disabled: !editable,
-          "aria-label": "移动" + name,
-          title: name + " · 拖动或使用方向键",
+          "aria-label": tr("移动") + name,
+          title: name + tr(" · 拖动或使用方向键"),
           style: {
             width: size + "%",
             left: x * (1 - size / 100) + "%",
@@ -249,6 +252,7 @@ window.__ModuleLoader__.load({
       savePosition,
       busy,
     }) {
+      const { tr } = R.useContext(Locale);
       const [pet, touch] = R.useState(null),
         [tab, switchTo] = R.useState("衣柜"),
         [notice, tell] = R.useState(""),
@@ -283,9 +287,9 @@ window.__ModuleLoader__.load({
         lock.current = true;
         try {
           await savePosition({ kind: "place", id, position });
-          tell(furniture[id][0] + (position ? "已摆好" : "已收起"));
+          tell(tr(furniture[id][0]) + (position ? tr("已摆好") : tr("已收起")));
         } catch (e) {
-          tell(e.message);
+          tell(tr(e.message));
         } finally {
           lock.current = false;
         }
@@ -301,7 +305,7 @@ window.__ModuleLoader__.load({
       ][current];
       return h(
         Dialog,
-        { title: "九八的家", close },
+        { title: tr("九八的家"), close },
         h(
           "div",
           {
@@ -337,7 +341,7 @@ window.__ModuleLoader__.load({
                   bottom: (asleep ? 2 : current === 1 ? 12 : 7) + "%",
                 },
               },
-              friend(awake, () => touch({ i }), i, clothes, true, asleep),
+              friend(tr, awake, () => touch({ i }), i, clothes, true, asleep),
               asleep &&
                 svg(
                   "text",
@@ -359,7 +363,7 @@ window.__ModuleLoader__.load({
           div(
             "cfTabs",
             ...["衣柜", "布置"].map((t) =>
-              button(t, () => navigate(t), {
+              button(tr(t), () => navigate(t), {
                 key: t,
                 "aria-pressed": tab === t,
                 disabled: busy,
@@ -372,12 +376,12 @@ window.__ModuleLoader__.load({
             h(
               "div",
               { className: "cfCloset", key: w.name },
-              h("b", null, w.name),
+              h("b", null, tr(w.name)),
               div(
                 "cfTabs",
                 ...w.labels.map((label, j) => {
                   return button(
-                    label,
+                    tr(label),
                     () => {
                       clothes.wear(i, j);
                       touch({ i });
@@ -385,7 +389,7 @@ window.__ModuleLoader__.load({
                     },
                     {
                       key: label,
-                      "aria-label": w.name + " · " + label,
+                      "aria-label": tr(w.name) + " · " + tr(label),
                       "aria-pressed": clothes.outfits[i] === j,
                     },
                   );
@@ -395,18 +399,18 @@ window.__ModuleLoader__.load({
           ),
         edit &&
           (!layout || !defaults) &&
-          small("布局未加载，请重启 DSH 后再试。"),
+          small(tr("布局未加载，请重启 DSH 后再试。")),
         edit &&
           layout &&
           defaults &&
           div(
             "cfArrange",
-            small("拖动家具或用方向键微调，松手自动保存。"),
+            small(tr("拖动家具或用方向键微调，松手自动保存。")),
             div(
               "cfTabs",
               ...Object.keys(furniture).map((id) =>
                 button(
-                  furniture[id][0] + (layout?.[id] ? " · 收起" : " · 摆放"),
+                  tr(furniture[id][0]) + (layout?.[id] ? tr(" · 收起") : tr(" · 摆放")),
                   () => move(id, layout?.[id] ? null : defaults[id]),
                   {
                     key: id,
@@ -421,15 +425,15 @@ window.__ModuleLoader__.load({
         h("div", { role: "status", className: "cfNotice" }, notice),
         div(
           "cfRow",
-          button("← 去森林", back, { className: "cfBack" }),
+          button(tr("← 去森林"), back, { className: "cfBack" }),
           small(
             clothes.unsaved
-              ? "换装仅在当前页面生效"
+              ? tr("换装仅在当前页面生效")
               : busy
-                ? "正在保存…"
+                ? tr("正在保存…")
                 : edit
-                  ? "收起的家具可随时摆回"
-                  : "点衣服换装 · 点他们摸摸头",
+                  ? tr("收起的家具可随时摆回")
+                  : tr("点衣服换装 · 点他们摸摸头"),
           ),
         ),
       );
@@ -703,6 +707,7 @@ window.__ModuleLoader__.load({
     }
     // Each animal has three walking frames and a separate seated pose.
     function Pilgrimage({ uid, onEnter, instant = false, onArrive }) {
+      const { tr } = R.useContext(Locale);
       const group = R.useRef(null);
       const arriveRef = R.useRef(onArrive);
       arriveRef.current = onArrive;
@@ -795,7 +800,7 @@ window.__ModuleLoader__.load({
           role: "img",
           ref: group,
           "aria-label":
-            "九八沿小路走到尼泊尔贡噶寺前，并肩安坐。" + dedication,
+            tr("九八沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
         },
         svg(
           "defs",
@@ -826,7 +831,7 @@ window.__ModuleLoader__.load({
             className: "cfTemple",
             role: "button",
             tabIndex: 0,
-            "aria-label": "尼泊尔贡噶寺 · 点击进入大殿礼佛",
+            "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿礼佛"),
             onClick: onEnter,
             onKeyDown: (e) => {
               if (["Enter", " "].includes(e.key)) {
@@ -835,7 +840,7 @@ window.__ModuleLoader__.load({
               }
             },
           },
-          svg("title", null, "尼泊尔贡噶寺 · 点击进入大殿礼佛"),
+          svg("title", null, tr("尼泊尔贡噶寺 · 点击进入大殿礼佛")),
           svg("image", {
             className: "cfMonastery",
             href: sacredArt.temple,
@@ -901,6 +906,7 @@ window.__ModuleLoader__.load({
       );
     }
     function MainHall({ uid, mode = "pets", bows, onBow }) {
+      const { tr, en } = R.useContext(Locale);
       const group = R.useRef(null);
       const [meState, setMe] = R.useState(() =>
         mode === "worship"
@@ -1129,9 +1135,9 @@ window.__ModuleLoader__.load({
             "data-pose": mode === "worship" ? meState.pose : undefined,
             "aria-label":
               mode === "worship"
-                ? "尼泊尔贡噶寺大殿佛像正下方，像素小人在释迦牟尼佛前礼拜。"
-                : "尼泊尔贡噶寺大殿佛像正下方，九八并肩安坐在释迦牟尼佛前。" +
-                  dedication,
+                ? tr("尼泊尔贡噶寺大殿佛像正下方，像素小人在释迦牟尼佛前礼拜。")
+                : tr("尼泊尔贡噶寺大殿佛像正下方，九八并肩安坐在释迦牟尼佛前。") +
+                  tr(dedication),
           },
           svg(
             "defs",
@@ -1186,7 +1192,7 @@ window.__ModuleLoader__.load({
                 height: 354,
                 preserveAspectRatio: "xMidYMid slice",
               },
-              svg("title", null, "尼泊尔贡噶寺大殿 · 释迦牟尼佛"),
+              svg("title", null, tr("尼泊尔贡噶寺大殿 · 释迦牟尼佛")),
             ),
             // Soft golden blessing aura radiating behind Buddha on bow
             svg("ellipse", {
@@ -1331,7 +1337,7 @@ window.__ModuleLoader__.load({
                     className: "cfMeActor",
                     role: "button",
                     tabIndex: 0,
-                    "aria-label": "在释迦牟尼佛前礼拜",
+                    "aria-label": tr("在释迦牟尼佛前礼拜"),
                     onClick: doBow,
                     onKeyDown: (e) => {
                       if (["Enter", " "].includes(e.key)) {
@@ -1346,7 +1352,7 @@ window.__ModuleLoader__.load({
                       (2.15 - (352 - meState.y) * 0.005).toFixed(3) +
                       ")",
                   },
-                  svg("title", null, "点我礼拜"),
+                  svg("title", null, tr("点我礼拜")),
                   svg("ellipse", {
                     cx: 0,
                     cy: -0.5,
@@ -1368,7 +1374,7 @@ window.__ModuleLoader__.load({
                       textAnchor: "middle",
                       className: "cfWhisper",
                     },
-                    whisper.text,
+                    tr(whisper.text),
                   ),
               ),
           ),
@@ -1378,22 +1384,21 @@ window.__ModuleLoader__.load({
             "cfRow cfWorshipBar",
             small(
               bows?.today
-                ? "今日已礼佛 " +
+                ? tr("今日已礼佛 ") +
                     bows.today +
-                    " 拜 · 累计 " +
-                    bows.total +
-                    " 拜"
+                    tr(" 拜 · 累计 ") +
+                    bowCount(bows.total, en)
                 : bows?.total
-                  ? "累计礼佛 " + bows.total + " 拜"
-                  : "点按钮或小人，在佛前礼拜",
+                  ? tr("累计礼佛 ") + bowCount(bows.total, en)
+                  : tr("点按钮或小人，在佛前礼拜"),
             ),
             div(
               "cfTabs",
-              button(lamps ? "供灯中" : "供灯", () => setLamps((v) => !v), {
+              button(lamps ? tr("供灯中") : tr("供灯"), () => setLamps((v) => !v), {
                 className: "cfLampBtn",
                 "aria-pressed": lamps,
               }),
-              button(bowing ? "礼拜中…" : "礼拜 🙏", doBow, {
+              button(bowing ? tr("礼拜中…") : tr("礼拜 🙏"), doBow, {
                 className: "cfWater cfBowBtn",
                 disabled: bowing || !meState.arrived,
               }),
@@ -1402,70 +1407,75 @@ window.__ModuleLoader__.load({
       );
     }
     function TempleCard({ bows, enter, hide }) {
+      const { tr, en } = R.useContext(Locale);
       return div(
         "cfCard cfTempleCard",
         div(
           "cfRow",
-          h("b", null, "尼泊尔贡噶寺"),
+          h("b", null, tr("尼泊尔贡噶寺")),
           hide &&
             button("×", hide, {
               className: "cfHideCardBtn cfHideInline",
-              title: "隐藏此卡片（可在顶部「模块」恢复）",
-              "aria-label": "隐藏尼泊尔贡噶寺卡片",
+              title: tr("隐藏此卡片（可在顶部「模块」恢复）"),
+              "aria-label": tr("隐藏尼泊尔贡噶寺卡片"),
             }),
         ),
-        svg(
-          "svg",
-          {
-            viewBox: "0 0 420 172",
-            className: "cfTempleScene",
-            role: "button",
-            tabIndex: 0,
-            "aria-label": "尼泊尔贡噶寺 · 点击进入大殿拜拜",
-            onClick: enter,
-            onKeyDown: (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                enter();
-              }
-            },
-          },
-          svg("title", null, "点击进入尼泊尔贡噶寺大殿拜拜"),
-          svg("ellipse", {
-            cx: 210,
-            cy: 118,
-            rx: 122,
-            ry: 6.5,
-            fill: "currentColor",
-            opacity: 0.08,
-          }),
-          svg("image", {
-            className: "cfMonastery",
-            href: sacredArt.temple,
-            x: 112,
-            y: 2,
-            width: 196,
-            height: 118,
-          }),
-          // Cute pixel-me standing cleanly below the temple stairs
-          svg(
-            "g",
-            { transform: "translate(210 166) scale(1.55)" },
-            svg("ellipse", {
-              cx: 0,
-              cy: -0.5,
-              rx: 7.5,
-              ry: 1.6,
-              fill: "currentColor",
-              opacity: 0.2,
-            }),
-            svg("g", { className: "cfCardMe" }, h(PixelMe, { pose: "front" })),
+        div("cfStage",
+          div("cfShowcase",
+            svg(
+              "svg",
+              {
+                viewBox: "0 0 420 172",
+                className: "cfTempleScene",
+                role: "button",
+                tabIndex: 0,
+                "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿拜拜"),
+                onClick: enter,
+                onKeyDown: (e) => {
+                  if (["Enter", " "].includes(e.key)) {
+                    e.preventDefault();
+                    enter();
+                  }
+                },
+              },
+              svg("title", null, tr("点击进入尼泊尔贡噶寺大殿拜拜")),
+              svg("ellipse", {
+                cx: 210,
+                cy: 118,
+                rx: 122,
+                ry: 6.5,
+                fill: "currentColor",
+                opacity: 0.08,
+              }),
+              svg("image", {
+                className: "cfMonastery",
+                href: sacredArt.temple,
+                x: 112,
+                y: 2,
+                width: 196,
+                height: 118,
+              }),
+              // Cute pixel-me standing cleanly below the temple stairs
+              svg(
+                "g",
+                { transform: "translate(210 166) scale(1.55)" },
+                svg("ellipse", {
+                  cx: 0,
+                  cy: -0.5,
+                  rx: 7.5,
+                  ry: 1.6,
+                  fill: "currentColor",
+                  opacity: 0.2,
+                }),
+                svg("g", { className: "cfCardMe" }, h(PixelMe, { pose: "front" })),
+              ),
+            ),
           ),
         ),
         div(
           "cfGround cfRow",
-          bows.total ? small("累计 " + bows.total + " 拜") : div(""),
-          button("进殿拜拜", enter, {
+          bows.total ? small(tr("累计 ") + bowCount(bows.total, en)) : div(""),
+          button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
           }),
@@ -1572,6 +1582,7 @@ window.__ModuleLoader__.load({
       } catch {}
     }
     function BillIcon({ kind = "icbc", name = "", size = 28 }) {
+      const { tr } = R.useContext(Locale);
       const resolved = iconAlias[kind] || kind;
       const src = officialBillIcons[resolved] || bankIconSrcMap[resolved];
       if (src) {
@@ -1605,12 +1616,11 @@ window.__ModuleLoader__.load({
             fontSize: 13.5,
             fontWeight: 650,
           },
-          (name || "订").slice(0, 1),
+          (name || tr("订")).slice(0, 1),
         ),
       );
     }
     const wkLabels = ["一", "二", "三", "四", "五", "六", "日"];
-    const wkFull = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
     function buildMonthGrid(year, month) {
       const first = new Date(year, month - 1, 1);
       const startOffset = (first.getDay() + 6) % 7; // Monday = 0
@@ -1640,40 +1650,46 @@ window.__ModuleLoader__.load({
       period: "月经期", expected: "预计经期", follicular: "卵泡期",
       ovulation: "排卵期", luteal: "黄体期",
     };
-    const shortDate = date => Number(date.slice(5, 7)) + "月" + Number(date.slice(8)) + "日";
+    function shortDate(en, date) {
+      const month = monthName(Number(date.slice(5, 7)), en);
+      const day = Number(date.slice(8));
+      return en ? month + " " + day : month + day + "日";
+    }
     function phaseAt(calendar, day) {
       return calendar?.spans.find(span => day >= span.from && day <= span.to)?.phase;
     }
-    function phaseText(phase) {
-      if (!phase) return "暂无推算";
-      return (phase === "expected" || phase === "period" ? "" : "预计") + phaseNames[phase];
+    function phaseText(tr, phase) {
+      if (!phase) return tr("暂无推算");
+      return (phase === "expected" || phase === "period" ? "" : tr("预计")) + tr(phaseNames[phase]);
     }
     function CycleTip({ phase, pets, clothes, date, late, continuing, selected }) {
+      const { tr, en } = R.useContext(Locale);
       const [turn, change] = R.useState(0);
       if (!pets.length || (!phase && !late)) return null;
       const index = Math.floor(Date.parse(date) / 86400000) + turn;
       const who = pets[index % pets.length];
       const lines = {
-        period: ["小肚子不舒服的话，隔着毛巾暖一暖吧。", "今天慢慢来，累了就靠着我歇会儿。"],
-        expected: ["经期可能快到啦，包里放好经期用品哦。", "如果今天来了，记得点「记录」告诉我呀。"],
-        follicular: ["想出去走走吗？我陪你，累了咱们就回家。", "伸个懒腰吧，今天按自己的节奏来。"],
-        ovulation: ["日子只是估算哦，避孕可不能靠数日子。", "这几天可以记记身体变化，日期只是参考哦。"],
-        luteal: ["把喜欢的小毯子留给你啦，今晚早点休息呀。", "要是有点烦，咱们就出去吹吹风，慢慢走。"],
-        late: ["日子可能有变化，来月经了再记一笔吧。", "经期如果一直没来，可以问问医生哦。"],
+        period: [tr("小肚子不舒服的话，隔着毛巾暖一暖吧。"), tr("今天慢慢来，累了就靠着我歇会儿。")],
+        expected: [tr("经期可能快到啦，包里放好经期用品哦。"), tr("如果今天来了，记得点「记录」告诉我呀。")],
+        follicular: [tr("想出去走走吗？我陪你，累了咱们就回家。"), tr("伸个懒腰吧，今天按自己的节奏来。")],
+        ovulation: [tr("日子只是估算哦，避孕可不能靠数日子。"), tr("这几天可以记记身体变化，日期只是参考哦。")],
+        luteal: [tr("把喜欢的小毯子留给你啦，今晚早点休息呀。"), tr("要是有点烦，咱们就出去吹吹风，慢慢走。")],
+        late: [tr("日子可能有变化，来月经了再记一笔吧。"), tr("经期如果一直没来，可以问问医生哦。")],
       };
       const topic = late ? "late" : continuing ? "period" : phase;
-      const sound = who === 0 ? "喵" : "汪";
+      const sound = who === 0 ? tr("喵") : tr("汪");
       return button([
         h("img", { key: "pet", src: clothes.images[who], width: 48, height: 48, alt: "" }),
         h("span", { key: "words" },
-          h("strong", null, wardrobe[who].name + (selected ? " · 今天" + (late ? "待记录" : phaseText(phase)) : "")),
-          sound + "～" + lines[topic][Math.floor(index / pets.length) % 2]),
-      ], () => change(t => t + 1), { className: "cfCycleTip", title: "换一句" });
+          h("strong", null, tr(wardrobe[who].name) + (selected ? tr(" · 今天") + (late ? tr("待记录") : phaseText(tr, phase)) : "")),
+          sound + (en ? "! " : "～") + lines[topic][Math.floor(index / pets.length) % 2]),
+      ], () => change(t => t + 1), { className: "cfCycleTip", title: tr("换一句") });
     }
 
     // Work from the calendar's ISO date, including when the device is in another time zone.
     const cycleOffset = (iso, days) => new Date(Date.parse(iso) + days * 86400000).toISOString().slice(0, 10);
     function CycleDates({ date, start, end, setStart, setEnd, picker, show }) {
+      const { tr, en } = R.useContext(Locale);
       const { ending, cursor } = picker;
       const month = cursor.slice(0, 7);
       const [y, m] = month.split("-").map(Number);
@@ -1723,12 +1739,12 @@ window.__ModuleLoader__.load({
       function nav(step) {
         const next = moveMonth(step);
         return button(arrow(step < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"),
-          () => show({ ending, cursor: next }), { disabled: !next, "aria-label": step < 0 ? "上个月" : "下个月" });
+          () => show({ ending, cursor: next }), { disabled: !next, "aria-label": step < 0 ? tr("上个月") : tr("下个月") });
       }
       function field(isEnd, value) {
-        const label = isEnd ? "结束日期 · 可选" : "开始日期";
-        const display = value && (value.slice(0, 4) === date.slice(0, 4) ? shortDate(value) : value.replaceAll("-", "/"));
-        return button(h("span", null, small(label), display || "未结束"),
+        const label = isEnd ? tr("结束日期 · 可选") : tr("开始日期");
+        const display = value && (value.slice(0, 4) === date.slice(0, 4) ? shortDate(en, value) : value.replaceAll("-", "/"));
+        return button(h("span", null, small(label), display || tr("未结束")),
           () => show({ ending: isEnd, cursor: value || start }), {
             className: "cfDateField", "aria-pressed": ending === isEnd, "data-value": value,
           });
@@ -1738,13 +1754,13 @@ window.__ModuleLoader__.load({
           div("cfDateEnd", field(true, end), end && button("×", () => {
             setEnd("");
             show({ ending: true, cursor: start });
-          }, { className: "cfDateClear", "aria-label": "清除结束日期", title: "清除结束日期" }))),
+          }, { className: "cfDateClear", "aria-label": tr("清除结束日期"), title: tr("清除结束日期") }))),
         div("cfDateMonth",
-          h("strong", { "aria-live": "polite" }, y + "年" + m + "月"),
-          h("small", { "aria-live": "polite" }, end ? "共 " + ((Date.parse(end) - Date.parse(start)) / 86400000 + 1) + " 天" : "进行中"),
+          h("strong", { "aria-live": "polite" }, monthYear(y, m, en)),
+          h("small", { "aria-live": "polite" }, end ? dayCount((Date.parse(end) - Date.parse(start)) / 86400000 + 1, en) : tr("进行中")),
           nav(-1), nav(1)),
-        div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, w))),
-        h("div", { className: "cfDateGrid", ref: grid, role: "group", "aria-label": ending ? "选择结束日期" : "选择开始日期" },
+        div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, tr(w)))),
+        h("div", { className: "cfDateGrid", ref: grid, role: "group", "aria-label": ending ? tr("选择结束日期") : tr("选择开始日期") },
           ...buildMonthGrid(y, m).cells.map(({ day, outside }, i) => {
             const iso = cycleOffset(first, i - offset);
             const edge = iso === start || iso === end;
@@ -1756,13 +1772,14 @@ window.__ModuleLoader__.load({
               "aria-current": iso === date ? "date" : undefined, "aria-pressed": edge, "aria-label": iso,
             });
           })),
-        div("cfDateQuick", ...[["今天", 0], ["昨天", 1], ["前天", 2], ["一周前", 7]].map(([label, ago]) => {
+        div("cfDateQuick", ...[[tr("今天"), 0], [tr("昨天"), 1], [tr("前天"), 2], [tr("一周前"), 7]].map(([label, ago]) => {
           const iso = cycleOffset(date, -ago);
           return button(label, () => choose(iso), { key: label, disabled: !allowed(iso) });
         })));
     }
 
     function CycleEditor({ date, initial, ending, calendar, close, saved }) {
+      const { tr } = R.useContext(Locale);
       const [original, choose] = R.useState(initial);
       const [start, setStart] = R.useState(initial.start);
       const [end, setEnd] = R.useState(ending ? date : initial.end || "");
@@ -1795,14 +1812,14 @@ window.__ModuleLoader__.load({
           }, "cycle");
           saved(result);
         } catch (e) {
-          warn(e.message || "保存失败，请重试");
+          warn(tr(e.message) || tr("保存失败，请重试"));
           busy(false);
         }
       }
       const numberField = (label, value, set, options) => h("label", null, label,
         h("input", { type: "number", value, onChange: e => set(e.target.value), ...options }));
       const editing = calendar.records.includes(original);
-      return h(Dialog, { title: editing ? "修改经期" : "记录经期", close: () => !saving && close() },
+      return h(Dialog, { title: editing ? tr("修改经期") : tr("记录经期"), close: () => !saving && close() },
         h("form", { className: "cfCycleForm", onSubmit: e => {
           e.preventDefault();
           if (!confirm) saveRecord(false);
@@ -1811,29 +1828,30 @@ window.__ModuleLoader__.load({
             h(CycleDates, { date, start, end, setStart, setEnd, picker, show }),
             h("label", { className: "cfCycleToggle" },
               h("input", { type: "checkbox", checked: predict, onChange: e => setPredict(e.target.checked) }),
-              "推算周期阶段"),
+              tr("推算周期阶段")),
             predict && div("cfCycleFields",
-              numberField("平均周期（天）", length, setLength, { min: 17, max: 90, required: true }),
-              numberField("通常经期（天）", duration, setDuration, { min: 1, max: Number(length) - 1, required: true })),
+              numberField(tr("平均周期（天）"), length, setLength, { min: 17, max: 90, required: true }),
+              numberField(tr("通常经期（天）"), duration, setDuration, { min: 1, max: Number(length) - 1, required: true })),
             small(predict
-              ? "周期按两次月经首日的间隔计算。周期不规律时可关闭推算。"
-              : "只记录实际经期，不推算其他阶段。"),
+              ? tr("周期按两次月经首日的间隔计算。周期不规律时可关闭推算。")
+              : tr("只记录实际经期，不推算其他阶段。")),
             error && h("div", { role: "alert", className: "cfError" }, error),
             confirm
-              ? div("cfRow", "删除这次记录？",
-                  button("取消", () => setConfirm(false)),
-                  button("确认删除", () => saveRecord(true), { className: "cfCycleRemove" }))
-              : div("cfRow", editing ? button("删除记录", () => setConfirm(true), { className: "cfCycleRemove" }) : small("仅保存在本机"),
-                  h("button", { type: "submit", className: "cfWater" }, saving ? "保存中…" : "保存")),
+              ? div("cfRow", tr("删除这次记录？"),
+                  button(tr("取消"), () => setConfirm(false)),
+                  button(tr("确认删除"), () => saveRecord(true), { className: "cfCycleRemove" }))
+              : div("cfRow", editing ? button(tr("删除记录"), () => setConfirm(true), { className: "cfCycleRemove" }) : small(tr("仅保存在本机")),
+                  h("button", { type: "submit", className: "cfWater" }, saving ? tr("保存中…") : tr("保存"))),
             calendar.records.length > 0 && h("details", null,
-              h("summary", null, "历史记录 · " + calendar.records.length),
+              h("summary", null, tr("历史记录 · ") + calendar.records.length),
               ...[...calendar.records].reverse().map(record =>
-                button(record.start + (record.end ? " 至 " + record.end : " 起"), () => select(record),
+                button(record.start + (record.end ? tr(" 至 ") + record.end : tr(" 起")), () => select(record),
                   { key: record.start, className: "cfCycleRecord", "aria-pressed": original === record }))),
           )));
     }
 
     function CycleCard({ date, pets, clothes, hide, restartMode }) {
+      const { tr, en } = R.useContext(Locale);
       const [calendar, setCalendar] = R.useState(null);
       const [error, warn] = R.useState(false);
       const [retry, reload] = R.useState(0);
@@ -1870,14 +1888,14 @@ window.__ModuleLoader__.load({
         div("cfCalDeck", h(CalendarRings),
           div("cfCalStage", div("cfCalPage cfCalBase",
             div("cfCalTop",
-              button(month ? y + "年" + m + "月" : "经期日历 · " + m + "月",
-                () => { view(null); select(null); }, { className: "cfCycleTitle", title: "回到今天" }),
+              button(month ? monthYear(y, m, en) : tr("经期日历 · ") + monthName(m, en),
+                () => { view(null); select(null); }, { className: "cfCycleTitle", title: tr("回到今天") }),
               div("cfCalCtrls",
-                button("‹", () => move(-1), { className: "cfCalNavBtn", "aria-label": "经期上个月" }),
-                button("›", () => move(1), { className: "cfCalNavBtn", "aria-label": "经期下个月" }),
-                button(existing ? "修改" : "记录", record, { className: "cfCycleAdd", disabled: !calendar || error || day > date }),
-                button("×", hide, { className: "cfHideCardBtn cfHideInline", "aria-label": "隐藏经期日历" }))),
-            div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, w))),
+                button("‹", () => move(-1), { className: "cfCalNavBtn", "aria-label": tr("经期上个月") }),
+                button("›", () => move(1), { className: "cfCalNavBtn", "aria-label": tr("经期下个月") }),
+                button(existing ? tr("修改") : tr("记录"), record, { className: "cfCycleAdd", disabled: !calendar || error || day > date }),
+                button("×", hide, { className: "cfHideCardBtn cfHideInline", "aria-label": tr("隐藏经期日历") }))),
+            div("cfCalWk", ...wkLabels.map(w => h("span", { key: w }, tr(w)))),
             div("cfCalGrid", ...buildMonthGrid(y, m).cells.map((cell, i) => {
               if (cell.outside) return h("span", { key: i, className: "cfCalCell cfCalOut" }, cell.day);
               const iso = (month || current) + "-" + String(cell.day).padStart(2, "0");
@@ -1885,23 +1903,23 @@ window.__ModuleLoader__.load({
               return button(cell.day, () => select(iso === day ? null : iso), {
                 className: "cfCalCell cfCycleDay", key: i, "data-phase": kind,
                 "aria-current": iso === date ? "date" : undefined,
-                "aria-pressed": iso === selected, "aria-label": iso + (kind ? " " + phaseText(kind) : ""),
+                "aria-pressed": iso === selected, "aria-label": iso + (kind ? " " + phaseText(tr, kind) : ""),
               });
             })),
             error && (restartMode || error === "stale")
               ? h(RestartPrompt, { mode: restartMode })
-              : error ? button("读取失败，点此重试", () => reload(n => n + 1), { className: "cfError" })
-              : !calendar ? small("正在读取…")
-              : !hasRecords ? div("cfCycleEmpty", "记下月经第一天", small("日期只保存在本机"), button("记录经期", record, { className: "cfWater", disabled: day > date }))
+              : error ? button(tr("读取失败，点此重试"), () => reload(n => n + 1), { className: "cfError" })
+              : !calendar ? small(tr("正在读取…"))
+              : !hasRecords ? div("cfCycleEmpty", tr("记下月经第一天"), small(tr("日期只保存在本机")), button(tr("记录经期"), record, { className: "cfWater", disabled: day > date }))
               : div("cfCycleSummary",
                   calendar.predict && div("cfCycleLegend", ...Object.entries(phaseNames).map(([key, name]) =>
-                    h("span", { key, "data-phase": key }, key === "period" ? "经期" : name))),
+                    h("span", { key, "data-phase": key }, key === "period" ? tr("经期") : tr(name)))),
                   div("cfRow",
-                    h("strong", null, (selected ? shortDate(day) : "今天") + " · " +
-                      (phase ? phaseText(phase) : !calendar.predict ? "未记录" : late && !selected ? "待记录" : "暂无推算")),
-                    selected ? button("回今天", () => { select(null); view(null); })
-                      : next && small((late ? "上次预计 " : "下次预计 ") + shortDate(next))),
-                  continuing && !selected && button("今天结束", () => edit({ initial: latest, ending: true }), { className: "cfCycleEnd" }),
+                    h("strong", null, (selected ? shortDate(en, day) : tr("今天")) + " · " +
+                      (phase ? phaseText(tr, phase) : !calendar.predict ? tr("未记录") : late && !selected ? tr("待记录") : tr("暂无推算"))),
+                    selected ? button(tr("回今天"), () => { select(null); view(null); })
+                      : next && small((late ? tr("上次预计 ") : tr("下次预计 ")) + shortDate(en, next))),
+                  continuing && !selected && button(tr("今天结束"), () => edit({ initial: latest, ending: true }), { className: "cfCycleEnd" }),
                   h(CycleTip, { phase: todayPhase, pets, clothes, date, late, continuing, selected })),
           ))),
         editing && h(CycleEditor, {
@@ -1911,6 +1929,7 @@ window.__ModuleLoader__.load({
     }
 
     function BillCalendarCard({ date, serverBills, onSaveBills, hide }) {
+      const { tr, en } = R.useContext(Locale);
       const parsed = R.useMemo(() => {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
         if (m) return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
@@ -2013,16 +2032,16 @@ window.__ModuleLoader__.load({
         const isCur = y === parsed.y && m === parsed.m;
         const isPastM = y < parsed.y || (y === parsed.y && m < parsed.m);
         const footText = hoverBill
-          ? "每月 " + hoverBill.day + " 号 · " + hoverBill.name
+          ? tr("每月 ") + hoverBill.day + tr(" 号 · ") + hoverBill.name
           : nextDue
             ? (nextDue.diff === 0
-                ? "今天"
+                ? tr("今天")
                 : nextDue.diff === 1
-                  ? "明天"
-                  : nextDue.diff + " 天后") +
+                  ? tr("明天")
+                  : nextDue.diff + tr(" 天后")) +
               " · " +
               nextDue.bill.name
-            : "点击右上角 + 添加";
+            : tr("点击右上角 + 添加");
         return div(
           "cfCalSheetBody",
           div(
@@ -2030,19 +2049,19 @@ window.__ModuleLoader__.load({
             h(
               "div",
               { className: "cfCalMonth" },
-              h("b", null, m + "月"),
+              h("b", null, monthName(m, en)),
               h("span", null, " " + y),
             ),
             div(
               "cfCalCtrls",
               button("‹", interactive ? () => stepMonth(-1) : undefined, {
                 className: "cfCalNavBtn",
-                "aria-label": "上个月",
+                "aria-label": tr("上个月"),
                 disabled: !interactive,
               }),
               button("›", interactive ? () => stepMonth(1) : undefined, {
                 className: "cfCalNavBtn",
-                "aria-label": "下个月",
+                "aria-label": tr("下个月"),
                 disabled: !interactive,
               }),
               button(
@@ -2060,8 +2079,8 @@ window.__ModuleLoader__.load({
                   : undefined,
                 {
                   className: "cfCalAddIcon",
-                  "aria-label": "添加固定账单",
-                  title: "添加账单",
+                  "aria-label": tr("添加固定账单"),
+                  title: tr("添加账单"),
                   disabled: !interactive,
                 },
               ),
@@ -2069,14 +2088,14 @@ window.__ModuleLoader__.load({
                 hide &&
                 button("×", hide, {
                   className: "cfHideCardBtn cfHideInline",
-                  title: "隐藏此卡片（可在顶部「模块」恢复）",
-                  "aria-label": "隐藏订阅日历卡片",
+                  title: tr("隐藏此卡片（可在顶部「模块」恢复）"),
+                  "aria-label": tr("隐藏订阅日历卡片"),
                 }),
             ),
           ),
           div(
             "cfCalWk",
-            ...wkLabels.map((w) => h("span", { key: w }, w)),
+            ...wkLabels.map(w => h("span", { key: w }, tr(w))),
           ),
           div(
             "cfCalGrid",
@@ -2121,11 +2140,8 @@ window.__ModuleLoader__.load({
                       : undefined,
                     title: items.map((b) => b.name).join(" · "),
                     "aria-label":
-                      m +
-                      "月" +
-                      cell.day +
-                      "日：" +
-                      items.map((b) => b.name).join("、"),
+                      monthName(m, en) + (en ? " " : "") + cell.day + tr("日：") +
+                      items.map((b) => b.name).join(en ? ", " : "、"),
                   },
                 );
               }
@@ -2144,7 +2160,7 @@ window.__ModuleLoader__.load({
               { className: nextDue && nextDue.diff === 0 && !hoverBill ? "cfCalDot cfCalDotOn" : "cfCalDot" },
             ),
             h("small", null, footText),
-            small("共 " + bills.length + " 项"),
+            small(tr("共 ") + bills.length + (en && bills.length === 1 ? " bill" : tr(" 项"))),
           ),
         );
       }
@@ -2206,14 +2222,15 @@ window.__ModuleLoader__.load({
             { className: "cfBillEditor", onSubmit: commitEdit },
             div(
               "cfRow",
-              h("b", null, editing.id ? "编辑账单" : "添加固定账单"),
-              button("取消", () => setEditing(null)),
+              h("b", null, editing.id ? tr("编辑账单") : tr("添加固定账单")),
+              button(tr("取消"), () => setEditing(null)),
             ),
             div(
               "cfBillFormGrid",
               h("input", {
                 autoFocus: true,
-                placeholder: "名称（如 会员订阅、水电燃气）",
+                placeholder: tr("名称（如 会员订阅、水电燃气）"),
+                "aria-label": tr("名称（如 会员订阅、水电燃气）"),
                 value: editing.name,
                 onChange: (e) =>
                   setEditing((x) => ({ ...x, name: e.target.value })),
@@ -2222,8 +2239,8 @@ window.__ModuleLoader__.load({
                 type: "number",
                 min: 1,
                 max: 31,
-                placeholder: "每月几号",
-                "aria-label": "每月还款日",
+                placeholder: tr("每月几号"),
+                "aria-label": tr("每月还款日"),
                 value: editing.day,
                 onChange: (e) =>
                   setEditing((x) => ({ ...x, day: e.target.value })),
@@ -2235,7 +2252,7 @@ window.__ModuleLoader__.load({
                 button(
                   [
                     h(BillIcon, { key: "i", kind, name: label, size: 22 }),
-                    h("span", { key: "l" }, label),
+                    h("span", { key: "l" }, tr(label)),
                   ],
                   () => setEditing((x) => ({ ...x, icon: kind })),
                   {
@@ -2249,7 +2266,7 @@ window.__ModuleLoader__.load({
                 button(
                   [
                     h(BillIcon, { key: "i", kind: b.id, name: b.name, size: 22 }),
-                    h("span", { key: "l" }, b.name),
+                    h("span", { key: "l" }, tr(b.name)),
                   ],
                   () => setEditing((x) => ({ ...x, icon: b.id })),
                   {
@@ -2263,11 +2280,11 @@ window.__ModuleLoader__.load({
             div(
               "cfRow",
               editing.id
-                ? button("删除此项", () => removeBill(editing.id), {
+                ? button(tr("删除此项"), () => removeBill(editing.id), {
                     className: "cfBillDel",
                   })
                 : div(""),
-              button("保存", undefined, {
+              button(tr("保存"), undefined, {
                 type: "submit",
                 className: "cfWater",
                 disabled: !editing.name.trim(),
@@ -2283,8 +2300,9 @@ window.__ModuleLoader__.load({
     const css =
       motion +
       `
-.cf{height:100%;overflow:auto;width:100%;position:relative;--paper:#f3f5f9;--ink:#111418;--muted:#606875;--line:rgba(15,23,42,.09);--green:#2d7d52;--glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.88);--glass-pill:rgba(255,255,255,.62);--glass-edge:rgba(255,255,255,.85);--glass-spec:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(15,23,42,.04);--glass-shadow:0 16px 38px -22px rgba(15,23,42,.18),0 2px 10px -3px rgba(15,23,42,.06);--ease-spring:cubic-bezier(.22,1,.36,1);color-scheme:light;background:radial-gradient(ellipse 85% 48% at 18% -8%,rgba(56,142,96,.09),transparent 62%),radial-gradient(ellipse 65% 44% at 88% 4%,rgba(210,175,92,.08),transparent 58%),var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;container-type:inline-size}
-body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--line:rgba(255,255,255,.11);--green:#78c691;--glass:rgba(255,255,255,.048);--glass-strong:rgba(20,22,28,.82);--glass-pill:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.16);--glass-spec:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.03);--glass-shadow:0 22px 48px -26px rgba(0,0,0,.85),0 2px 12px -3px rgba(0,0,0,.45);color-scheme:dark;background:radial-gradient(ellipse 80% 45% at 22% -10%,rgba(120,198,145,.085),transparent 60%),radial-gradient(ellipse 60% 40% at 86% 6%,rgba(218,182,108,.055),transparent 56%),var(--paper)}
+.cf,.cfSwatch{--paper:#f3f5f9;--ink:#111418;--muted:#606875;--line:rgba(15,23,42,.09);--green:#2d7d52;--glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.88);--glass-pill:rgba(255,255,255,.62);--glass-edge:rgba(255,255,255,.85);--glass-spec:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(15,23,42,.04);--glass-shadow:0 16px 38px -22px rgba(15,23,42,.18),0 2px 10px -3px rgba(15,23,42,.06);--ease-spring:cubic-bezier(.22,1,.36,1);color-scheme:light;background:radial-gradient(ellipse 85% 48% at 18% -8%,rgba(56,142,96,.09),transparent 62%),radial-gradient(ellipse 65% 44% at 88% 4%,rgba(210,175,92,.08),transparent 58%),var(--paper)}
+.cf{height:100%;overflow:auto;width:100%;position:relative;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;container-type:inline-size}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]),.cfSwatch[data-mode=dark]{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--line:rgba(255,255,255,.11);--green:#78c691;--glass:rgba(255,255,255,.048);--glass-strong:rgba(20,22,28,.82);--glass-pill:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.16);--glass-spec:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.03);--glass-shadow:0 22px 48px -26px rgba(0,0,0,.85),0 2px 12px -3px rgba(0,0,0,.45);color-scheme:dark;background:radial-gradient(ellipse 80% 45% at 22% -10%,rgba(120,198,145,.085),transparent 60%),radial-gradient(ellipse 60% 40% at 86% 6%,rgba(218,182,108,.055),transparent 56%),var(--paper)}
 .cf *{box-sizing:border-box}
 .cf button,.cf input{font:inherit;color:inherit}
 .cf button{cursor:pointer;padding:0;background:none;border:0;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease-spring),background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease,box-shadow .2s ease}
@@ -2307,18 +2325,61 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .cfCard{position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;min-height:234px;padding:22px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);transition:border-color .25s ease,box-shadow .3s var(--ease-spring),transform .3s var(--ease-spring)}
 .cfCard:hover{border-color:var(--glass-edge)}
-.cfCard b{font-weight:620;font-size:16px;letter-spacing:-.01em}
+.cfCard b{font-weight:620;font-size:16px;line-height:1.4;letter-spacing:-.01em}
 .cfCalBase{position:relative}
 .cfCard,.cfCalBase{isolation:isolate;--accent:var(--green)}
 .cfCycle .cfCalBase{--accent:var(--rose)}
 .cfTempleCard{--accent:#c69246}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .cfCard::before,.cfCalBase::before,.cfCard::after,.cfCalBase::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .32s ease;background:radial-gradient(210px circle at var(--spot,50% 50%),var(--accent),transparent)}
-  .cfCard::before,.cfCalBase::before{z-index:-1}
-  .cfCard::after,.cfCalBase::after{z-index:5;padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-  .cfCalBase::after{inset:-1px}
-  .cfCard:hover::before,.cfCalBase:hover::before{opacity:.07}
-  .cfCard:hover::after,.cfCalBase:hover::after{opacity:.65}
+  :is(.cfCard,.cfCalBase,.cfStyles button)::before,:is(.cfCard,.cfCalBase,.cfStyles button)::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .32s ease;background:radial-gradient(210px circle at var(--spot,50% 50%),var(--accent),transparent)}
+  :is(.cfCard,.cfCalBase,.cfStyles button)::before{z-index:-1}
+  :is(.cfCard,.cfCalBase,.cfStyles button)::after{z-index:5;padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+  :is(.cfCard,.cfCalBase,.cfStyles button):hover::before,.cfTreeStage:hover>.cfTree::before{opacity:.07}
+  :is(.cfCard,.cfCalBase,.cfStyles button):hover::after,.cfTreeStage:hover>.cfTree::after{opacity:.65}
+}
+.cfStage,.cfShowcase,.cfTreeBody,.cfArt,.cfPortrait{display:contents}
+.cfPetBadge,.cfFoil{display:none}
+.cf[data-style=tilted] .cfStage{display:block;perspective:950px}
+.cf[data-style=tilted] .cfDateStage{grid-column:1/-1}
+.cf[data-style=tilted] .cfTreeStage{display:flex;flex-direction:column;flex:1;min-width:0}
+.cf[data-style=tilted] .cfTempleCard .cfStage{margin:12px 0}
+.cf[data-style=tilted] .cfShowcase{display:flex;flex-direction:column-reverse;align-items:center;position:relative;padding:8px 10px 10px;border-radius:20px;background:color-mix(in srgb,var(--accent) 11%,var(--paper));box-shadow:var(--glass-spec),var(--glass-shadow)}
+.cf[data-style=tilted] .cfTempleScene{margin:0 auto}
+.cf[data-style=tilted] .cfTempleScene:focus-visible{outline:2px solid var(--accent);border-radius:12px}
+.cf[data-style=profile] .cfTreeBody{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:center;gap:clamp(10px,5cqw,22px);align-items:center;margin-block:auto;padding:14px 0}
+.cf[data-style=profile] .cfStats{align-self:center;min-width:0;max-width:100%;padding:0}
+.cf[data-style=profile] .cfStats span+span{color:var(--muted)}
+.cf[data-style=profile] .cfArt{display:flex;align-items:center;justify-content:center;width:clamp(86px,37cqw,124px);aspect-ratio:1;flex:none;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--green) 10%,var(--paper));box-shadow:0 0 0 3px var(--glass),0 0 0 4px var(--line)}
+.cf[data-style=profile] .cfScene{flex:none;width:auto;height:clamp(76px,32cqw,108px);margin:0}
+.cf[data-style=profile] .cfPair{align-items:stretch;gap:12px;margin-block:2px 18px}
+.cf[data-style=profile] .cfPair:not(.cfPairOne){max-width:402px}
+.cf[data-style=profile] .cfPair>small{display:none}
+.cf[data-style=profile] .cfPortrait{display:flex;position:relative;perspective:950px;width:100%;min-width:0}
+.cf[data-style=profile] .cfPortrait::before{content:"";position:absolute;inset:16% 10% 5%;border-radius:24px;background:var(--green);filter:blur(22px);opacity:.15;pointer-events:none}
+.cf[data-style=profile] .cfPetSlot{border-radius:21px;justify-content:flex-end;padding:38px 5px 7px;background:linear-gradient(155deg,var(--glass),transparent),color-mix(in srgb,var(--green) 13%,var(--paper));box-shadow:var(--glass-spec),var(--glass-shadow)}
+.cf[data-style=profile] .cfHungryTip{top:8px;max-width:calc(100% - 8px);box-shadow:var(--glass-spec)}
+.cf[data-style=profile] .cfPetSlot>svg{position:relative}
+.cf[data-style=profile] .cfPetBadge{position:relative;display:flex;align-items:center;justify-content:center;gap:2px 8px;flex-wrap:wrap;width:100%;padding:6px 4px;margin-top:4px;border-radius:16px;background:var(--glass-strong);backdrop-filter:blur(14px);line-height:1.4}
+.cfPetBadge span{display:flex;align-items:center;gap:5px;font-weight:600}
+.cfPetBadge span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.cfPetBadge:disabled span::before{background:var(--amber)}
+.cf .cfPair .cfPetBadge small{font-size:13px;letter-spacing:0;right:0;margin:0;overflow-wrap:anywhere}
+.cf[data-style=profile] .cfFoil,.cf[data-style=profile] .cfPetSlot::after,.cfFoil::before,.cfFoil::after{display:block;content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.cfFoil::before{background:repeating-linear-gradient(120deg,transparent 0 3px,var(--line) 3px 4px),linear-gradient(calc(115deg + var(--px,0) * 60deg),var(--rose),var(--amber),var(--green),var(--violet),var(--rose));mix-blend-mode:color-dodge;opacity:.13}
+.cfFoil::after{background:radial-gradient(circle at calc(50% + var(--px,0) * 50%) calc(50% + var(--py,0) * 50%),white,transparent 70%);mix-blend-mode:soft-light;opacity:.35}
+.cf[data-style=profile] .cfPetSlot::after{padding:1.25px;background:linear-gradient(calc(145deg + var(--px,0) * 90deg),var(--green),var(--glass-edge) 35%,var(--violet) 68%,var(--amber));mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;opacity:.55}
+@container(max-width:355px){.cf[data-style=profile] .cfPair:not(.cfPairOne) .cfPetSlot{padding-top:57px}.cf[data-style=profile] .cfPetBadge{flex-direction:column}}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cf[data-style=tilted] :is(.cfDate,.cfTree){transition-property:border-color,box-shadow}
+  .cf[data-style=tilted] :is(.cfShowcase,.cfDate,.cfTree:not(:has(.cfInput))),.cf[data-style=profile] .cfPetSlot{transform-style:preserve-3d;transform:rotateX(calc(var(--py,0) * -10deg)) rotateY(calc(var(--px,0) * 10deg))}
+  .cf[data-style=profile] .cfPetSlot>svg{transition:transform .22s var(--ease-spring)}
+  .cf[data-style=profile] .cfPortrait:hover .cfPetBadge{transform:translateZ(34px) scale(.965)}
+  .cf[data-style=tilted] .cfScene{width:calc(100% + 32px);margin-inline:-16px}
+  .cf[data-style=tilted] :is(.cfScene,.cfTempleScene){transform:translate(calc(var(--px,0) * -6px),calc(var(--py,0) * -6px))}
+  .cf[data-style=profile] .cfPortrait:hover .cfPetSlot>svg{transform:translateZ(18px) scale(.981)}
+  .cf[data-style=profile] .cfFoil::before{transition:opacity .24s ease}
+  .cf[data-style=profile] .cfPortrait:hover .cfFoil::before{opacity:.36}
 }
 .cfTree{container-type:inline-size}
 .cfTreeHead{align-items:baseline;gap:4px 8px;flex-wrap:wrap}
@@ -2338,7 +2399,7 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfTree .cfGround{margin-top:auto;padding-top:8px;gap:8px}
 .cfTree .cfGround>div{min-width:0}
 .cfToday{font-size:13px;line-height:1.5;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.cf .cfWater{background:var(--ink);border-radius:999px;color:var(--paper);display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:8px 17px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--ink) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.cf .cfWater{background:var(--ink);border-radius:999px;color:var(--paper);display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;padding:8px 17px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--ink) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
 .cf .cfWater:hover{opacity:.9;transform:translateY(-1px)}
 .cf .cfWater:active:not(:disabled){transform:scale(.96)}
 .cfTree .cfWater{font-size:14px;line-height:20px;padding:9px 18px;flex-shrink:0}
@@ -2349,7 +2410,7 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfDate{grid-column:1/-1;justify-content:space-between}
 .cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
-.cfFest div{text-align:center}.cfFest b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.cfFest div{text-align:center}.cfFest b{display:block;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cfInput{position:absolute;inset:0;z-index:12;padding:22px;background:color-mix(in srgb,var(--paper) 94%,var(--ink) 6%);display:flex;flex-direction:column;justify-content:space-between;gap:10px;animation:cfGlassIn .28s var(--ease-spring) both}
 .cfInput .cfWater{align-self:flex-end;min-width:108px;justify-content:center}
 .cfInput input{border-radius:14px;border:1px solid var(--line);background:var(--glass-pill);width:100%;padding:10px 12px;outline:none;transition:border-color .18s ease}
@@ -2365,12 +2426,13 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 @keyframes cfRipple{from{transform:scale(.25);opacity:.85}to{transform:scale(1.5);opacity:0}}
 @keyframes cfDrop{0%{opacity:0;transform:translateY(-15px)}25%{opacity:1}100%{opacity:0;transform:translateY(55px)}}
 @keyframes cfGlassIn{from{opacity:0;filter:blur(5px);transform:translateY(6px) scale(.985)}}
-.cfPair{width:62%;max-width:348px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:end;margin-right:0;gap:4px}
+.cfPair{container-type:inline-size;width:62%;max-width:348px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:end;margin-right:0;gap:4px}
 .cfPair.cfPairOne{grid-template-columns:minmax(0,1fr);max-width:196px}
 .cfPair small{position:relative;right:16%;text-align:center;letter-spacing:2px;margin-bottom:6px}
-.cfPetSlot{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
-.cfHungryTip{position:absolute;top:-6px;left:50%;transform:translateX(-54%);z-index:4;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:550;line-height:1.35;white-space:nowrap;color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--glass-spec),0 8px 20px -8px rgba(0,0,0,.45);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);pointer-events:none;animation:cfTipFloat 3.2s ease-in-out infinite}
-@keyframes cfTipFloat{0%,100%{transform:translateX(-54%) translateY(0)}50%{transform:translateX(-54%) translateY(-3px)}}
+.cfPetSlot{position:relative;padding-top:18px;display:flex;flex-direction:column;align-items:center;width:100%}
+.cfHungryTip{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4;padding:4px 8px;border-radius:14px;font-size:14px;font-weight:500;line-height:1.35;width:max-content;max-width:100%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--glass-spec),0 8px 20px -8px rgba(0,0,0,.45);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);pointer-events:none;animation:cfTipFloat 3.2s ease-in-out infinite}
+@container(max-width:318px){.cfPair:not(.cfPairOne) .cfPetSlot{padding-top:40px}}
+@keyframes cfTipFloat{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-3px)}}
 .cfPetPick{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .cfPetPick button{font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass-pill);color:var(--muted)}
 .cfPetPick button[aria-pressed=true]{border-color:color-mix(in srgb,var(--green) 55%,transparent);color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);font-weight:600}
@@ -2436,7 +2498,7 @@ body[data-ds-dark-theme] .cf{--paper:#07080b;--ink:#f4f6f9;--muted:#949ca8;--lin
 .cfSwitch{width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;flex-shrink:0;transition:background .2s var(--ease-spring)}
 .cfSwitch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s var(--ease-spring)}
 .cfSwitch.isOn{background:#34c759}
-body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) .cfSwitch.isOn{background:#30d158}
 .cfSwitch.isOn::after{transform:translateX(16px)}
 .cfHideCardBtn{position:absolute;top:14px;right:14px;z-index:8;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
 .cfHideInline{position:static;flex-shrink:0;margin-left:4px;z-index:auto}
@@ -2538,10 +2600,11 @@ body[data-ds-dark-theme] .cfSwitch.isOn{background:#30d158}
 .cfBillCard{position:relative;display:flex;flex-direction:column}
 .cfBento.cfBentoSingle{grid-template-columns:minmax(0,1fr)}
 .cfBentoPair .cfBentoLeft{grid-column:1/-1}
-.cfCycle{container-type:inline-size;min-width:0;--rose:#c14c69;--mint:#348875;--violet:#8460ba;--amber:#a66b27}
-body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff;--amber:#efbd7b}
+.cfCycle{container-type:inline-size;min-width:0}
+.cfCycle,.cfPortrait{--rose:#c14c69;--mint:#348875;--violet:#8460ba;--amber:#a66b27}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) :is(.cfCycle,.cfPortrait){--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff;--amber:#efbd7b}
 .cfCycle .cfCalTop{margin:0 0 13px;flex-wrap:wrap;gap:4px}
-.cf .cfCycleTitle{font-weight:650;font-size:16px;letter-spacing:-.02em}
+.cf .cfCycleTitle{font-weight:650;font-size:16px;line-height:1.4;letter-spacing:-.02em}
 .cf .cfCycleAdd{font-size:13px;padding:6px 10px;background:var(--glass-pill);border:1px solid var(--line);border-radius:18px}
 .cfCycle .cfCalGrid{row-gap:4px}
 .cfCycle [data-phase=period],.cfCycle [data-phase=expected]{--phase:var(--rose)}
@@ -2562,7 +2625,7 @@ body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff
 .cfCycleLegend [data-phase=expected]::before{background:none;border:1px dashed var(--phase)}
 .cf .cfCycleTip{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.55}
 .cfCycleTip img{object-fit:contain;flex:none}
-.cfCycleTip strong{display:block;font-weight:550;color:var(--muted);font-size:12px}
+.cfCycleTip strong{display:block;font-weight:550;color:var(--muted);font-size:13px}
 .cfCyclePick.cfPetPick{align-items:center;margin:0;padding:10px 14px}
 .cfCyclePick small{margin-right:auto}
 .cf .cfCycleEnd{color:var(--green);font-size:12px}
@@ -2606,30 +2669,30 @@ body[data-ds-dark-theme] .cfCycle{--rose:#fa93ac;--mint:#6ccab0;--violet:#c4a3ff
 .cfCycleForm label{font-size:13px;display:flex;align-items:center;gap:8px}
 .cfCycleFields label{align-items:stretch;flex-direction:column}
 .cfCycleFields input,.cf .cfCycleRecord{min-width:0;width:100%;padding:10px 12px;border-radius:12px;background:var(--glass-pill);border:1px solid var(--line);font-size:14px}
-body[data-ds-dark-theme] .cfCycleFields input{color-scheme:dark}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) .cfCycleFields input{color-scheme:dark}
 .cfCycleToggle input{accent-color:var(--green);margin:0}
 .cfCycleForm small{line-height:1.6}
 .cfCycleForm summary{cursor:pointer;font-size:13px}
 .cf .cfCycleRecord{margin-top:8px;text-align:left}
 .cf .cfCycleRecord[aria-pressed=true]{border-color:var(--green)}
 .cf .cfCycleRemove{color:#bb3757;font-size:13px}
-body[data-ds-dark-theme] .cf .cfCycleRemove{color:#ff92ad}
-@container(max-width:335px){.cfCycle .cfCalPage{padding-inline:11px}.cf .cfCycleTitle{font-size:14px}.cfCycle .cfCalCtrls{gap:1px}}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) .cfCycleRemove{color:#ff92ad}
+@container(max-width:335px){.cfCycle .cfCalPage{padding-inline:11px}.cfCycle .cfCalCtrls{gap:1px}}
 @media(max-width:500px),(max-height:810px){.cfCycleForm fieldset{margin-top:12px;gap:11px}.cfCycleForm label{gap:5px}.cfDateMonth{margin-top:6px}.cf .cfDateDay{height:35px}}
 @media(max-width:310px){.cfCycleFields{grid-template-columns:1fr}.cf .cfDateField{font-size:12px}.cfDateField small{font-size:11px}}
 .cfCalDeck{position:relative;padding-top:9px;flex:1;display:flex;flex-direction:column}
 .cfCalRings{position:absolute;top:0;left:28px;right:28px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
 .cfCalRing{position:relative;width:8px;height:18px;display:flex;flex-direction:column;align-items:center}
 .cfCalHole{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:var(--line)}
-body[data-ds-dark-theme] .cfCalHole{background:#12141a;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) .cfCalHole{background:#12141a;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .cfCalWire{width:4px;height:14px;border-radius:3px;background:linear-gradient(90deg,#a8adb6,#f1f3f7 50%,#8c919b)}
-body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#787e8a 50%,#282b32)}
+:is(:where(body[data-ds-dark-theme]) .cf[data-mode=auto],.cf[data-mode=dark]) .cfCalWire{background:linear-gradient(90deg,#30343c,#787e8a 50%,#282b32)}
 .cfCalStage{position:relative;perspective:960px;flex:1;display:flex;flex-direction:column}
 .cfCalPage{flex:1;display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:22px 18px 14px;box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);transition:border-color .25s ease}
 .cfBillCard:hover .cfCalPage{border-color:var(--glass-edge)}
 .cfCalSheetBody{flex:1;display:flex;flex-direction:column}
 .cfCalLeaf{position:absolute;inset:0;z-index:4;transform-origin:50% 0%;backface-visibility:hidden;pointer-events:none;overflow:hidden}
-.cfCalLeaf::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.16) 100%);opacity:0}
+.cfCalLeaf::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.16) 100%);opacity:0}
 .cfFlipUp{animation:cfCurlUp .48s cubic-bezier(.34,.06,.24,1) both}
 .cfFlipUp::after{animation:cfCurlShade .48s ease both}
 .cfFlipDown{animation:cfCurlDown .48s cubic-bezier(.22,.76,.28,1) both}
@@ -2637,8 +2700,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
 @keyframes cfCurlDown{0%{transform:rotateX(96deg);opacity:0}22%{opacity:1}100%{transform:rotateX(0deg);opacity:1}}
 @keyframes cfCurlShade{0%{opacity:0}60%{opacity:1}100%{opacity:0}}
 .cfCalTop{display:flex;align-items:center;justify-content:space-between;margin:0 4px 16px}
-.cfCalMonth{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.cfCalMonth b{font-weight:700;font-size:19px}
+.cfCalMonth{font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cfCalMonth b{font-weight:620;font-size:16px;line-height:1.4}
 .cfCalMonth span{color:var(--muted);font-weight:400}
 .cfCalCtrls{display:flex;align-items:center;gap:4px}
 .cfCalNavBtn,.cfCalAddIcon{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);line-height:1}
@@ -2676,6 +2739,66 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
 @container(max-width:680px){.cfBento{grid-template-columns:minmax(0,1fr)}.cfBentoTreesOnly .cfBentoLeft{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfRipple,.cfHungryTip{animation:none!important}.cfCan,.cfRain,.cfRipple{display:none}}
 @container(max-width:585px){.cfGrid{grid-template-columns:1fr}.cfCard{min-height:224px}.cfWrap{max-width:440px}}
+.cf,.cf button,.cf input{font-variant-numeric:tabular-nums}
+.cfBrand,.cf .cfPreferences{display:flex;align-items:center;gap:8px}
+.cf .cfPreferences{font-size:12px;line-height:18px;color:var(--muted);gap:5px;border-radius:16px;padding:6px 9px}
+.cf .cfPreferences:hover{background:var(--glass);color:var(--ink)}
+.cfDialog:has(.cfAppearance){width:min(428px,94vw);padding:clamp(16px,4vw,24px)}
+.cfDialog:has(.cfAppearance)>.cfRow b{font:600 16px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
+.cfAppearance fieldset{border:none;padding:0;margin:20px 0 0;min-width:0}
+.cfAppearance legend{font-size:13px;color:var(--muted);padding:0;margin:0 0 8px}
+.cfStyles,.cfModes{display:grid;gap:8px}
+.cfModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cf .cfAppearance button{font-size:14px;line-height:20px;border-radius:13px}
+.cf .cfStyles button,.cf .cfModes button{border:1px solid var(--line);background:var(--glass);min-width:0}
+.cf .cfStyles button{display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;isolation:isolate;--accent:var(--green);padding:10px 14px;text-align:left}
+.cfStyles strong,.cfStyles small{display:block}
+.cfStyles strong{font-weight:600}
+.cf .cfStyles small{font-size:13px;line-height:1.4;margin-top:2px}
+.cfChecked{margin-left:auto;color:var(--green);font-weight:600}
+.cf .cfModes button{display:grid;gap:6px;justify-items:center;padding:8px 4px 6px;font-size:13px}
+.cf .cfAppearance :is(.cfStyles,.cfModes) button[aria-pressed=true]{border-color:var(--green);background:color-mix(in srgb,var(--green) 7%,var(--glass));box-shadow:inset 0 0 0 .5px var(--green)}
+.cfModePreview{display:flex;position:relative;width:min(100%,84px);height:38px;border-radius:8px;overflow:hidden}
+.cfSwatch{position:absolute;inset:0;padding:6px;display:grid}
+.cfSwatch+.cfSwatch{clip-path:inset(0 0 0 50%)}
+.cfSwatch i{display:block;border:1px solid var(--line);background:var(--glass);border-radius:6px;padding:6px 8px}
+.cfSwatch i::before,.cfSwatch i::after{content:"";display:block;width:65%;height:3px;border-radius:2px;background:var(--ink)}
+.cfSwatch i::after{width:40%;margin-top:5px;background:var(--green)}
+.cfSegments{display:flex;gap:2px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cf .cfSegments button{flex:1;padding:7px 2px;color:var(--muted)}
+.cf .cfSegments button[aria-pressed=true]{color:var(--ink);background:var(--glass-strong);box-shadow:var(--glass-spec),var(--glass-shadow);font-weight:600}
+.cfAppearance button:focus-visible,.cf .cfPreferences:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.cfGlassBar{max-width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px}
+.cfFest div,.cfTreeHead b,.cfDialog .cfRow>*{min-width:0;overflow-wrap:anywhere}
+.cf[lang=en] .cfFest div{display:flex;flex-direction:column;justify-content:space-between}
+.cf[lang=en] .cfInput{padding:16px;gap:5px}
+.cf .cfModRow strong,.cfInput b,.cfCalFoot small:first-of-type{min-width:0;overflow-wrap:anywhere}
+.cf .cfFormRow input,.cfBentoLeft,.cfBillCard,.cfCycleSummary .cfRow>*{min-width:0}
+.cf .cfInput .cfRow button,.cfGround .cfWater{flex-shrink:0}
+.cf[lang=en] .cfCycleSummary .cfRow{flex-wrap:wrap;gap:4px 10px}
+.cf[lang=en] .cfCycleSummary .cfRow small{white-space:nowrap}
+.cf[lang=en] .cfBillIcons{overflow-y:auto;align-content:start;min-height:72px;padding:1px;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))}
+.cf[lang=en] .cfBillIconPick{height:auto;min-height:36px;padding:5px 7px;gap:5px;line-height:1.25}
+.cf[lang=en] .cfBillIconPick span{white-space:normal;overflow-wrap:anywhere}
+.cf[lang=en] .cfBillIconPick img,.cf[lang=en] .cfBillIconPick svg{flex:none}
+.cf[lang=en] .cfCycleFields label{justify-content:flex-end}
+.cf[lang=en] .cfDateQuick{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:445px){.cf[lang=en] .cfDateQuick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cf[lang=en] .cfBillEditor>.cfRow{flex-shrink:0}
+.cf[lang=en] .cfDialogWide>.cfRow:first-child{flex-wrap:nowrap;align-items:baseline}
+.cf[lang=en] .cfDialogWide>.cfRow:first-child button{flex:none}
+@media(max-width:480px){.cf .cfDialogWide:has(.cf3dWrap){padding:12px}.cf3dWrap{height:min(65vh,125vw + 110px)}}
+.cf[lang=en] .cfSegBtn{padding-inline:4px}
+@media(max-width:400px){.cf[lang=en] .cfCyclePick small{flex-basis:100%}}
+.cf[lang=en] .cfDateField small{font-size:12px}
+.cf[lang=en] .cfDateEnd:has(.cfDateClear) .cfDateField{padding-right:27px}
+.cf[lang=en] .cfDateEnd:has(.cfDateClear) small{margin-right:-18px}
+@container(max-width:585px){.cfDate>.cfRow{flex-direction:column;text-align:center;gap:14px}.cfDate .cfPetPick{justify-content:center}.cfPair{width:100%}.cf[lang=en] .cfHungryTip{padding-inline:6px}}
+@container(max-width:365px){.cf[lang=en] .cfBillEditor{padding:14px}.cf[lang=en] .cfBillFormGrid{grid-template-columns:minmax(0,1fr) 65px}.cf[lang=en] .cfInput .cfRow{flex-wrap:wrap;gap:4px}.cf[lang=en] .cfInput b{font-size:14px}}
+.cf[lang=en] .cfTabs button{overflow-wrap:anywhere}
+@container(max-width:480px){.cfBrand{width:100%;justify-content:space-between}.cf .cfGlassBar button{font-size:12px;padding:6px}.cfGlassBar{width:100%;justify-content:space-around}}
+@container(max-width:360px){.cf[lang=en] .cfGlassBar button{padding:6px 4px}.cfGlassBar .cfForestBtn svg{display:none}.cf[lang=en] .cfGlassBar{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.cf button,.cf .cfCard,.cf .cfCard::before,.cf .cfCard::after{transition:none}.cf button:active:not(:disabled),.cf .cfWater:is(:hover,:active:not(:disabled)),.cf .cfTempleScene:is(:hover,:focus-visible),.cf .cfStats:hover svg,.cf .cfCalHasBill:hover .cfCalIconWrap{transform:none}}
 `;
     const div = (className, ...kids) => h("div", { className }, ...kids);
     const button = (label, onClick, props = {}) =>
@@ -2878,7 +3001,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const scale = stage === 0 ? 1.8 : height / [1, 34, 48, 62, 116][stage];
       return {stage, scale};
     }
-    function landscape(read, age, rain) {
+    function landscape(tr, read, age, rain) {
       const {stage, scale} = treeShape(age);
       return svg(
         "svg",
@@ -2886,7 +3009,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           viewBox: "0 0 340 146",
           preserveAspectRatio: "xMidYMid meet",
           className: "cfScene",
-          "aria-label": "像素成长树",
+          "aria-label": tr("像素成长树"),
         },
         svg(
           "g",
@@ -2942,6 +3065,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       );
     }
     function Dialog({ title, close, wide = false, children }) {
+      const { tr } = R.useContext(Locale);
       const ref = R.useRef(null);
       R.useEffect(() => {
         const d = ref.current;
@@ -2960,7 +3084,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             close();
           },
         },
-        div("cfRow", h("b", null, title), button("关闭", close)),
+        div("cfRow", h("b", null, title), button(tr("关闭"), close)),
         children,
       );
     }
@@ -3017,6 +3141,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         : (Math.imul(n, 0x9e3779b1) >>> 30) % 4;
     }
     function Forest({ data, read, close, open, visit, bows, onBow, themes }) {
+      const { tr, en } = R.useContext(Locale);
       const [journey, replay] = R.useState(0);
       const [inHall, setInHall] = R.useState(false);
       const [hallMode, setHallMode] = R.useState("pets");
@@ -3028,7 +3153,6 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       );
       const curTheme = read ? themes.read : themes.bow;
       const step = read ? dailyStep : countStep,
-        unit = curTheme.unit,
         last = history.length - 1;
       const [frame, seek] = R.useState(null),
         [playing, play] = R.useState(false),
@@ -3117,8 +3241,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         const { stage, scale } = treeShape(age);
         const width = outer ? 0.94 : 0.85;
         const size = (stage < 4 ? 0.41 : [0.39, 0.37, 0.43, 0.33, 0.44][v]) * width * scale;
-        const label = "第 " + n + " 棵树" +
-          (growing ? " · 生长中" : " · 已长成");
+        const label = tr("第 ") + n + tr(" 棵树") +
+          (growing ? tr(" · 生长中") : tr(" · 已长成"));
         const pick = () => {
           select(n);
           play(false);
@@ -3169,14 +3293,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       if (inHall) {
         return h(
           Dialog,
-          { title: "尼泊尔贡噶寺 · 大殿", close },
+          { title: tr("尼泊尔贡噶寺 · 大殿"), close },
           div(
             "cfTabs cfKinds",
-            button("‹ 返回森林", () => setInHall(false), {
+            button(tr("‹ 返回森林"), () => setInHall(false), {
               className: "cfBack",
             }),
             button(
-              hallMode === "pets" ? "我来拜拜" : "看九八",
+              hallMode === "pets" ? tr("我来拜拜") : tr("看九八"),
               () => {
                 setHallMode((m) => (m === "pets" ? "worship" : "pets"));
                 replayHall((n) => n + 1);
@@ -3184,11 +3308,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               { className: "cfHallBtn" },
             ),
             hallMode === "pets" &&
-              button("重看礼佛", () => replayHall((n) => n + 1), {
+              button(tr("重看礼佛"), () => replayHall((n) => n + 1), {
                 className: "cfAgain",
-                "aria-label": "重看九八走进大殿礼佛",
+                "aria-label": tr("重看九八走进大殿礼佛"),
               }),
-            button("回小屋 ›", visit, { className: "cfVisit" }),
+            button(tr("回小屋 ›"), visit, { className: "cfVisit" }),
           ),
           h(MainHall, {
             uid: uid + "hall",
@@ -3197,50 +3321,50 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             bows,
             onBow,
           }),
-          div("cfVow", dedication),
-          div("cfHallNote", small("尼泊尔贡噶寺大殿 · 释迦牟尼佛前")),
+          div("cfVow", tr(dedication)),
+          div("cfHallNote", small(tr("尼泊尔贡噶寺大殿 · 释迦牟尼佛前"))),
         );
       }
       return h(
         Dialog,
-        { title: "我的森林", close },
+        { title: tr("我的森林"), close },
         div(
           "cfTabs cfKinds",
           button(themes.bow.name, () => open(false), { "aria-pressed": !read }),
           button(themes.read.name, () => open(true), { "aria-pressed": read }),
-          button("进入大殿 ›", enterHall, {
+          button(tr("进入大殿 ›"), enterHall, {
             className: "cfHallBtn",
-            "aria-label": "进入尼泊尔贡噶寺大殿",
+            "aria-label": tr("进入尼泊尔贡噶寺大殿"),
           }),
-          button("回小屋 ›", visit, { className: "cfVisit" }),
+          button(tr("回小屋 ›"), visit, { className: "cfVisit" }),
         ),
         div(
           "cfRow cfSummary",
           div(
             "",
-            h("strong", null, ages.length + " 棵"),
-            ages.length > 0 && small(full ? "森林已满" :
-              "已长成 " + count + " 棵 · 生长中 " + (ages.length - count) + " 棵"),
+            h("strong", null, treeCount(ages.length, en)),
+            ages.length > 0 && small(full ? tr("森林已满") :
+              tr("已长成 ") + count + tr(" 棵 · 生长中 ") + (ages.length - count) + (en ? "" : " 棵")),
           ),
-          small(date + " · " + total.toLocaleString("zh-CN") + " " + unit),
+          small(date + " · " + quantity(total, curTheme, en)),
         ),
         div(
           "cfTabs",
           ...[null, 0, 1, 2, 3].map((s) =>
-            button(s === null ? "随日期" : seasons[s][0], () => setSeason(s), {
+            button(s === null ? tr("随日期") : tr(seasons[s][0]), () => setSeason(s), {
               key: s ?? "auto",
               "aria-pressed": season === s,
             }),
           ),
           button(
-            "重看同行",
+            tr("重看同行"),
             () => {
               arrived.current = false;
               replay((n) => n + 1);
             },
             {
               className: "cfAgain",
-              "aria-label": "重看九八走到尼泊尔贡噶寺前",
+              "aria-label": tr("重看九八走到尼泊尔贡噶寺前"),
             },
           ),
         ),
@@ -3249,7 +3373,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           {
             viewBox: "0 -54 400 326",
             className: "cfMap",
-            "aria-label": "四季森林",
+            "aria-label": tr("四季森林"),
           },
           svg("defs", null, ...trees),
           ...forest,
@@ -3263,28 +3387,28 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             },
           }),
         ),
-        div("cfHallHint", small("点击尼泊尔贡噶寺进入大殿礼佛")),
-        div("cfVow", dedication),
+        div("cfHallHint", small(tr("点击尼泊尔贡噶寺进入大殿礼佛"))),
+        div("cfVow", tr(dedication)),
         div(
           "cfRow",
           small(
             treeNo > count
-              ? "第 " + treeNo + " 棵 · 生长中"
+              ? tr("第 ") + treeNo + tr(" 棵 · 生长中")
               : count
-              ? "第 " +
+              ? tr("第 ") +
                   treeNo +
-                  " 棵 · " +
-                  (varieties[variant(treeNo)] || "金叶树") +
+                  tr(" 棵 · ") +
+                  (tr(varieties[variant(treeNo)]) || tr("金叶树")) +
                   " · " +
                   planted +
-                  " 长成"
-              : "浇水后，第一棵树苗就会发芽",
+                  tr(" 长成")
+              : tr("浇水后，第一棵树苗就会发芽"),
           ),
         ),
         h(
           "details",
           { className: "cfGuide" },
-          h("summary", null, "树木图鉴"),
+          h("summary", null, tr("树木图鉴")),
           div(
             "cfSpecies",
             ...[...varieties, "金叶树"].map((name, i) => {
@@ -3308,7 +3432,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                     transform: i === 2 ? "scale(.68 1)" : undefined,
                   }),
                 ),
-                small(unlocked ? name : "待解锁"),
+                small(unlocked ? tr(name) : tr("待解锁")),
               );
             }),
           ),
@@ -3317,7 +3441,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           div(
             "cfRow cfReplay",
             button(
-              playing ? "暂停" : idx === last ? "成长回放" : "继续",
+              playing ? tr("暂停") : idx === last ? tr("成长回放") : tr("继续"),
               () => {
                 if (idx === last) go(0);
                 select(null);
@@ -3330,14 +3454,15 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               min: 0,
               max: last,
               value: idx,
-              "aria-label": "成长进度",
+              "aria-label": tr("成长进度"),
               onChange: (e) => go(+e.target.value),
             }),
-            button("最新", () => go(null)),
+            button(tr("最新"), () => go(null)),
           ),
       );
     }
     function TreeCard({ read = false, data, water, busy, open, theme, editTheme, hide }) {
+      const { tr, en } = R.useContext(Locale);
       const [mode, setMode] = R.useState(null),
         [amount, change] = R.useState(""),
         [rain, splash] = R.useState(0);
@@ -3365,7 +3490,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           if (kind !== "setBowTotal") splash((x) => x + 1);
         }
       }
-      return div(
+      const card = div(
         "cfCard cfTree " + (read ? "cfRead" : "cfBow"),
         div(
           "cfRow cfTreeHead",
@@ -3373,60 +3498,60 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           div(
             "cfTreeTools",
             editTheme &&
-              button("改主题", editTheme, {
+              button(tr("改主题"), editTheme, {
                 className: "cfThemeEditBtn",
-                title: read ? "修改主题名称" : "修改主题名称与计次单位",
+                title: read ? tr("修改主题名称") : tr("修改主题名称与计次单位"),
               }),
             !read &&
               button(
-                "改次数",
+                tr("改次数"),
                 () => {
                   setMode("total");
                   change(String(total));
                 },
                 {
                   className: "cfThemeEditBtn",
-                  title: "直接修改或重置累计" + unit + "数",
+                  title: tr("直接修改或重置累计") + unit + tr("数"),
                 },
               ),
             hide &&
               button("×", hide, {
                 className: "cfHideCardBtn cfHideInline",
-                title: "隐藏此卡片（可在顶部「模块」恢复）",
-                "aria-label": "隐藏" + title + "卡片",
+                title: tr("隐藏此卡片（可在顶部「模块」恢复）"),
+                "aria-label": tr("隐藏") + title + tr("卡片"),
               }),
           ),
         ),
-        button(
-          [
-            h("span", { key: "n" }, total.toLocaleString("zh-CN") + " " + unit),
-            h("span", { key: "t" }, "· " + ages.length + " 棵"),
-            svg(
-              "svg",
-              { key: "go", width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": true },
-              path("M4.5 2.5L8 6L4.5 9.5", "none", {
-                stroke: "currentColor",
-                strokeWidth: 1.7,
-                strokeLinecap: "round",
-                strokeLinejoin: "round",
-              }),
-            ),
-          ],
-          () => open(read),
-          {
-            className: "cfStats",
-            "aria-label":
-              title +
-              " · " +
-              total +
-              unit +
-              " · " +
-              ages.length +
-              " 棵，打开我的森林",
-            title: "我的森林 · " + title,
-          },
+        div("cfTreeBody",
+          button(
+            [
+              h("span", { key: "n" }, quantity(total, theme, en)),
+              h("span", { key: "t" }, "· " + treeCount(ages.length, en)),
+              svg(
+                "svg",
+                { key: "go", width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": true },
+                path("M4.5 2.5L8 6L4.5 9.5", "none", {
+                  stroke: "currentColor",
+                  strokeWidth: 1.7,
+                  strokeLinecap: "round",
+                  strokeLinejoin: "round",
+                }),
+              ),
+            ],
+            () => open(read),
+            {
+              className: "cfStats",
+              "aria-label":
+                title +
+                " · " +
+                (en ? quantity(total, theme, en) : total + unit) +
+                " · " +
+                (en ? treeCount(ages.length, en) + ". Open forest" : ages.length + " 棵，打开我的森林"),
+              title: tr("我的森林 · ") + title,
+            },
+          ),
+          div("cfArt", landscape(tr, read, focus, rain)),
         ),
-        landscape(read, focus, rain),
         div(
           "cfGround cfRow",
           div(
@@ -3435,21 +3560,21 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               "cfToday",
               read
                 ? done
-                  ? "今天已完成" + title
-                  : "今天还没记录"
-                : "今日 " + data.current.toLocaleString("zh-CN") + " " + unit,
+                  ? tr("今天已完成") + (en ? " · " : "") + title
+                  : tr("今天还没记录")
+                : tr("今日 ") + quantity(data.current, theme, en),
             ),
             h(
               "div",
               {
                 className: "cfTrack",
-                title: full ? "森林已满" : "成长进度",
+                title: full ? tr("森林已满") : tr("成长进度"),
               },
               h("div", { style: { width: progress * 100 + "%" } }),
             ),
           ),
           button(
-            [h("span", { key: "drop" }, drop()), done ? "已浇水" : "浇水"],
+            [h("span", { key: "drop" }, drop()), done ? tr("已浇水") : tr("浇水")],
             () => {
               if (read) {
                 submit();
@@ -3461,7 +3586,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             {
               className: "cfWater",
               disabled: busy || done,
-              title: read ? "记录今天已完成" + title : "新增" + title,
+              title: read ? tr("记录今天已完成") + title : tr("新增") + title,
             },
           ),
         ),
@@ -3477,9 +3602,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               },
               div(
                 "cfRow",
-                h("b", null, (mode === "total" ? "修改累计" : "本次") + title),
+                h("b", null, (mode === "total" ? tr("修改累计") : tr("本次")) + (en ? " · " : "") + title),
                 button(
-                  "取消",
+                  tr("取消"),
                   () => {
                     setMode(null);
                     change("");
@@ -3489,47 +3614,43 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               ),
               h("input", {
                 autoFocus: true,
-                "aria-label": mode === "total" ? "自定义累计次数" : "本次新增数量",
+                "aria-label": mode === "total" ? tr("自定义累计次数") : tr("本次新增数量"),
                 inputMode: "numeric",
                 value: amount,
                 onChange: (e) => change(e.target.value),
                 placeholder: mode === "total"
-                  ? "输入新的累计" + unit + "数（可填 0 重置）"
-                  : "填写本次新增" + unit + "数",
+                  ? tr("输入新的累计") + unit + tr("数（可填 0 重置）")
+                  : tr("填写本次新增") + unit + tr("数"),
               }),
               small(
                 mode === "total"
                   ? valid
                     ? Number(trimmed) === 0
-                      ? "将累计" + title + "重置为 0 " + unit
-                      : "将累计" +
+                      ? tr("将累计") + title + tr("重置为 0 ") + unit
+                      : tr("将累计") +
                           title +
-                          "调整为 " +
-                          Number(trimmed).toLocaleString("zh-CN") +
-                          " " +
-                          unit
+                          tr("调整为 ") +
+                          quantity(Number(trimmed), theme, en)
                     : amount
-                      ? "请填写 0 或正整数"
-                      : "直接修改累计总数，不影响已有笔记文件"
+                      ? tr("请填写 0 或正整数")
+                      : tr("直接修改累计总数，不影响已有笔记文件")
                   : valid
-                    ? "今日 " +
+                    ? tr("今日 ") +
                         data.current +
                         " + " +
                         trimmed +
                         " = " +
-                        (data.current + Number(trimmed)) +
-                        " " +
-                        unit
+                        quantity(data.current + Number(trimmed), theme, en)
                     : amount
-                      ? "请填写正整数"
-                      : "确认后将保存到本机记录（可选同步 Obsidian）",
+                      ? tr("请填写正整数")
+                      : tr("确认后将保存到本机记录（可选同步 Obsidian）"),
               ),
               button(
                 busy
-                  ? "保存中…"
+                  ? tr("保存中…")
                   : mode === "total"
-                    ? "确认修改"
-                    : "确认浇水",
+                    ? tr("确认修改")
+                    : tr("确认浇水"),
                 undefined,
                 {
                   type: "submit",
@@ -3540,6 +3661,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             )
           : null,
       );
+      return div("cfStage cfTreeStage", card);
     }
     const mealFrames = [
       [
@@ -3683,6 +3805,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       } catch {}
     }
     function FeedingPet({ who, clothes, pet, touch }) {
+      const { tr } = R.useContext(Locale);
       const [tick, setTick] = R.useState(-1);
       const [food, setFood] = R.useState(() => readBowlLevel(who));
       const [mealStartFood, setMealStartFood] = R.useState(11);
@@ -3690,7 +3813,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const [happyNote, setHappyNote] = R.useState("");
       const busy = tick >= 0;
       const eating = tick >= 5 && tick < 23;
-      const name = wardrobe[who].name;
+      const name = tr(wardrobe[who].name);
       const reduced = window.matchMedia?.(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -3739,13 +3862,13 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       };
       const empty = !busy && food <= 0;
       const hungryPrompt = who
-        ? "汪~ 主人，碗空啦"
-        : "喵~ 主人，碗空啦";
+        ? tr("汪~ 主人，碗空啦")
+        : tr("喵~ 主人，碗空啦");
       const label = busy
-        ? name + "正在吃饭"
+        ? name + tr("正在吃饭")
         : empty
-          ? "碗空啦，给" + name + "添粮"
-          : "让" + name + "继续吃粮";
+          ? tr("碗空啦，给") + name + tr("添粮")
+          : tr("让") + name + tr("继续吃粮");
       const back = tick >= 23 && !reduced;
       const bend = eating || reduced;
       const pose = bend ? 2 : tick % 2;
@@ -3770,8 +3893,9 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const bowl = who ? "#a495cf" : "#6caa98";
       return div(
         "cfPetSlot",
+        h("span", { className: "cfFoil", "aria-hidden": true }),
         (happyNote || empty) &&
-          h("span", { className: "cfHungryTip" }, happyNote || hungryPrompt),
+          h("span", { className: "cfHungryTip" }, tr(happyNote) || hungryPrompt),
         svg(
           "svg",
           { viewBox: "0 0 170 124", width: 170, height: 124 },
@@ -3820,7 +3944,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
             : svg(
                 "g",
                 { transform: "translate(-9 0)" },
-                friend(pet?.who === who, () => touch({ who }), who, clothes),
+                friend(tr, pet?.who === who, () => touch({ who }), who, clothes),
               ),
           svg(
             "g",
@@ -3864,6 +3988,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               : null,
           ),
         ),
+        button([
+          h("span", { key: "pet" }, name),
+          h("small", { key: "outfit" }, tr(wardrobe[who].labels[clothes.outfits[who]])),
+        ], feed, { className: "cfPetBadge", disabled: busy, title: label, "aria-label": label }),
       );
     }
     const sharedPetsKey = "gangkar.pets.v2";
@@ -3903,6 +4031,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       } catch {}
     }
     function DateCard({ data, cheer, clothes, activePets, onTogglePet, hide }) {
+      const { tr, en } = R.useContext(Locale);
       const [pet, touch] = R.useState(null);
       R.useEffect(() => {
         if (cheer) touch({ who: 0 });
@@ -3913,38 +4042,38 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           return () => clearTimeout(id);
         }
       }, [pet]);
-      const [y, m, d] = data.date.split("-").map(Number);
+      const y = data.date.slice(0, 4);
       const shown = visiblePets(activePets);
       return div(
         "cfCard cfDate",
         hide &&
           button("×", hide, {
             className: "cfHideCardBtn",
-            title: "隐藏此卡片（可在顶部「模块」恢复）",
-            "aria-label": "隐藏每日日历卡片",
+            title: tr("隐藏此卡片（可在顶部「模块」恢复）"),
+            "aria-label": tr("隐藏每日日历卡片"),
           }),
         div(
           "cfRow",
           div(
             "",
             small(
-              y +
-                " 年 · 星期" +
-                "日一二三四五六"[new Date(data.date).getUTCDay()],
+              en ? y + " · " + new Date(data.date).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })
+                : y + " 年 · 星期" + "日一二三四五六"[new Date(data.date).getUTCDay()],
             ),
-            h("strong", null, m + "月" + d + "日"),
-            "农历" + data.lunarDate,
+            h("strong", null, shortDate(en, data.date)),
+            tr("农历") + (en ? englishLunar.format(new Date(data.date)) : data.lunarDate),
 
           ),
           shown.length
             ? div(
                 "cfPair" + (shown.length === 1 ? " cfPairOne" : ""),
                 ...shown.map((who) =>
-                  h(FeedingPet, { key: who, who, pet, touch, clothes }),
+                  h("div", { key: who, className: "cfPortrait" },
+                    h(FeedingPet, { who, pet, touch, clothes })),
                 ),
-                ...shown.map((who) => h("small", { key: wardrobe[who].name }, wardrobe[who].name)),
+                ...shown.map((who) => h("small", { key: wardrobe[who].name }, tr(wardrobe[who].name))),
               )
-            : small("点击左侧选择陪伴宠物"),
+            : small(tr("点击左侧选择陪伴宠物")),
         ),
         div(
           "cfFest",
@@ -3954,14 +4083,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               h(
                 "div",
                 { key: e.date, title: e.date },
-                small(e.name),
-                h("b", null, e.n ? e.n + " 天" : "今天"),
+                small(tr(e.name)),
+                h("b", null, e.n ? dayCount(e.n, en) : tr("今天")),
               ),
             ),
         ),
       );
     }
-    async function api(route, body, action = "water") {
+    async function api(route, body, action = "water", en = false) {
       const res = await fetch(
         new URL("/api/awareness-jiuba/" + route, document.baseURI),
         body !== undefined
@@ -3970,6 +4099,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               headers: {
                 "Content-Type": "application/json",
                 "X-CF-Action": action,
+                ...(action === "restart" ? { "Accept-Language": en ? "en" : "zh-CN" } : {}),
               },
               body: JSON.stringify(body),
             }
@@ -4074,10 +4204,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     });
     function ReleaseHistory({ entries, current }) {
+      const { tr, en } = R.useContext(Locale);
       if (!entries?.length) return null;
       return div(
         "cfHistory",
-        div("cfChangelogHead", "最近更新"),
+        div("cfChangelogHead", tr("最近更新")),
         div(
           "cfHistoryList",
           ...entries.slice(0, 5).map(({ version, notes, updatedAt }, i) =>
@@ -4088,10 +4219,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 "summary",
                 null,
                 h("span", null, "v" + version),
-                version === current && h("span", { className: "cfInstalled" }, "当前"),
-                updatedAt && h("time", { dateTime: updatedAt }, releaseTime.format(new Date(updatedAt))),
+                version === current && h("span", { className: "cfInstalled" }, tr("当前")),
+                updatedAt && h("time", { dateTime: updatedAt }, en ? new Date(updatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : releaseTime.format(new Date(updatedAt))),
               ),
-              div("cfReleaseNotes", notes),
+              div("cfReleaseNotes", notes || tr("暂无更新说明")),
             ),
           ),
         ),
@@ -4099,10 +4230,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
     }
 
     function RestartPrompt({ mode, compact = false }) {
+      const { tr, en } = R.useContext(Locale);
       const [busy, setBusy] = R.useState(false);
       const [error, setError] = R.useState("");
       const plugin = mode === "plugin";
-      const label = plugin ? "重启插件" : "重启 DSH";
+      const label = plugin ? tr("重启插件") : tr("重启 DSH");
       async function restart() {
         if (busy) return;
         setBusy(true);
@@ -4115,32 +4247,33 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
               const state = await api("counts");
               if (state.restartMode) break;
               if ("restartMode" in state) {
-                setError("新版已生效，无需重启。");
+                setError(tr("新版已生效，无需重启。"));
                 return;
               }
               if (i === 5) throw Error();
               await new Promise(resolve => setTimeout(resolve, 500));
             }
           }
-          const result = await api("restart", {}, "restart");
+          const result = await api("restart", {}, "restart", en);
           if (!result.ok) throw Error();
           if (result.mode === "plugin") window.location.reload();
         } catch (e) {
-          setError(e.status === 409 ? e.message : "暂时无法自动重启，请重试或退出并重新打开 DeepSeek Harness。");
+          setError(e.status === 409 ? tr(e.message) : tr("暂时无法自动重启，请重试或退出并重新打开 DeepSeek Harness。"));
         } finally {
           setBusy(false);
         }
       }
-      const action = button(busy ? "正在请求…" : label, restart, {
+      const action = button(busy ? tr("正在请求…") : label, restart, {
         className: compact ? "cfUpdateBtn" : "cfWater",
-        disabled: busy, title: "重启后启用更新",
+        disabled: busy, title: tr("重启后启用更新"),
       });
       return div(compact ? "cfRestartCompact" : "cfRow",
-        !compact && small(plugin ? "请重启插件以启用新版" : "请重启 DeepSeek Harness 以启用新版"),
+        !compact && small(plugin ? tr("请重启插件以启用新版") : tr("请重启 DeepSeek Harness 以启用新版")),
         action, error && h("span", { className: "cfError", role: "alert" }, error));
     }
 
     function UpdateProgress() {
+      const { tr } = R.useContext(Locale);
       const [progress, setProgress] = R.useState({ stage: "prepare" });
       R.useEffect(() => {
         let stopped = false, timer;
@@ -4159,14 +4292,14 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       }, []);
       const { stage, completed, total } = progress;
       const label = {
-        prepare: "正在准备更新",
-        download: "正在下载并校验",
-        install: "正在安装",
-        finish: "正在完成更新",
-      }[stage] || "正在更新";
+        prepare: tr("正在准备更新"),
+        download: tr("正在下载并校验"),
+        install: tr("正在安装"),
+        finish: tr("正在完成更新"),
+      }[stage] || tr("正在更新");
       const downloading = stage === "download" && total > 0;
       const measured = downloading && completed > 0;
-      const count = downloading ? completed + " / " + total + " 个文件" : undefined;
+      const count = downloading ? completed + " / " + total + tr(" 个文件") : undefined;
       return div(
         "cfProgress",
         div("cfProgressLabel", h("span", { role: "status" }, label), count && small(count)),
@@ -4182,15 +4315,16 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const compare = (a, b) => a.localeCompare(b, "en", { numeric: true });
       const earlier = (history || []).filter(entry =>
         previous && compare(entry.version, previous) > 0 && compare(entry.version, version) < 0);
-      return [{ version, notes: notes || "暂无更新说明" }, ...earlier];
+      return [{ version, notes }, ...earlier];
     }
 
     function UpdateBox({ updateState, data, checkForUpdate, runUpdate }) {
+      const { tr } = R.useContext(Locale);
       if (updateState.applying) {
         return div("cfUpdateBox",
           div("cfUpdateMsg", "Awareness  v" + updateState.info.latestVersion),
           h(UpdateProgress),
-          small("关闭此窗口不会中断更新"));
+          small(tr("关闭此窗口不会中断更新")));
       }
       return div(
         "cfUpdateBox",
@@ -4198,7 +4332,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           "cfUpdateVer",
           div(
             "",
-            h("strong", null, "当前版本"),
+            h("strong", null, tr("当前版本")),
             small(
               "v" +
                 (updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion || "1.4.13"),
@@ -4206,10 +4340,10 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           ),
           div(
             "",
-            h("strong", null, "最新版本"),
+            h("strong", null, tr("最新版本")),
             small(
               updateState.checking
-                ? "检查中…"
+                ? tr("检查中…")
                 : updateState.info
                   ? "v" + updateState.info.latestVersion
                   : "—",
@@ -4217,18 +4351,18 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           ),
         ),
         updateState.info?.hasUpdate
-            ? div("cfUpdateMsg", "发现新版本，点击「一键更新」即可安装。")
+            ? div("cfUpdateMsg", tr("发现新版本，点击「一键更新」即可安装。"))
             : !updateState.checking && !updateState.err &&
-              div("cfUpdateMsg", "当前已是最新版本。"),
+              div("cfUpdateMsg", tr("当前已是最新版本。")),
         h(ReleaseHistory, {
           entries: updateState.info?.releases ?? updateState.done?.releases ?? data?.pluginReleases,
           current: updateState.info?.currentVersion || updateState.done?.version || data?.pluginVersion,
         }),
-        updateState.err && div("cfError", updateState.err),
+        updateState.err && div("cfError", tr(updateState.err)),
         div(
           "cfRow",
           button(
-            updateState.checking ? "检查中…" : "重新检查",
+            updateState.checking ? tr("检查中…") : tr("重新检查"),
             checkForUpdate,
             {
               disabled:
@@ -4238,7 +4372,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           updateState.info?.hasUpdate &&
             !updateState.done &&
             button(
-              "一键更新",
+              tr("一键更新"),
               runUpdate,
               {
                 className: "cfWater",
@@ -4365,7 +4499,551 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       }, [version, beforeReload]);
     }
 
+    // UI copy only. Never translate storage keys, user entries or outfit identifiers.
+    const enText = {
+      "九八": "Jiuba",
+      "雪花毛衣": "Snowflake knit",
+      "牛仔背带": "Denim overalls",
+      "森林斗篷": "Forest cape",
+      "原样": "No outfit",
+      "海军服": "Sailor suit",
+      "小虎睡衣": "Tiger pajamas",
+      "嘟嘟": "Dudu",
+      "紫色短袖": "Lilac tee",
+      "小黄雨衣": "Yellow raincoat",
+      "向日葵背带": "Sunflower overalls",
+      "冬日围巾": "Winter scarf",
+      "叫醒": "Wake ",
+      "摸摸": "Pet ",
+      "猫爬架": "Cat tree",
+      "格纹软窝": "Plaid bed",
+      "暖光台灯": "Reading lamp",
+      "窗边盆栽": "Window plant",
+      "玩具篮": "Toy basket",
+      "橡木书柜": "Oak bookcase",
+      "移动": "Move ",
+      " · 拖动或使用方向键": " · Drag or use the arrow keys",
+      "衣柜": "Wardrobe",
+      "布置": "Decorate",
+      "已摆好": " placed",
+      "已收起": " put away",
+      "布局未加载，请重启 DSH 后再试。": "Couldn’t load the room. Restart DSH and try again.",
+      "拖动家具或用方向键微调，松手自动保存。": "Drag furniture or use the arrow keys. Changes save automatically.",
+      " · 收起": " · Put away",
+      " · 摆放": " · Place",
+      "← 去森林": "← Forest",
+      "换装仅在当前页面生效": "Outfits will only last for this session",
+      "正在保存…": "Saving…",
+      "收起的家具可随时摆回": "You can put furniture back at any time",
+      "点衣服换装 · 点他们摸摸头": "Pick an outfit or tap a pet to say hello",
+      "南无本师释迦牟尼佛": "Homage to Shakyamuni Buddha",
+      "愿消三障诸烦恼": "May all obstacles and afflictions dissolve",
+      "愿得智慧真明了": "May wisdom and clarity arise",
+      "愿一切众生离苦得乐": "May all beings find joy and freedom from suffering",
+      "尼泊尔贡噶寺 · 点击进入大殿礼佛": "Gangkar Monastery · Enter the hall",
+      "尼泊尔贡噶寺大殿佛像正下方，像素小人在释迦牟尼佛前礼拜。": "A visitor bows before Shakyamuni Buddha in the main hall.",
+      "尼泊尔贡噶寺大殿 · 释迦牟尼佛": "Gangkar Monastery · Shakyamuni Buddha",
+      "在释迦牟尼佛前礼拜": "Bow before Shakyamuni Buddha",
+      "点我礼拜": "Tap to bow",
+      "今日已礼佛 ": "Today ",
+      " 拜 · 累计 ": " · Total ",
+      "累计礼佛 ": "Total ",
+      "点按钮或小人，在佛前礼拜": "Tap the button or the figure to bow",
+      "供灯中": "Lamp lit",
+      "供灯": "Light a lamp",
+      "礼拜中…": "Bowing…",
+      "礼拜 🙏": "Bow 🙏",
+      "尼泊尔贡噶寺": "Gangkar Monastery",
+      "隐藏此卡片（可在顶部「模块」恢复）": "Hide card (restore it in Cards)",
+      "隐藏尼泊尔贡噶寺卡片": "Hide monastery card",
+      "尼泊尔贡噶寺 · 点击进入大殿拜拜": "Gangkar Monastery · Enter the hall",
+      "点击进入尼泊尔贡噶寺大殿拜拜": "Enter the main hall to bow",
+      "累计 ": "Total ",
+      "进殿拜拜": "Enter hall",
+      "抖音": "Douyin",
+      "美团": "Meituan",
+      "支付宝": "Alipay",
+      "安逸花": "Anyihua",
+      "订": "B",
+      "一": "Mo",
+      "二": "Tu",
+      "三": "We",
+      "四": "Th",
+      "五": "Fr",
+      "六": "Sa",
+      "日": "Su",
+      "月经期": "Period",
+      "预计经期": "Expected period",
+      "卵泡期": "Follicular",
+      "排卵期": "Ovulation",
+      "黄体期": "Luteal",
+      "暂无推算": "No estimate",
+      "预计": "Estimated ",
+      "小肚子不舒服的话，隔着毛巾暖一暖吧。": "Cramps? Try a little warmth through a towel.",
+      "今天慢慢来，累了就靠着我歇会儿。": "Take it slow. You can lean on me for a bit.",
+      "经期可能快到啦，包里放好经期用品哦。": "Your period might be close. Pack a few supplies!",
+      "如果今天来了，记得点「记录」告诉我呀。": "If it started today, tap Log to let me know.",
+      "想出去走走吗？我陪你，累了咱们就回家。": "Want a walk? We can head home whenever you like.",
+      "伸个懒腰吧，今天按自己的节奏来。": "Big stretch! Take today at your own pace.",
+      "日子只是估算哦，避孕可不能靠数日子。": "These dates are estimates. Don’t rely on them for birth control.",
+      "这几天可以记记身体变化，日期只是参考哦。": "Notice how you feel today. These dates are just a guide.",
+      "把喜欢的小毯子留给你啦，今晚早点休息呀。": "I saved your favorite blanket. Rest up tonight!",
+      "要是有点烦，咱们就出去吹吹风，慢慢走。": "Feeling a little off? Let’s get some fresh air.",
+      "日子可能有变化，来月经了再记一笔吧。": "Dates can shift. Log your period when it arrives.",
+      "经期如果一直没来，可以问问医生哦。": "If your period still hasn’t come, consider asking a doctor.",
+      "喵": "Meow",
+      "汪": "Woof",
+      " · 今天": " · Today · ",
+      "待记录": "Not logged",
+      "换一句": "Another tip",
+      "上个月": "Previous month",
+      "下个月": "Next month",
+      "结束日期 · 可选": "End (optional)",
+      "开始日期": "Start date",
+      "未结束": "Ongoing",
+      "清除结束日期": "Clear end date",
+      "共 ": "",
+      "进行中": "Ongoing",
+      "选择结束日期": "Select end date",
+      "选择开始日期": "Select start date",
+      "今天": "Today",
+      "昨天": "Yesterday",
+      "前天": "2 days ago",
+      "一周前": "Last week",
+      "保存失败，请重试": "Couldn’t save. Try again.",
+      "修改经期": "Edit period",
+      "记录经期": "Log period",
+      "推算周期阶段": "Estimate cycle phases",
+      "平均周期（天）": "Cycle (days)",
+      "通常经期（天）": "Period (days)",
+      "周期按两次月经首日的间隔计算。周期不规律时可关闭推算。": "Count from one period’s first day to the next. Turn estimates off for irregular cycles.",
+      "只记录实际经期，不推算其他阶段。": "Only logged periods will appear.",
+      "删除这次记录？": "Delete this entry?",
+      "取消": "Cancel",
+      "确认删除": "Delete",
+      "删除记录": "Delete entry",
+      "仅保存在本机": "Stored on this device",
+      "保存中…": "Saving…",
+      "保存": "Save",
+      "历史记录 · ": "History · ",
+      " 至 ": " to ",
+      " 起": " onwards",
+      "经期日历 · ": "Cycle · ",
+      "回到今天": "Back to today",
+      "经期上个月": "Previous cycle month",
+      "经期下个月": "Next cycle month",
+      "修改": "Edit",
+      "记录": "Log",
+      "隐藏经期日历": "Hide cycle calendar",
+      "读取失败，点此重试": "Couldn’t load. Tap to retry.",
+      "正在读取…": "Loading…",
+      "记下月经第一天": "Log your period’s first day",
+      "日期只保存在本机": "Dates stay on this device",
+      "经期": "Period",
+      "未记录": "Not logged",
+      "回今天": "Today",
+      "上次预计 ": "Last expected ",
+      "下次预计 ": "Next expected ",
+      "今天结束": "End today",
+      "每月 ": "Day ",
+      " 号 · ": " each month · ",
+      "明天": "Tomorrow",
+      " 天后": " days left",
+      "点击右上角 + 添加": "Tap + to add a bill",
+      "添加固定账单": "Add recurring bill",
+      "添加账单": "Add bill",
+      "隐藏订阅日历卡片": "Hide bills calendar",
+      "日：": ": ",
+      " 项": " bills",
+      "编辑账单": "Edit bill",
+      "名称（如 会员订阅、水电燃气）": "Bill name",
+      "每月几号": "Day of month",
+      "每月还款日": "Monthly due date",
+      "删除此项": "Delete bill",
+      "像素成长树": "Growing pixel tree",
+      "关闭": "Close",
+      "春": "Spring",
+      "夏": "Summer",
+      "秋": "Autumn",
+      "冬": "Winter",
+      "青栎": "Oak",
+      "花楸": "Rowan",
+      "白桦": "Birch",
+      "圆冠榆": "Elm",
+      "第 ": "Tree ",
+      " 棵树": "",
+      " · 生长中": " · Growing",
+      " · 已长成": " · Mature",
+      "尼泊尔贡噶寺 · 大殿": "Gangkar Monastery · Main hall",
+      "‹ 返回森林": "‹ Forest",
+      "我来拜拜": "Bow",
+      "重看礼佛": "Replay",
+      "回小屋 ›": "Home ›",
+      "尼泊尔贡噶寺大殿 · 释迦牟尼佛前": "Gangkar Monastery · Before Shakyamuni Buddha",
+      "我的森林": "Forest",
+      "进入大殿 ›": "Enter hall ›",
+      "进入尼泊尔贡噶寺大殿": "Enter the main hall",
+      "森林已满": "Forest full",
+      "已长成 ": "Mature ",
+      " 棵 · 生长中 ": " · Growing ",
+      "随日期": "Auto",
+      "重看同行": "Replay walk",
+      "四季森林": "Seasonal forest",
+      "点击尼泊尔贡噶寺进入大殿礼佛": "Enter the monastery to bow",
+      " 棵 · 生长中": " · Growing",
+      " 棵 · ": " · ",
+      "金叶树": "Golden tree",
+      " 长成": " · Mature",
+      "浇水后，第一棵树苗就会发芽": "Water your tree to grow your first seedling",
+      "树木图鉴": "Tree guide",
+      "待解锁": "Locked",
+      "暂停": "Pause",
+      "成长回放": "Replay growth",
+      "继续": "Resume",
+      "成长进度": "Growth progress",
+      "最新": "Latest",
+      "改主题": "Edit task",
+      "修改主题名称": "Edit task name",
+      "修改主题名称与计次单位": "Edit task name and unit",
+      "改次数": "Edit total",
+      "直接修改或重置累计": "Change or reset total ",
+      "数": "",
+      "隐藏": "Hide ",
+      "卡片": " card",
+      "我的森林 · ": "Forest · ",
+      "今天已完成": "Done today",
+      "今天还没记录": "Not logged today",
+      "今日 ": "Today ",
+      "已浇水": "Watered",
+      "浇水": "Water",
+      "记录今天已完成": "Mark as done today · ",
+      "新增": "Log ",
+      "修改累计": "Edit total",
+      "本次": "Log",
+      "自定义累计次数": "Set total",
+      "本次新增数量": "Amount to add",
+      "输入新的累计": "New total in ",
+      "数（可填 0 重置）": " (0 to reset)",
+      "填写本次新增": "Add ",
+      "将累计": "Set ",
+      "重置为 0 ": " to 0 ",
+      "调整为 ": " to ",
+      "请填写 0 或正整数": "Enter zero or a positive whole number",
+      "直接修改累计总数，不影响已有笔记文件": "Changes the total without editing existing notes.",
+      "请填写正整数": "Enter a positive whole number",
+      "确认后将保存到本机记录（可选同步 Obsidian）": "Saves locally with optional Obsidian sync.",
+      "确认修改": "Save",
+      "确认浇水": "Water",
+      "汪~ 谢谢主人": "Woof! Thanks!",
+      "喵~ 好香": "Meow! Yum!",
+      "汪~ 主人，碗空啦": "Woof! Empty bowl!",
+      "喵~ 主人，碗空啦": "Meow! Empty bowl!",
+      "正在吃饭": " is eating",
+      "碗空啦，给": "Refill ",
+      "添粮": "’s bowl",
+      "让": "Let ",
+      "继续吃粮": " keep eating",
+      "狸花猫": "Tabby cat",
+      "愿九八离苦得乐，究竟解脱。": "May Jiuba find joy, freedom from suffering and ultimate liberation.",
+      "杏色小狗": "Apricot pup",
+      "愿嘟嘟离苦得乐，究竟解脱。": "May Dudu find joy, freedom from suffering and ultimate liberation.",
+      "隐藏每日日历卡片": "Hide daily calendar",
+      " 年 · 星期": " · ",
+      "日一二三四五六": "Sun",
+      "农历": "Lunar ",
+      "点击左侧选择陪伴宠物": "Choose your companions",
+      "操作失败": "Something went wrong",
+      "大礼拜": "Prostrations",
+      "次": "reps",
+      "读书": "Reading",
+      "天": "days",
+      "最近更新": "Recent updates",
+      "当前": "Installed",
+      "重启插件": "Restart plugin",
+      "重启 DSH": "Restart DSH",
+      "新版已生效，无需重启。": "The update is active. No restart needed.",
+      "暂时无法自动重启，请重试或退出并重新打开 DeepSeek Harness。": "Try again or quit and reopen DeepSeek Harness.",
+      "正在请求…": "Requesting…",
+      "重启后启用更新": "Restart to finish updating",
+      "请重启插件以启用新版": "Restart the plugin to finish updating",
+      "请重启 DeepSeek Harness 以启用新版": "Restart DeepSeek Harness to finish updating",
+      "正在准备更新": "Preparing update",
+      "正在下载并校验": "Downloading and verifying",
+      "正在安装": "Installing",
+      "正在完成更新": "Finishing up",
+      "正在更新": "Updating",
+      " 个文件": " files",
+      "暂无更新说明": "No release notes",
+      "关闭此窗口不会中断更新": "You can close this window while the update runs.",
+      "当前版本": "Installed",
+      "最新版本": "Latest",
+      "检查中…": "Checking…",
+      "发现新版本，点击「一键更新」即可安装。": "An update is available. Select Update now to install it.",
+      "当前已是最新版本。": "You’re up to date.",
+      "重新检查": "Check again",
+      "一键更新": "Update now",
+      "检查更新失败": "Couldn’t check for updates",
+      "更新结果未确认，请重新检查。": "Couldn’t confirm the update. Check again.",
+      "更新失败，请稍后重试": "Update failed. Please try again later.",
+      "Awareness 已更新，请完全退出并重新打开 DeepSeek Harness。": "Awareness has updated. Quit and reopen DeepSeek Harness.",
+      "无法同步记录，请刷新重试。": "Couldn’t sync. Refresh and try again.",
+      "请稍后再试": "Please try again later.",
+      "。请先核对记录再操作。": ". Check your records before trying again.",
+      "小屋": "Home",
+      "模块": "Cards",
+      "自定义显示模块": "Customize cards",
+      "更新中…": "Updating…",
+      "有更新": "Update ready",
+      "更新": "Update",
+      "检查并一键更新插件": "Check for updates",
+      "刷新 ↻": "Refresh ↻",
+      "所有卡片已隐藏，点击下方按钮可随时恢复。": "All cards are hidden. Choose which cards to show.",
+      "打开模块设置": "Choose cards",
+      "尼泊尔贡噶寺 · 释迦牟尼佛殿": "Gangkar Monastery · Shakyamuni Hall",
+      "模块与主题": "Cards and habits",
+      "显示卡片": "Show cards",
+      "每日日历": "Daily calendar",
+      "打卡树一 · ": "Habit 1 · ",
+      "打卡树二 · ": "Habit 2 · ",
+      "订阅日历": "Bills calendar",
+      "经期日历": "Cycle calendar",
+      "经期提醒 · 轮流": "Cycle tips · Take turns",
+      "经期提醒": "Cycle tips",
+      "经期提醒 · 已关闭": "Cycle tips · Off",
+      "经期提醒 · ": "Cycle tips · ",
+      "打卡树主题": "Habit names",
+      "树一 · ": "1 · ",
+      "树二 · ": "2 · ",
+      "主题名称": "Habit name",
+      "如 大礼拜": "e.g. Prostrations",
+      "打卡树一主题名称": "First habit name",
+      "计次单位": "Unit",
+      "如 次 / 分钟": "e.g. reps",
+      "打卡树一单位": "First habit unit",
+      "如 读书": "e.g. Reading",
+      "打卡树二主题名称": "Second habit name",
+      "检查更新": "Check for updates",
+      "已更新至 v": "Updated to v",
+      "新版已生效": "Update active",
+      "知道了": "Got it",
+      "正在读取记录…": "Loading records…",
+      " 份记录异常，未计入": " invalid records skipped",
+      "九八的家": "Jiuba’s home",
+      "九八沿小路走到尼泊尔贡噶寺前，并肩安坐。": "Jiuba walks to Gangkar Monastery in Nepal. ",
+      "尼泊尔贡噶寺大殿佛像正下方，九八并肩安坐在释迦牟尼佛前。": "Jiuba sits before Shakyamuni Buddha. ",
+      "看九八": "Watch Jiuba",
+      "重看九八走进大殿礼佛": "Replay Jiuba’s visit",
+      "重看九八走到尼泊尔贡噶寺前": "Replay Jiuba’s walk to the monastery",
+      "小屋 · 九八的家": "Home · Jiuba",
+      "元旦": "New Year’s Day",
+      "劳动节": "Labor Day",
+      "国庆节": "National Day",
+      "春节": "Lunar New Year",
+      "元宵节": "Lantern Festival",
+      "端午节": "Dragon Boat Festival",
+      "七夕": "Qixi Festival",
+      "中秋节": "Mid-Autumn Festival",
+      "重阳节": "Double Ninth Festival",
+      "腊八节": "Laba Festival",
+      "工商银行": "ICBC",
+      "农业银行": "ABC",
+      "中国银行": "Bank of China",
+      "建设银行": "CCB",
+      "交通银行": "BoCom",
+      "邮储银行": "PSBC",
+      "招商银行": "CMB",
+      "平安银行": "Ping An Bank",
+      "浦发银行": "SPD Bank",
+      "中信银行": "CITIC Bank",
+      "记录不是普通文件": "The record is not a regular file.",
+      "记录已变化，请刷新后重试": "Records changed. Refresh and try again.",
+      "请核对小屋布局": "Check the room layout.",
+      "请填写有效日期": "Enter a valid date.",
+      "经期记录格式有误": "Invalid cycle record.",
+      "周期请填 17–90 天，经期天数应小于周期。也可以选择只记录。": "Enter a cycle of 17–90 days and a shorter period, or turn estimates off.",
+      "请检查起止顺序，只能记录今天或更早的日期": "Check the date order and avoid future dates.",
+      "经期日期重叠，请修改已有记录": "Dates overlap. Edit the existing period.",
+      "记录已变化，请重新打开经期日历": "Records changed. Reopen the cycle calendar.",
+      "账单格式有误": "Invalid bill format.",
+      "日期已变，请刷新": "The date changed. Refresh the page.",
+      "找不到这件家具": "Furniture not found.",
+      "请把家具放在屋内": "Keep the furniture inside the room.",
+      "请输入 0 到 999,999,999 之间的整数": "Enter a whole number from 0 to 999,999,999.",
+      "累计次数已变化，请刷新核对": "The total changed. Refresh and check your records.",
+      "请输入正整数": "Enter a positive whole number.",
+      "次数已变化或过大，请刷新核对": "The count changed or is too large. Refresh and check your records.",
+      "今天有多份记录，请先在 Obsidian 核对": "Multiple records for today. Check Obsidian first.",
+      "当天文件已变化，请核对原笔记": "Today’s file changed. Check the original note.",
+      "请核对当日记录或模板格式": "Check today’s note or template format.",
+      "无法连接更新源，请检查网络后重试": "Check your connection and try again.",
+      "更新版本号格式异常": "Invalid update version.",
+      "本机更新分支不匹配": "Local update branch mismatch.",
+      "更新分支不匹配，已自动拦截": "Blocked an update for a different edition.",
+      "远端更新清单格式异常": "Invalid update manifest.",
+      "更新源版本落后于本机，已阻止降级，请稍后重新检查。": "An older update was blocked. Check again later.",
+      "暂时无法确认更新版本，请稍后重试。": "Can’t confirm the version yet. Please try again.",
+      "正在更新中，请稍候": "Update in progress. Please wait.",
+      "更新路径越界": "Update path outside the plugin directory.",
+      "插件名称或版本与更新清单不符，已取消更新。": "Update cancelled. Plugin or version mismatch.",
+      "请先处理已打开的重启确认框": "Respond to the open restart dialog first.",
+      "请完全退出 DeepSeek Harness 后重新打开": "Quit DeepSeek Harness and reopen it.",
+      "当前无法重启，请稍后刷新": "Can’t restart now. Refresh later.",
+      "经期记录过长": "Cycle record too long.",
+      "账单数据过长": "Bill data too long.",
+      "请求过长": "Request too large.",
+      "无效请求": "Invalid request.",
+      "操作未确认，请刷新后核对记录": "Couldn’t confirm the change. Refresh and check your records.",
+    };
+    // The default retains the original surface light and 1px edge.
+    const stylesAvailable = [
+      ["bento", "Magic Bento", "Magic Bento", "表面追光与边缘微光", "Surface glow and edge light"],
+      ["tilted", "Tilted Card", "Tilted Card", "立体展示 · 日历、树和寺庙随指针轻倾", "Tilt the daily card, trees and temple with your pointer"],
+      ["profile", "Profile Card", "Profile Card", "宠物档案 · 穿搭、喂食与全息光泽", "Pet portraits with outfits, feeding and holographic shine"],
+    ];
+    const displayModes = [["auto", "跟随 DSH", "Auto"], ["light", "浅色", "Light"], ["dark", "深色", "Dark"]];
+    const languages = [["zh", "中文", "中文"], ["en", "English", "English"]];
+    const appearanceKey = "awareness-jiuba.appearance.v1";
+    function readAppearance() {
+      let raw;
+      try { raw = JSON.parse(localStorage.getItem(appearanceKey)); } catch {}
+      const pick = (list, key) => list.find(([id]) => id === raw?.[key])?.[0] ?? list[0][0];
+      return {
+        style: pick(stylesAvailable, "style"),
+        mode: pick(displayModes, "mode"),
+        lang: pick(languages, "lang"),
+      };
+    }
+
+    const zh = { en: false, tr: text => text };
+    const english = {
+      en: true,
+      tr(text) {
+        if (Object.hasOwn(enText, text)) return enText[text];
+        // The updater includes the failing file path in these messages.
+        if (typeof text !== "string") return text;
+        return text
+          .replace(/^文件校验未通过：(.+)，未安装更新，请稍后重试。$/, "Could not verify $1. Update cancelled. Try again later.")
+          .replace(/^更新清单包含非法路径：/, "Invalid path in the update manifest: ");
+      },
+    };
+    const Locale = R.createContext(zh);
+    const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+    const monthName = (m, en) => en ? months[m - 1] : m + "月";
+    const monthYear = (y, m, en) => en ? monthName(m, true) + " " + y : y + "年" + m + "月";
+    const englishLunar = new Intl.DateTimeFormat("en-US-u-ca-chinese", { month: "numeric", day: "numeric", timeZone: "UTC" });
+    const quantity = (n, theme, en) =>
+      n.toLocaleString(en ? "en-US" : "zh-CN") + " " + (en && n === 1 ? theme.single : theme.unit);
+    const bowCount = (n, en) => n + (en ? n === 1 ? " bow" : " bows" : " 拜");
+    const treeCount = (n, en) => n + (en ? n === 1 ? " tree" : " trees" : " 棵");
+    const dayCount = (n, en) => n + (en ? n === 1 ? " day" : " days" : " 天");
+
+    function Appearance({ prefs, change, close, saved }) {
+      const { en } = R.useContext(Locale);
+      function swatch(mode) {
+        return h("span", { key: mode, className: "cfSwatch", "data-mode": mode }, h("i"));
+      }
+      function group(key, title, choices) {
+        const style = key === "style";
+        const mode = key === "mode";
+        return h("fieldset", null, h("legend", null, title),
+          div(style ? "cfStyles" : mode ? "cfModes" : "cfSegments",
+            ...choices.map(([id, cn, us, hint, hintEn]) => {
+              const selected = prefs[key] === id;
+              const label = en ? us : cn;
+              return button([
+                mode && h("span", { key: "preview", className: "cfModePreview", "aria-hidden": true },
+                  id === "auto" ? [swatch("light"), swatch("dark")] : swatch(id)),
+                h("span", { key: "name" }, style ? h("strong", null, label) : label,
+                  style && small(en ? hintEn : hint)),
+                style && selected && h("span", { key: "check", className: "cfChecked", "aria-hidden": true }, "✓"),
+              ], () => change(key, id), { key: id, "aria-pressed": selected });
+            })
+          ));
+      }
+      return h(Dialog, { title: en ? "Appearance & language" : "外观与语言", close },
+        div("cfAppearance",
+          group("style", en ? "Style" : "风格", stylesAvailable),
+          group("mode", en ? "Color scheme" : "配色", displayModes),
+          group("lang", en ? "Language" : "语言", languages),
+          !saved && small(en ? "Changes apply only to this session." : "本次更改仅在当前页面生效。")));
+    }
+
     function Panel() {
+      const [prefs, setPrefs] = R.useState(readAppearance);
+      const [saved, setSaved] = R.useState(true);
+      const [show, setShow] = R.useState(false);
+      function change(key, id) {
+        const next = { ...prefs, [key]: id };
+        setPrefs(next);
+        try {
+          localStorage.setItem(appearanceKey, JSON.stringify(next));
+          setSaved(true);
+        } catch { setSaved(false); }
+      }
+      return h(Locale.Provider, { value: prefs.lang === "en" ? english : zh },
+        h(Dashboard, { prefs, openAppearance: () => setShow(true) },
+          show && h(Appearance, { prefs, change, saved, close: () => setShow(false) })));
+    }
+
+    const pointerEffects = window.matchMedia?.("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+    // Measure the stationary parent so the moving surface cannot change its own target.
+    function useCardDepth(style) {
+      const active = R.useMemo(() => new Map(), []);
+      function clear(el) {
+        el.style.removeProperty("--px");
+        el.style.removeProperty("--py");
+        active.delete(el);
+      }
+      R.useEffect(() => {
+        function reset() {
+          for (const [el, state] of active) {
+            cancelAnimationFrame(state.frame);
+            clear(el);
+          }
+        }
+        pointerEffects?.addEventListener("change", reset);
+        return () => {
+          pointerEffects?.removeEventListener("change", reset);
+          reset();
+        };
+      }, [style, active]);
+      const selector = style === "tilted" ? ".cfStage" : style === "profile" ? ".cfPortrait" : null;
+      return (e) => {
+        if (!selector || e.pointerType === "touch" || !pointerEffects?.matches) return;
+        const el = e.target.closest(selector);
+        if (!el) return;
+        const leaving = e.type === "pointerout";
+        if (leaving && e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
+        let state = active.get(el);
+        if (!state) {
+          if (leaving) return;
+          state = { x: 0, y: 0 };
+          active.set(el, state);
+        }
+        const r = el.getBoundingClientRect();
+        const norm = (v) => Math.max(-1, Math.min(1, v * 2 - 1));
+        state.tx = leaving ? 0 : norm((e.clientX - r.left) / r.width);
+        state.ty = leaving ? 0 : norm((e.clientY - r.top) / r.height);
+        state.leaving = leaving;
+        if (state.frame) return;
+        function step() {
+          state.x += (state.tx - state.x) * .14;
+          state.y += (state.ty - state.y) * .14;
+          const done = !el.isConnected || Math.max(Math.abs(state.x - state.tx), Math.abs(state.y - state.ty)) < .001;
+          if (done && (state.leaving || !el.isConnected)) {
+            clear(el);
+            return;
+          }
+          el.style.setProperty("--px", state.x.toFixed(4));
+          el.style.setProperty("--py", state.y.toFixed(4));
+          state.frame = done ? null : requestAnimationFrame(step);
+        }
+        state.frame = requestAnimationFrame(step);
+      };
+    }
+    function Dashboard({ prefs, openAppearance, children }) {
+      const moveDepth = useCardDepth(prefs.style);
+      const { tr, en } = R.useContext(Locale);
       const [inside, home] = R.useState(false);
       const [templeOpen, setTempleOpen] = R.useState(false);
       const [templeRun, replayTemple] = R.useState(0);
@@ -4477,7 +5155,21 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       const paired = modules.billCalendar && modules.cycle;
       const cycleOptions = visiblePets({ jiuba: true, dudu: true });
       const cyclePets = cycleOptions.filter(who => modules["cyclePet" + who]);
-      const [themes, setThemes] = R.useState(loadTreeThemes);
+      const [storedThemes, setThemes] = R.useState(loadTreeThemes);
+      // Only localize built-in defaults. Edits and saves use the original record.
+      const themes = R.useMemo(() => {
+        if (!en) return storedThemes;
+        const display = key => {
+          const { name, unit } = storedThemes[key];
+          const defaults = defaultTreeThemes[key];
+          return {
+            name: name === defaults.name ? tr(name) : name,
+            unit: unit === defaults.unit ? tr(unit) : unit,
+            single: unit === defaults.unit ? (key === "read" ? "day" : "rep") : unit,
+          };
+        };
+        return { bow: display("bow"), read: display("read") };
+      }, [storedThemes, en, tr]);
       const [activePets, setActivePets] = R.useState(loadActivePetFlags);
       const togglePet = (id) => {
         setActivePets((prev) => {
@@ -4660,7 +5352,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         };
       }, []);
       async function savePosition(body) {
-        if (writing.current || !data) throw Error("请稍后再试");
+        if (writing.current || !data) throw Error(tr("请稍后再试"));
         writing.current = true;
         generation.current++;
         lock(true);
@@ -4689,7 +5381,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
           if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
         } catch (e) {
-          warn(e.message + "。请先核对记录再操作。");
+          warn(tr(e.message).replace(en ? /[.]$/ : /。$/, "") + tr("。请先核对记录再操作。"));
           return false;
         } finally {
           writing.current = false;
@@ -4698,8 +5390,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
         }
       }
       function onSpotMove(e) {
-        if (e.pointerType === "touch") return;
-        const card = e.target?.closest?.(".cfCard, .cfCalBase");
+        if (e.pointerType === "touch" || !pointerEffects?.matches) return;
+        moveDepth(e);
+        const card = e.target.matches(".cfTreeStage")
+          ? e.target.firstElementChild
+          : e.target.closest(".cfCard, .cfCalBase, .cfStyles button");
         if (!card) return;
         const r = card.getBoundingClientRect();
         card.style.setProperty(
@@ -4709,36 +5404,44 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
       }
       return h(
         "div",
-        { className: "cf", onPointerMove: onSpotMove },
+        { className: "cf", lang: prefs.lang === "en" ? "en" : "zh-CN", "data-style": prefs.style, "data-mode": prefs.mode, onPointerMove: onSpotMove, onPointerOut: moveDepth },
         h("style", null, css),
+        children,
         div(
           "cfWrap",
           div(
             "cfHead",
-            h("strong", null, "Awareness"),
+            div("cfBrand", h("strong", null, "Awareness"),
+              button([
+                svg("svg", { key: "globe", viewBox: "0 0 20 20", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.5, "aria-hidden": true },
+                  svg("circle", { cx: 10, cy: 10, r: 8 }),
+                  svg("ellipse", { cx: 10, cy: 10, rx: 3.6, ry: 8 }),
+                  svg("path", { d: "M2 10h16" })),
+                en ? "Appearance" : "外观与语言",
+              ], openAppearance, { className: "cfPreferences", "aria-label": en ? "Appearance & language" : "外观与语言", "aria-haspopup": "dialog" })),
             div(
               "cfGlassBar",
               data &&
                 button(
-                  [h(Icon, { key: "icon", size: 17 }), "我的森林"],
+                  [h(Icon, { key: "icon", size: 17 }), tr("我的森林")],
                   () => open(false),
                   { className: "cfForestBtn", "aria-haspopup": "dialog" },
                 ),
-              button("小屋", visit, {
+              button(tr("小屋"), visit, {
                 className: "cfHomeBtn",
                 "aria-haspopup": "dialog",
-                "aria-label": "小屋 · 九八的家",
+                "aria-label": tr("小屋 · 九八的家"),
               }),
-              button("模块", () => setModulesOpen(true), {
+              button(tr("模块"), () => setModulesOpen(true), {
                 "aria-haspopup": "dialog",
-                "aria-label": "自定义显示模块",
+                "aria-label": tr("自定义显示模块"),
               }),
               restartMode
                 ? h(RestartPrompt, { mode: restartMode, compact: true })
                 : button(
-                    updateState.applying ? "更新中…" : updateState.info?.hasUpdate
-                      ? ["有更新", h("span", { key: "dot", className: "cfUpdateDot" })]
-                      : "更新",
+                    updateState.applying ? tr("更新中…") : updateState.info?.hasUpdate
+                      ? [tr("有更新"), h("span", { key: "dot", className: "cfUpdateDot" })]
+                      : tr("更新"),
                     () => {
                       setUpdateOpen(true);
                       if (!updateState.applying && !updateState.checking) checkForUpdate();
@@ -4746,11 +5449,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                     {
                       className: "cfUpdateBtn",
                       "aria-haspopup": "dialog",
-                      "aria-label": "检查并一键更新插件",
+                      "aria-label": tr("检查并一键更新插件"),
                     },
                   ),
               button(
-                "刷新 ↻",
+                tr("刷新 ↻"),
                 () => {
                   warn("");
                   refresh();
@@ -4775,14 +5478,16 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                     },
                   }),
                 modules.dailyDate &&
-                  h(DateCard, {
-                    data,
-                    cheer,
-                    clothes,
-                    activePets,
-                    onTogglePet: togglePet,
-                    hide: () => hideModule("dailyDate"),
-                  }),
+                  div("cfStage cfDateStage",
+                    h(DateCard, {
+                      data,
+                      cheer,
+                      clothes,
+                      activePets,
+                      onTogglePet: togglePet,
+                      hide: () => hideModule("dailyDate"),
+                    }),
+                  ),
                 (hasTrees || hasCalendar) &&
                   div(
                     "cfBento" +
@@ -4838,8 +5543,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   !hasTrees && !hasCalendar &&
                   div(
                     "cfCard cfTempleCard",
-                    small("所有卡片已隐藏，点击下方按钮可随时恢复。"),
-                    button("打开模块设置", () => setModulesOpen(true), {
+                    small(tr("所有卡片已隐藏，点击下方按钮可随时恢复。")),
+                    button(tr("打开模块设置"), () => setModulesOpen(true), {
                       className: "cfWater",
                       style: { alignSelf: "flex-start", marginTop: 12 },
                     }),
@@ -4863,29 +5568,29 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   h(
                     Dialog,
                     {
-                      title: "尼泊尔贡噶寺 · 释迦牟尼佛殿",
+                      title: tr("尼泊尔贡噶寺 · 释迦牟尼佛殿"),
                       wide: true,
                       close: () => setTempleOpen(false),
                     },
                     div(
                       "cfTabs cfKinds",
                       button(
-                        "我的森林",
+                        tr("我的森林"),
                         () => {
                           setTempleOpen(false);
                           open(false);
                         },
                         { className: "cfBack" },
                       ),
-                      button("回小屋 ›", visit, { className: "cfVisit" }),
+                      button(tr("回小屋 ›"), visit, { className: "cfVisit" }),
                     ),
                     div(
                       "cf3dWrap",
                       h("iframe", {
                         key: "s3d-" + templeRun,
                         className: "cf3dFrame",
-                        src: "/api/awareness-jiuba/sanctuary/index.html?embed=dsh&edition=jiuba",
-                        title: "尼泊尔贡噶寺 · 释迦牟尼佛殿",
+                        src: "/api/awareness-jiuba/sanctuary/index.html?embed=dsh&edition=jiuba" + (en ? "&lang=en" : ""),
+                        title: tr("尼泊尔贡噶寺 · 释迦牟尼佛殿"),
                       }),
                     ),
                   ),
@@ -4893,17 +5598,17 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   h(
                     Dialog,
                     {
-                      title: "模块与主题",
+                      title: tr("模块与主题"),
                       close: () => setModulesOpen(false),
                     },
                     div(
                       "cfSheetSec",
-                      div("cfSheetLabel", "显示卡片"),
+                      div("cfSheetLabel", tr("显示卡片")),
                       div(
                         "cfGroup",
                         button(
                           [
-                            h("strong", null, "尼泊尔贡噶寺"),
+                            h("strong", null, tr("尼泊尔贡噶寺")),
                             div("cfSwitch" + (modules.temple ? " isOn" : "")),
                           ],
                           () => toggleModule("temple"),
@@ -4911,7 +5616,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         ),
                         button(
                           [
-                            h("strong", null, "每日日历"),
+                            h("strong", null, tr("每日日历")),
                             div("cfSwitch" + (modules.dailyDate ? " isOn" : "")),
                           ],
                           () => toggleModule("dailyDate"),
@@ -4922,7 +5627,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         ),
                         button(
                           [
-                            h("strong", null, "打卡树一 · " + themes.bow.name),
+                            h("strong", null, tr("打卡树一 · ") + themes.bow.name),
                             div("cfSwitch" + (modules.tree1 ? " isOn" : "")),
                           ],
                           () => toggleModule("tree1"),
@@ -4930,7 +5635,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         ),
                         button(
                           [
-                            h("strong", null, "打卡树二 · " + themes.read.name),
+                            h("strong", null, tr("打卡树二 · ") + themes.read.name),
                             div("cfSwitch" + (modules.tree2 ? " isOn" : "")),
                           ],
                           () => toggleModule("tree2"),
@@ -4938,7 +5643,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         ),
                         button(
                           [
-                            h("strong", null, "订阅日历"),
+                            h("strong", null, tr("订阅日历")),
                             div(
                               "cfSwitch" + (modules.billCalendar ? " isOn" : ""),
                             ),
@@ -4950,32 +5655,32 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                           },
                         ),
                         button(
-                          [h("strong", null, "经期日历"), div("cfSwitch" + (modules.cycle ? " isOn" : ""))],
+                          [h("strong", null, tr("经期日历")), div("cfSwitch" + (modules.cycle ? " isOn" : ""))],
                           () => toggleModule("cycle"),
                           { className: "cfModRow", "aria-pressed": modules.cycle },
                         ),
                         modules.cycle && div("cfCyclePick cfPetPick",
-                          small(cyclePets.length > 1 ? "经期提醒 · 轮流" : cyclePets.length ? "经期提醒" : "经期提醒 · 已关闭"),
+                          small(cyclePets.length > 1 ? tr("经期提醒 · 轮流") : cyclePets.length ? tr("经期提醒") : tr("经期提醒 · 已关闭")),
                           ...cycleOptions.map(who => {
                             const key = "cyclePet" + who;
-                            return button((modules[key] ? "✓ " : "") + wardrobe[who].name,
+                            return button((modules[key] ? "✓ " : "") + tr(wardrobe[who].name),
                               () => toggleModule(key), {
                                 key, "aria-pressed": modules[key],
-                                "aria-label": "经期提醒 · " + wardrobe[who].name,
+                                "aria-label": tr("经期提醒 · ") + tr(wardrobe[who].name),
                               });
                           })),
                       ),
                     ),
                     div(
                       "cfSheetSec",
-                      div("cfSheetLabel", "打卡树主题"),
+                      div("cfSheetLabel", tr("打卡树主题")),
                       div(
                         "cfSeg",
-                        button("树一 · " + themes.bow.name, () => setThemeTab("bow"), {
+                        button(tr("树一 · ") + themes.bow.name, () => setThemeTab("bow"), {
                           className: "cfSegBtn",
                           "aria-pressed": themeTab === "bow",
                         }),
-                        button("树二 · " + themes.read.name, () => setThemeTab("read"), {
+                        button(tr("树二 · ") + themes.read.name, () => setThemeTab("read"), {
                           className: "cfSegBtn",
                           "aria-pressed": themeTab === "read",
                         }),
@@ -4985,22 +5690,22 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                             "cfGroup",
                             div(
                               "cfFormRow",
-                              h("span", null, "主题名称"),
+                              h("span", null, tr("主题名称")),
                               h("input", {
                                 value: themes.bow.name,
-                                placeholder: "如 大礼拜",
-                                "aria-label": "打卡树一主题名称",
+                                placeholder: tr("如 大礼拜"),
+                                "aria-label": tr("打卡树一主题名称"),
                                 onChange: (e) =>
                                   updateTheme("bow", { name: e.target.value }),
                               }),
                             ),
                             div(
                               "cfFormRow",
-                              h("span", null, "计次单位"),
+                              h("span", null, tr("计次单位")),
                               h("input", {
                                 value: themes.bow.unit,
-                                placeholder: "如 次 / 分钟",
-                                "aria-label": "打卡树一单位",
+                                placeholder: tr("如 次 / 分钟"),
+                                "aria-label": tr("打卡树一单位"),
                                 onChange: (e) =>
                                   updateTheme("bow", { unit: e.target.value }),
                               }),
@@ -5010,11 +5715,11 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                             "cfGroup",
                             div(
                               "cfFormRow",
-                              h("span", null, "主题名称"),
+                              h("span", null, tr("主题名称")),
                               h("input", {
                                 value: themes.read.name,
-                                placeholder: "如 读书",
-                                "aria-label": "打卡树二主题名称",
+                                placeholder: tr("如 读书"),
+                                "aria-label": tr("打卡树二主题名称"),
                                 onChange: (e) =>
                                   updateTheme("read", { name: e.target.value }),
                               }),
@@ -5026,7 +5731,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   h(
                     Dialog,
                     {
-                      title: updateState.applying ? "正在更新" : "检查更新",
+                      title: updateState.applying ? tr("正在更新") : tr("检查更新"),
                       close: () => setUpdateOpen(false),
                     },
                     h(UpdateBox, { updateState, data, checkForUpdate, runUpdate }),
@@ -5035,7 +5740,7 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                   h(
                     Dialog,
                     {
-                      title: "已更新至 v" + whatsNew.version,
+                      title: tr("已更新至 v") + whatsNew.version,
                       close: dismissWhatsNew,
                     },
                     div(
@@ -5045,19 +5750,19 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                         ...whatsNew.entries.map(entry =>
                           h("section", { key: entry.version },
                             h("strong", null, "v" + entry.version),
-                            entry.notes,
+                            entry.notes || tr("暂无更新说明"),
                           )),
                       ),
                       restartMode
                         ? h(RestartPrompt, { mode: restartMode })
-                        : div("cfRow", small("新版已生效"),
-                            button("知道了", dismissWhatsNew, { className: "cfWater" })),
+                        : div("cfRow", small(tr("新版已生效")),
+                            button(tr("知道了"), dismissWhatsNew, { className: "cfWater" })),
                     ),
                   ),
               )
             : error
               ? null
-              : "正在读取记录…",
+              : tr("正在读取记录…"),
           inside &&
             h(Cottage, {
               layout: data?.layout,
@@ -5071,8 +5776,8 @@ body[data-ds-dark-theme] .cfCalWire{background:linear-gradient(90deg,#30343c,#78
                 open(forest ?? false);
               },
             }),
-          error ? div("cfError", error) : null,
-          data?.invalid ? small(data.invalid + " 份记录异常，未计入") : null,
+          error ? div("cfError", tr(error)) : null,
+          data?.invalid ? small(data.invalid + tr(" 份记录异常，未计入")) : null,
         ),
       );
     }
