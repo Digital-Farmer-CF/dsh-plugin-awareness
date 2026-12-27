@@ -1,11 +1,16 @@
 {
-  "version": "1.4.14",
+  "version": "1.4.15",
   "branch": "jiuba",
-  "revision": "d0b7e9b46aa3a214737630a2899f8ebaf939c45b",
-  "updatedAt": "2026-12-26T10:20:00.788Z",
-  "buildTime": "2026-12-26T10:20:00.788Z",
-  "notes": "1.去掉AI字体\n2.增加卡片动效\n3.增加浇水动效",
+  "revision": "cd75885acc8e8a1e17a0c9d15e0bd28fb3dd6013",
+  "updatedAt": "2026-12-27T06:05:46.249Z",
+  "buildTime": "2026-12-27T06:05:46.249Z",
+  "notes": "1. 新增三种卡片风格，支持自由切换。\n2. 新增配色切换，支持浅色、深色及跟随系统。\n3. 新增英语，支持中英文切换。\n4. 优化卡片 3D 倾斜及鼠标追光效果。\n5. 优化猫狗吃饭动画，修复吃饭时衣服消失的问题。\n6. 优化部分卡片布局与细节。",
   "history": [
+    {
+      "version": "1.4.14",
+      "updatedAt": "2026-12-26T10:20:00.788Z",
+      "notes": "1.去掉AI字体\n2.增加卡片动效\n3.增加浇水动效"
+    },
     {
       "version": "1.4.13",
       "updatedAt": "2026-12-26T08:10:22.698Z",
@@ -69,14 +74,14 @@
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "3aaa443d7a828e1a3163fe850c31e0545a975b5ac9378a022d0585560739fe5e",
+    "client.js": "a155c900a0dd6d00d79dd3576d595eafebd6bb1d389d67bfcf591ec3d0906559",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "069ccca882cbe086361475b480e8da0e504bbc9eed48bb3e7c32b50ac8cee28b",
-    "package.json": "fb879984dd0c145a59b97cafe1607b6e5fea9887089ccdd907c980741df49304",
-    "sanctuary/assets/index-CFSvEEl7.js": "7be27ddfb3cd3fe0ea14b6256333bdbe262a8d3edecfce06a890e64a371138b6",
-    "sanctuary/assets/index-D4Hz-j6Q.css": "871e42aca7f3fcf3acf6e5f39e4cdac274917ebbcc1a261ed9eca2502d706d6c",
+    "index.js": "80dedd63c9d7344613dcc03cd0230ea9609708a49e942013299dddf242a6c8e5",
+    "package.json": "dad988c4456c16ddc153b717ada981227c3454fc1512ae9a6103c998a0c564ed",
+    "sanctuary/assets/index-C83O3N_6.js": "c0157711f1fe28a474a686c83d785086f46dbd7be592df244babfb068c252d34",
+    "sanctuary/assets/index-XvkkNzlp.css": "7eff9b52507b3f963660d016594c077d832189c02c11e69d9e7a706eaa43bda0",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
-    "sanctuary/index.html": "c93ba1cfe81c9e2776272813e21bfac9ca5c5e52b67e77c2334dc803ff6b7234",
+    "sanctuary/index.html": "23ff578a36e61994d9d900209acbfd101b02fc052d1f44df42d5e16cecc5d2df",
     "sanctuary/pets/jiuba_0.webp": "077cd6fc9883c9e5f5bd8a11fa149d5ade45082ff91201b4bd010b0e425f828d",
     "sanctuary/pets/jiuba_1.webp": "dd2bedce27b7d8261234e2d9ef8d67eee58bfc3df9179b702cc34444c7b7deb0",
     "sanctuary/pets/jiuba_2.webp": "76359a44f01cbbdad23da2c138799fa29b4e2f6e5d389388222a0e3f6bb3f2be",
