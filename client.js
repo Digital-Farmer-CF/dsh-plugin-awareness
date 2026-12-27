@@ -1470,7 +1470,7 @@ window.__ModuleLoader__.load({
         ),
         div(
           "cfGround cfRow",
-          bows.total ? small(tr("累计 ") + bowCount(bows.total, en)) : div(""),
+          bows.total > 0 && div("cfBowTotal", tr("累计 "), h("span", null, bowCount(bows.total, en))),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -2403,6 +2403,7 @@ window.__ModuleLoader__.load({
 .cfTrack div{height:100%;background:linear-gradient(90deg,var(--green),color-mix(in srgb,var(--green) 78%,#a9f0be));border-radius:999px;transition:width .6s var(--ease-spring)}
 .cfTree .cfTrack{height:4px;width:112px;max-width:100%}
 .cfDate{grid-column:1/-1;justify-content:space-between}
+.cf :is(.cfDate,.cfCalFoot,.cfCycleEmpty,.cfCycleSummary) small{font-size:13px}
 .cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 .cfFest div{text-align:center}.cfFest b{display:block;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -2576,6 +2577,10 @@ window.__ModuleLoader__.load({
 .cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:999px;margin-left:auto}
 .cfKinds .cfHallBtn+.cfVisit,.cfKinds .cfHallBtn+.cfAgain,.cfKinds .cfAgain+.cfVisit{margin-left:4px}
 .cfTempleCard{grid-column:1/-1;min-height:218px}
+.cfTempleCard .cfGround{flex-wrap:wrap}
+.cfTempleCard .cfWater{margin-left:auto}
+.cfBowTotal{min-width:0;color:var(--green);font-size:15px;font-weight:600;line-height:1.4}
+.cfBowTotal span{white-space:nowrap}
 .cfTempleScene{width:100%;max-width:440px;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
 .cfTempleScene:hover,.cfTempleScene:focus-visible{filter:drop-shadow(0 0 12px rgba(210,175,92,.38));transform:translateY(-1px)}
 .cfCardMe{animation:cfMeBob 3.2s ease-in-out infinite}
@@ -2614,7 +2619,7 @@ window.__ModuleLoader__.load({
 .cf .cfCycleDay:hover,.cf .cfCycleDay[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .cfCycleEmpty,.cfCycleSummary{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:10px;font-size:13px}
 .cfCycleEmpty{justify-items:center;padding:12px 0 6px}
-.cfCycleLegend{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:11px;color:var(--muted)}
+.cfCycleLegend{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:13px;color:var(--muted)}
 .cfCycleLegend span{display:inline-flex;align-items:center;gap:4px}
 .cfCycleLegend span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phase);box-sizing:border-box}
 .cfCycleLegend [data-phase=expected]::before{background:none;border:1px dashed var(--phase)}
@@ -2702,9 +2707,9 @@ window.__ModuleLoader__.load({
 .cfCalNavBtn,.cfCalAddIcon{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);line-height:1}
 .cfCalNavBtn:hover,.cfCalAddIcon:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .cfCalAddIcon{margin-left:2px;border:1px solid var(--line);background:var(--glass-pill);font-size:16px;color:var(--ink)}
-.cfCalWk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.cfCalWk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:var(--muted);margin-bottom:10px}
 .cfCalGrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;column-gap:2px;flex:1;align-content:space-between}
-.cfCalCell{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .15s}
+.cfCalCell{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);transition:background .15s}
 .cfCalOut{color:var(--muted);opacity:.3}
 .cfCalToday{background:var(--ink);color:var(--paper);width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:650;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--ink) 45%,transparent)}
 .cfCalHasBill{cursor:pointer;padding:2px}
@@ -2739,19 +2744,18 @@ window.__ModuleLoader__.load({
 .cf .cfPreferences{font-size:12px;line-height:18px;color:var(--muted);gap:5px;border-radius:16px;padding:6px 9px}
 .cf .cfPreferences:hover{background:var(--glass);color:var(--ink)}
 .cfDialog:has(.cfAppearance){width:min(428px,94vw);padding:clamp(16px,4vw,24px)}
-.cfDialog:has(.cfAppearance)>.cfRow b{font:600 16px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
+.cfDialog:has(.cfAppearance)>.cfRow b{font-size:16px;font-weight:600;line-height:1.4;letter-spacing:normal}
+.cfDialog:has(.cfAppearance)>.cfRow button{font-size:12px;line-height:18px;color:var(--muted);padding:6px 0 6px 8px}
+.cfDialog:has(.cfAppearance)>.cfRow button:is(:hover,:focus-visible){color:var(--ink)}
 .cfAppearance fieldset{border:none;padding:0;margin:20px 0 0;min-width:0}
 .cfAppearance legend{font-size:13px;color:var(--muted);padding:0;margin:0 0 8px}
 .cfStyles,.cfModes{display:grid;gap:8px}
 .cfModes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cf .cfAppearance button{font-size:14px;line-height:20px;border-radius:13px}
 .cf .cfStyles button,.cf .cfModes button{border:1px solid var(--line);background:var(--glass);min-width:0}
-.cf .cfStyles button{display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;isolation:isolate;--accent:var(--green);padding:10px 14px;text-align:left}
-.cfStyles strong,.cfStyles small{display:block}
-.cfStyles strong{font-weight:600}
-.cf .cfStyles small{font-size:13px;line-height:1.4;margin-top:2px}
+.cf .cfStyles button{display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;isolation:isolate;--accent:var(--green);padding:11px 14px;text-align:left;font-weight:600;overflow-wrap:anywhere}
 .cfChecked{margin-left:auto;color:var(--green);font-weight:600}
-.cf .cfModes button{display:grid;gap:6px;justify-items:center;padding:8px 4px 6px;font-size:13px}
+.cf .cfModes button{display:grid;gap:6px;justify-items:center;padding:8px 4px 6px}
 .cf .cfAppearance :is(.cfStyles,.cfModes) button[aria-pressed=true]{border-color:var(--green);background:color-mix(in srgb,var(--green) 7%,var(--glass));box-shadow:inset 0 0 0 .5px var(--green)}
 .cfModePreview{display:flex;position:relative;width:min(100%,84px);height:38px;border-radius:8px;overflow:hidden}
 .cfSwatch{position:absolute;inset:0;padding:6px;display:grid}
@@ -4891,12 +4895,12 @@ window.__ModuleLoader__.load({
     };
     // The default retains the original surface light and 1px edge.
     const stylesAvailable = [
-      ["bento", "Magic Bento", "Magic Bento", "表面追光与边缘微光", "Surface glow and edge light"],
-      ["tilted", "Tilted Card", "Tilted Card", "立体展示 · 日历、树和寺庙随指针轻倾", "Tilt the daily card, trees and temple with your pointer"],
-      ["profile", "Profile Card", "Profile Card", "宠物档案 · 穿搭、喂食与全息光泽", "Pet portraits with outfits, feeding and holographic shine"],
+      ["bento", "Magic Bento"],
+      ["tilted", "Tilted Card"],
+      ["profile", "Profile Card"],
     ];
     const displayModes = [["auto", "跟随 DSH", "Auto"], ["light", "浅色", "Light"], ["dark", "深色", "Dark"]];
-    const languages = [["zh", "中文", "中文"], ["en", "English", "English"]];
+    const languages = [["zh", "中文"], ["en", "English"]];
     const appearanceKey = "awareness-dudu.appearance.v1";
     function readAppearance() {
       let raw;
@@ -4942,14 +4946,13 @@ window.__ModuleLoader__.load({
         const mode = key === "mode";
         return h("fieldset", null, h("legend", null, title),
           div(style ? "cfStyles" : mode ? "cfModes" : "cfSegments",
-            ...choices.map(([id, cn, us, hint, hintEn]) => {
+            ...choices.map(([id, cn, us = cn]) => {
               const selected = prefs[key] === id;
               const label = en ? us : cn;
               return button([
                 mode && h("span", { key: "preview", className: "cfModePreview", "aria-hidden": true },
                   id === "auto" ? [swatch("light"), swatch("dark")] : swatch(id)),
-                h("span", { key: "name" }, style ? h("strong", null, label) : label,
-                  style && small(en ? hintEn : hint)),
+                h("span", { key: "name" }, label),
                 style && selected && h("span", { key: "check", className: "cfChecked", "aria-hidden": true }, "✓"),
               ], () => change(key, id), { key: id, "aria-pressed": selected });
             })
