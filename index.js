@@ -152,6 +152,7 @@ function readLocalConfig(raw) {
   }
 }
 
+const billMonth = /^\d{4}-(0[1-9]|1[0-2])$/;
 function normalizeServerBills(rawList) {
   if (!Array.isArray(rawList)) return null;
   const out = [];
@@ -163,6 +164,8 @@ function normalizeServerBills(rawList) {
     out.push({
       id: typeof x.id === "string" && x.id.trim() ? x.id.trim().slice(0, 64) : "b-" + i,
       name,
+      paidMonths: Array.isArray(x.paidMonths)
+        ? x.paidMonths.filter(m => typeof m === "string" && billMonth.test(m)) : [],
       day: Math.min(31, Math.max(1, Math.floor(Number(x.day) || 1))),
       amount:
         x.amount === "" || x.amount === null || x.amount === undefined
@@ -385,13 +388,35 @@ export function store(vault, dir) {
     return task;
   }
 
-  function saveBills(rawList) {
-    const list = normalizeServerBills(rawList);
-    if (!list) throw new Conflict("账单格式有误");
+  function saveBills(rawList, payment) {
     const task = pending.then(async () => {
-      await mkdir(dir, { recursive: true });
       const before = await optional(billsFile);
+      const saved = readLocalBills(before);
+      if (before !== null && !saved) throw new Conflict("账单格式有误");
+      // A payment changes just one occurrence. Never replace other months from a stale client.
+      const marking = payment !== undefined;
+      let list = saved;
+      if (!marking || !list) {
+        list = normalizeServerBills(rawList);
+        if (!list || list.length !== rawList.length) throw new Conflict("账单格式有误");
+      }
+      if (new Set(list.map(b => b.id)).size !== list.length) throw new Conflict("账单格式有误");
+      if (marking) {
+        const bill = list.find(b => b.id === payment?.id);
+        if (!bill || typeof payment.paid !== "boolean" ||
+            typeof payment.month !== "string" || !billMonth.test(payment.month))
+          throw new Conflict("账单格式有误");
+        const months = new Set(bill.paidMonths);
+        if (payment.paid) months.add(payment.month);
+        else months.delete(payment.month);
+        bill.paidMonths = [...months].sort();
+      } else if (saved) {
+        const history = new Map(saved.map(b => [b.id, b.paidMonths]));
+        for (const bill of list) bill.paidMonths = history.get(bill.id) || [];
+      }
+      await mkdir(dir, { recursive: true });
       await save(billsFile, before, JSON.stringify(list, null, 2));
+      return list;
     });
     pending = task.catch(() => {});
     return task;
@@ -1030,8 +1055,8 @@ export function createHandler(config = {}, onReload = null) {
                 if (body.length > 32768) throw new Conflict("账单数据过长");
               }
               const parsed = JSON.parse(body);
-              await db.saveBills(parsed?.bills);
-              result = { ok: true };
+              const bills = await db.saveBills(parsed?.bills, parsed?.payment);
+              result = { ok: true, bills };
             } else if (
               req.method === "POST" &&
               route === "/water" &&
