@@ -2845,26 +2845,26 @@ window.__ModuleLoader__.load({
 .cfMonthFace[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
 .cfCalPaid{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;width:16px;height:16px;background:var(--green);color:var(--paper);border-radius:50%;font-size:11px;font-weight:700;box-shadow:0 0 0 1px var(--paper)}
 .cfCalPast .cfCalIconWrap:has(.cfCalPaid){opacity:1;filter:none}
-.cf .cfBillFolder{position:relative;display:block;width:100%;height:147px;flex:none;margin:10px auto 0;border-radius:16px;text-align:left;max-width:420px;--file:color-mix(in srgb,var(--paper) 87%,var(--ink))}
+.cf .cfBillFolder{position:relative;display:block;width:100%;height:147px;flex:none;margin:10px auto 0;border-radius:16px;text-align:left;max-width:420px;--file:color-mix(in srgb,var(--paper) 88%,var(--ink));--pocket:color-mix(in srgb,var(--paper) 92%,var(--ink))}
 .cf .cfBillFolder[data-empty=true]{height:76px}
 .cfBillFolder[aria-expanded=true] .cfFiles:empty{background:var(--paper);border-radius:14px;top:46px;inset-inline:15px;opacity:.22}
 .cf .cfBillFolder:is(:hover,:disabled){opacity:1}
 .cf .cfBillFolder:active:not(:disabled){transform:none}
 .cf .cfBillFolder:active:not(:disabled) .cfPocket{transform:scale(.98)}
-.cfBillFolder::before{content:"";position:absolute;inset:31px 1px 0;background:color-mix(in srgb,var(--green) 55%,var(--paper));border-radius:14px 14px 18px 18px;box-shadow:inset 0 1px 0 #fff4}
+.cfBillFolder::before{content:"";position:absolute;inset:31px 1px 0;background:color-mix(in srgb,var(--ink) 17%,var(--paper));border-radius:14px 14px 18px 18px;box-shadow:var(--glass-spec)}
 .cfFiles{position:absolute;inset:0 3px 8px;overflow:hidden;isolation:isolate;pointer-events:none}
 .cfFile{display:flex;align-items:center;position:absolute;left:18%;top:17px;width:64%;height:130px;gap:10px;padding:0 14px 76px;background:var(--file);border:1px solid var(--line);border-radius:15px;box-shadow:var(--glass-spec),0 4px 16px #0002;transform-origin:50% 10%;transition:transform .3s var(--ease-spring)}
 .cfFile strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.cfFile[data-slot="0"]{z-index:1;background:color-mix(in srgb,var(--paper) 80%,white);box-shadow:var(--glass-spec),0 4px 18px #0003}
+.cfFile[data-slot="0"]{z-index:1;background:linear-gradient(var(--glass),var(--glass)),var(--file);box-shadow:var(--glass-spec),0 4px 18px #0003}
 .cfFile[data-slot="1"]{transform:translate(-20%,4px) rotate(-10deg)}
 .cfFile[data-slot="2"]{transform:translate(20%,4px) rotate(10deg);flex-direction:row-reverse}
-.cfPocket{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:12px;height:66px;border-radius:0 14px 17px 17px;padding:10px 17px 8px;background:linear-gradient(165deg,color-mix(in srgb,var(--green) 32%,var(--paper)),color-mix(in srgb,var(--green) 19%,var(--paper)));box-shadow:var(--glass-spec),0 -3px 12px #0001,0 6px 12px -8px #0003;transform-origin:bottom;transition:transform .25s var(--ease-spring)}
-.cfPocket::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:34%;height:10px;border-radius:12px 9px 0 0;background:color-mix(in srgb,var(--green) 32%,var(--paper));transform:skewX(30deg);transform-origin:left bottom;box-shadow:inset 0 1px #fff3}
-.cfPocket::after{content:"";position:absolute;left:0;top:-5px;width:15px;height:10px;background:color-mix(in srgb,var(--green) 32%,var(--paper));border-radius:6px 0 0}
+.cfPocket{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:12px;height:66px;border-radius:0 14px 17px 17px;padding:10px 17px 8px;background:linear-gradient(var(--pocket),var(--glass-strong));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--glass-spec),0 -3px 12px #0001,0 6px 12px -8px #0003;transform-origin:bottom;transition:transform .25s var(--ease-spring)}
+.cfPocket::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:34%;height:10px;border-radius:12px 9px 0 0;background:var(--pocket);transform:skewX(30deg);transform-origin:left bottom;box-shadow:inset 0 1px var(--glass-edge)}
+.cfPocket::after{content:"";position:absolute;left:0;top:-5px;width:15px;height:10px;background:var(--pocket);border-radius:6px 0 0}
 .cfFolderText,.cfFolderCount{display:grid;gap:1px;line-height:1.4;min-width:0}
 .cfFolderText{flex:1}
 .cfFolderText strong{font-size:14px;font-weight:600}
-.cf .cfBillFolder small{color:color-mix(in srgb,var(--ink) 70%,var(--green));font-size:13px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cf .cfBillFolder small{color:var(--muted);font-size:13px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cfFolderCount{text-align:right;color:var(--green);font-size:15px;font-weight:600;white-space:nowrap}
 .cfDrawArea{position:absolute;inset:0 0 157px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;container-type:size;outline:none;pointer-events:none}
 .cfReceipt{position:relative;pointer-events:auto;width:min(92%,328px);height:190px;flex:none;border-radius:21px;background:color-mix(in srgb,var(--paper) 94%,var(--ink));border:1px solid var(--line);box-shadow:var(--glass-spec),var(--glass-shadow);transition:background .2s ease,border-color .2s ease;transform-origin:50% 0}
