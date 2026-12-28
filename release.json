@@ -1,11 +1,16 @@
 {
-  "version": "1.4.17",
+  "version": "1.4.18",
   "branch": "dudu",
-  "revision": "21ccde1e464a6eb4f4a03ec2b7b0879e1409bfd7",
-  "updatedAt": "2026-12-28T02:40:16.830Z",
-  "buildTime": "2026-12-28T02:40:16.830Z",
-  "notes": "1. 新增订阅夹",
+  "revision": "72b0a106e0ea698409a41540cd60e32726c12c8f",
+  "updatedAt": "2026-12-28T07:22:30.473Z",
+  "buildTime": "2026-12-28T07:22:30.473Z",
+  "notes": "1. 适配 DSH 0.4。\n2. 修复收起订阅夹时误关日历的问题。",
   "history": [
+    {
+      "version": "1.4.17",
+      "updatedAt": "2026-12-28T02:40:16.830Z",
+      "notes": "1. 新增订阅夹"
+    },
     {
       "version": "1.4.16",
       "updatedAt": "2026-12-27T06:15:43.836Z",
@@ -84,10 +89,10 @@
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "56b59884d0435dbbd23c546dacf6ce6999e72215570863a59286318a9f18a4b4",
+    "client.js": "f63dc48615e1cb77231dafb4cdc7eb51c2f84224fa2fb579e05f6927bea11b2a",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
     "index.js": "d68248fce84a3562f168a93d6e4e38c4b36c3e408074a35e5b6fb40570268215",
-    "package.json": "001e5c58b300fc83e4d04e5e75de2b4903712b2a070b429342a3602462867ad3",
+    "package.json": "df5af608d27374b88f1208b4f397fe75ad4744a23c16894d35012c115774f1f7",
     "sanctuary/assets/index-C83O3N_6.js": "c0157711f1fe28a474a686c83d785086f46dbd7be592df244babfb068c252d34",
     "sanctuary/assets/index-XvkkNzlp.css": "7eff9b52507b3f963660d016594c077d832189c02c11e69d9e7a706eaa43bda0",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
