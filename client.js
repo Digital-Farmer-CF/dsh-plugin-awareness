@@ -1933,20 +1933,22 @@ window.__ModuleLoader__.load({
 
     function BillReceipt({ bill, due, paid, saving, toggle, edit }) {
       const { en } = R.useContext(Locale);
+      const amount = bill.amount && bill.currency + bill.amount;
       const action = paid ? (en ? "Undo payment mark" : "撤销已支付标记") : (en ? "Mark as paid" : "标记已支付");
       const label = en ? "Edit" : "编辑";
-      return h("div", { className: "cfReceipt", "data-paid": paid },
+      return h("div", { className: "cfReceipt" },
         button([
-          h(BillIcon, { key: "icon", kind: bill.icon, name: bill.name, size: 42 }),
+          h(BillIcon, { key: "icon", kind: bill.icon, name: bill.name, size: 36 }),
           h("strong", { key: "name" }, bill.name),
           h("span", { key: "details", className: "cfReceiptDetails" },
-            h("span", null, due, bill.amount && h("strong", null, bill.currency + bill.amount)),
+            h("span", null, due),
+            amount && h("strong", null, amount),
             paid
               ? h("span", { key: "paid", className: "cfPaidStamp" }, en ? "PAID" : "已支付")
               : h("span", { key: "pending", className: "cfUnpaid" }, en ? "Unpaid" : "待支付")),
         ], toggle, {
           className: "cfMarkBill", "aria-disabled": saving, "aria-pressed": paid,
-          title: bill.name + " · " + action, "aria-label": bill.name + " · " + due + " · " + action,
+          title: bill.name + " · " + action, "aria-label": [bill.name, due, amount, action].filter(Boolean).join(" · "),
         }),
         button(label, edit, { className: "cfReceiptEdit", disabled: saving,
           "aria-label": label + " · " + bill.name }),
@@ -1961,13 +1963,13 @@ window.__ModuleLoader__.load({
       return button([
         h("span", { key: "files", className: "cfFiles", "aria-hidden": true },
           ...stack.map((b, i) => h("span", { key: b.id, className: "cfFile", "data-slot": i },
-            h(BillIcon, { kind: b.icon, name: b.name, size: 30 }),
-            h("strong", null, b.name)))),
+            h(BillIcon, { kind: b.icon, name: b.name, size: 26 }),
+            i === 0 && h("strong", null, b.name)))),
         h("span", { key: "cover", className: "cfPocket" },
           h("span", { className: "cfFolderText" },
-            h("strong", null, label), small(cue)),
+            total > 0 && !open ? small(cue) : h("strong", null, label)),
           total > 0 && h("span", { className: "cfFolderCount", "aria-live": "polite" },
-            paid + "/" + total, small(en ? "paid" : "已支付")),
+            small(en ? "Paid" : "已付"), h("b", null, paid + "/" + total)),
           svg("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true },
             svg("path", { d: !total ? "M2 8h12M8 2v12" : open && !stack.length ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5",
               fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }))),
@@ -2255,15 +2257,15 @@ window.__ModuleLoader__.load({
                 toggle: () => persist({ payment: { id: current.id, month: period, paid: !isPaid(current) },
                   ...(!serverBills && { bills }) }),
               }),
-              div("cfDealTools",
-                ordered.length > 1 && button("‹", () => browse(-1), { "aria-label": en ? "Previous card" : "上一张" }),
+              ordered.length > 1 && div("cfDealTools",
+                button("‹", () => browse(-1), { "aria-label": en ? "Previous card" : "上一张" }),
                 h("span", { "aria-live": "polite" }, (index + 1) + " / " + ordered.length),
-                ordered.length > 1 && button("›", () => browse(1), { "aria-label": en ? "Next card" : "下一张" }),
+                button("›", () => browse(1), { "aria-label": en ? "Next card" : "下一张" }),
                 button(en ? "Put back" : "收起", () => draw(null), { className: "cfTuck" })),
             ),
             h(BillFolder, {
               stack, open, total: ordered.length, paid: paidCount,
-              cue: open && stack.length ? stack[0].name : footText,
+              cue: footText,
               folderRef: interactive ? folderRef : null, disabled: !interactive,
               draw: () => {
                 if (returning) return;
@@ -2715,7 +2717,7 @@ window.__ModuleLoader__.load({
 .cfBento{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:stretch}
 .cfBentoLeft{display:flex;flex-direction:column;gap:18px}
 .cfBentoLeft .cfCard{min-height:218px;flex:1}
-.cfBillCard{position:relative;display:flex;flex-direction:column}
+.cfBillCard{--folder-height:114px;position:relative;display:flex;flex-direction:column}
 .cfBento.cfBentoSingle{grid-template-columns:minmax(0,1fr)}
 .cfBentoPair .cfBentoLeft{grid-column:1/-1}
 .cfCycle{container-type:inline-size;min-width:0}
@@ -2845,74 +2847,76 @@ window.__ModuleLoader__.load({
 .cfMonthFace[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
 .cfCalPaid{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;width:16px;height:16px;background:var(--green);color:var(--paper);border-radius:50%;font-size:11px;font-weight:700;box-shadow:0 0 0 1px var(--paper)}
 .cfCalPast .cfCalIconWrap:has(.cfCalPaid){opacity:1;filter:none}
-.cf .cfBillFolder{position:relative;display:block;width:100%;height:147px;flex:none;margin:10px auto 0;border-radius:16px;text-align:left;max-width:420px;--file:color-mix(in srgb,var(--paper) 88%,var(--ink));--pocket:color-mix(in srgb,var(--paper) 92%,var(--ink))}
-.cf .cfBillFolder[data-empty=true]{height:76px}
-.cfBillFolder[aria-expanded=true] .cfFiles:empty{background:var(--paper);border-radius:14px;top:46px;inset-inline:15px;opacity:.22}
+.cf .cfBillFolder{position:relative;display:block;width:100%;height:var(--folder-height);flex:none;margin:10px auto 0;border-radius:14px;text-align:left;max-width:420px;--file:color-mix(in srgb,var(--paper) 90%,var(--ink));--pocket:color-mix(in srgb,var(--paper) 93%,var(--ink))}
+.cf .cfBillFolder[data-empty=true]{height:56px}
 .cf .cfBillFolder:is(:hover,:disabled){opacity:1}
-.cf .cfBillFolder:active:not(:disabled){transform:none}
-.cf .cfBillFolder:active:not(:disabled) .cfPocket{transform:scale(.98)}
-.cfBillFolder::before{content:"";position:absolute;inset:31px 1px 0;background:color-mix(in srgb,var(--ink) 17%,var(--paper));border-radius:14px 14px 18px 18px;box-shadow:var(--glass-spec)}
-.cfFiles{position:absolute;inset:0 3px 8px;overflow:hidden;isolation:isolate;pointer-events:none}
-.cfFile{display:flex;align-items:center;position:absolute;left:18%;top:17px;width:64%;height:130px;gap:10px;padding:0 14px 76px;background:var(--file);border:1px solid var(--line);border-radius:15px;box-shadow:var(--glass-spec),0 4px 16px #0002;transform-origin:50% 10%;transition:transform .3s var(--ease-spring)}
+.cfBillFolder:has(.cfFile)::before{content:"";position:absolute;inset:27px 0 0;background:color-mix(in srgb,var(--ink) 14%,var(--paper));border-radius:13px}
+.cfFiles{position:absolute;inset:0 0 8px;overflow:hidden;isolation:isolate;pointer-events:none}
+.cfFile{display:flex;align-items:center;position:absolute;inset:8px 58px auto;height:100%;gap:9px;padding:0 12px 54px;background:var(--file);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 2px 6px #0001;transition:transform .28s var(--ease-spring)}
 .cfFile strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.cfFile[data-slot="0"]{z-index:1;background:linear-gradient(var(--glass),var(--glass)),var(--file);box-shadow:var(--glass-spec),0 4px 18px #0003}
-.cfFile[data-slot="1"]{transform:translate(-20%,4px) rotate(-10deg)}
-.cfFile[data-slot="2"]{transform:translate(20%,4px) rotate(10deg);flex-direction:row-reverse}
-.cfPocket{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:12px;height:66px;border-radius:0 14px 17px 17px;padding:10px 17px 8px;background:linear-gradient(var(--pocket),var(--glass-strong));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--glass-spec),0 -3px 12px #0001,0 6px 12px -8px #0003;transform-origin:bottom;transition:transform .25s var(--ease-spring)}
-.cfPocket::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:34%;height:10px;border-radius:12px 9px 0 0;background:var(--pocket);transform:skewX(30deg);transform-origin:left bottom;box-shadow:inset 0 1px var(--glass-edge)}
-.cfPocket::after{content:"";position:absolute;left:0;top:-5px;width:15px;height:10px;background:var(--pocket);border-radius:6px 0 0}
-.cfFolderText,.cfFolderCount{display:grid;gap:1px;line-height:1.4;min-width:0}
-.cfFolderText{flex:1}
-.cfFolderText strong{font-size:14px;font-weight:600}
-.cf .cfBillFolder small{color:var(--muted);font-size:13px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cfFolderCount{text-align:right;color:var(--green);font-size:15px;font-weight:600;white-space:nowrap}
-.cfDrawArea{position:absolute;inset:0 0 157px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;container-type:size;outline:none;pointer-events:none}
-.cfReceipt{position:relative;pointer-events:auto;width:min(92%,328px);height:190px;flex:none;border-radius:21px;background:color-mix(in srgb,var(--paper) 94%,var(--ink));border:1px solid var(--line);box-shadow:var(--glass-spec),var(--glass-shadow);transition:background .2s ease,border-color .2s ease;transform-origin:50% 0}
-.cfReceipt[data-paid=true]{background:color-mix(in srgb,var(--green) 9%,var(--paper));border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
-.cf .cfMarkBill{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;gap:7px;padding:14px 18px;text-align:left;border-radius:inherit}
-.cf .cfMarkBill>.cfBillLogo{border-radius:12px;box-shadow:0 4px 10px -5px #0003}
-.cfMarkBill>strong{font-size:16px;font-weight:620;line-height:1.4;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cfReceiptDetails{display:flex;margin-top:auto;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:43px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--muted) 40%,transparent);font-size:13px;color:var(--muted);line-height:1.4}
+.cfFile[data-slot="0"]{z-index:1;background:linear-gradient(var(--glass),var(--glass)),var(--file)}
+.cfFile[data-slot="1"]{left:12px;right:38%;transform:translateY(11px) rotate(-2deg);transform-origin:left top}
+.cfFile[data-slot="2"]{right:12px;left:38%;transform:translateY(11px) rotate(2deg);transform-origin:right top;flex-direction:row-reverse}
+.cfPocket{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:10px;height:48px;border-radius:0 12px 14px 14px;padding:0 15px;background:linear-gradient(var(--pocket),var(--glass-strong));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 3px #0001;transition:transform .25s var(--ease-spring)}
+.cfPocket::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:32%;height:9px;border-radius:10px 8px 0 0;background:var(--pocket);transform:skewX(30deg);transform-origin:left bottom}
+.cfPocket::after{content:"";position:absolute;left:0;top:-4px;width:14px;height:8px;background:var(--pocket);border-radius:5px 0 0}
+.cfFolderText{flex:1;min-width:0;line-height:1.4}
+.cfFolderText strong{font-size:14px;font-weight:500}
+.cf .cfBillFolder small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfFolderCount{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.cfFolderCount b{font-size:15px;font-weight:600;color:var(--green)}
+.cfPocket svg{flex:none;color:var(--muted)}
+.cfDrawArea{position:absolute;inset:0 0 calc(var(--folder-height) + 10px);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;container-type:size;outline:none;pointer-events:none}
+.cfReceipt{position:relative;pointer-events:auto;width:min(94%,320px);min-height:156px;flex:none;border-radius:16px;background:var(--glass);box-shadow:0 0 0 1px var(--line),0 4px 12px #0001;transform-origin:50% 0;display:flex}
+.cf .cfMarkBill{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;width:100%;gap:18px 11px;padding:18px;text-align:left;border-radius:inherit}
+.cfMarkBill>strong{font-size:16px;font-weight:600;line-height:1.4;min-width:0;margin-right:40px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfReceiptDetails{grid-column:1/-1;align-self:end;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;min-height:30px;font-size:13px;color:var(--muted);line-height:1.4}
 .cfReceiptDetails>span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cfReceiptDetails strong{display:block;font-size:15px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.cfUnpaid,.cfPaidStamp{white-space:nowrap;font-weight:600;line-height:21px}
-.cfUnpaid{display:flex;align-items:center;gap:6px;font-weight:500}
-.cfUnpaid::before{content:"";display:block;border:1.5px solid currentColor;width:10px;height:10px;border-radius:50%}
-.cfPaidStamp{color:var(--green);border:2px solid currentColor;padding:3px 9px;border-radius:6px;transform:rotate(-8deg);letter-spacing:.08em;box-shadow:inset 0 0 0 1px var(--paper),inset 0 0 0 2px color-mix(in srgb,currentColor 32%,transparent)}
-.cf .cfReceiptEdit{position:absolute;top:13px;right:10px;padding:7px 10px;color:var(--muted);font-size:12px}
-.cfDealTools{pointer-events:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.cfDealTools span{min-width:50px;text-align:center}
-.cf .cfDealTools button{color:var(--ink);width:36px;height:36px;background:var(--glass);border:1px solid var(--line);border-radius:50%;font-size:21px;line-height:1}
-.cf .cfDealTools .cfTuck{width:auto;border-radius:20px;font-size:13px;padding:0 14px;margin-inline-start:8px}
-.cfBillError{position:absolute;inset:auto 12px 145px;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 12px;font-size:13px}
+.cfReceiptDetails strong{grid-column:1/-1;white-space:nowrap;font-size:15px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.cfUnpaid,.cfPaidStamp{grid-area:1/2;white-space:nowrap;line-height:21px}
+.cfUnpaid{display:flex;align-items:center;gap:6px}
+.cfUnpaid::before{content:"";display:block;border:1px solid currentColor;width:11px;height:11px;border-radius:50%}
+.cfPaidStamp{margin-right:3px;color:var(--green);font-weight:600;border:1.5px solid currentColor;padding:3px 9px;border-radius:5px;transform:rotate(-8deg);letter-spacing:.06em}
+.cf .cfReceiptEdit{position:absolute;top:18px;right:7px;padding:0 11px;height:36px;color:var(--muted);font-size:12px}
+.cfDealTools{pointer-events:auto;display:grid;grid-template-columns:1fr auto auto auto minmax(max-content,1fr);align-items:center;width:min(94%,320px);font-size:13px;color:var(--muted)}
+.cfDealTools::before{content:""}
+.cfDealTools span{min-width:48px;text-align:center}
+.cf .cfDealTools button{color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1}
+.cf .cfDealTools .cfTuck{justify-self:end;width:auto;padding-inline:10px;color:var(--muted);font-size:12px}
+.cfBillError{position:absolute;inset:auto 12px var(--folder-height);z-index:14;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 12px;font-size:13px}
 .cf .cfBillError button{padding:4px 8px}
 .cf :is(.cfBillFolder,.cfMarkBill,.cfReceiptEdit,.cfDealTools button):focus-visible{outline:2px solid var(--green);outline-offset:1px}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .cfBillFolder:hover .cfFile[data-slot="0"]{transform:translateY(-5px)}
   .cfBillFolder:hover .cfPocket{transform:translateY(2px)}
-  .cfReceipt:hover{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
-  .cf .cfReceiptEdit:hover{color:var(--ink)}
+  .cf :is(.cfReceiptEdit,.cfDealTools button):hover{color:var(--ink);background:var(--line);border-radius:9px}
 }
 @media(prefers-reduced-motion:no-preference){
   .cfMonthFace{transition:opacity .18s ease}
-  .cfDrawArea .cfReceipt{animation:cfDraw .32s cubic-bezier(.3,.65,.28,1) both}
+  .cf .cfBillFolder:active:not(:disabled){transform:scale(.97)}
+  .cfDrawArea .cfReceipt{animation:cfDraw .32s var(--ease-spring) both}
   .cfDrawArea .cfDealTools{animation:cfDealIn .18s ease .14s backwards}
   .cfDrawArea[data-returning=true] .cfDealTools{animation:none;opacity:0;pointer-events:none}
   .cfDrawArea[data-returning=true] .cfReceipt{animation:cfTuck .18s ease-in both;pointer-events:none}
   .cfPaidStamp{animation:cfStamp .3s var(--ease-spring) backwards}
 }
 @keyframes cfDealIn{from{opacity:0}}
-@keyframes cfDraw{from{transform:translateY(calc(50cqh + 146px)) scale(.7) rotate(-3deg)}80%{transform:translateY(-5px) scale(1.01) rotate(.7deg)}to{transform:none}}
-@keyframes cfTuck{to{transform:translateY(calc(50cqh + 146px)) scale(.7) rotate(3deg)}}
+@keyframes cfDraw{from{opacity:0;transform:translateY(calc(50cqh + 84px)) scale(.76)}to{opacity:1;transform:none}}
+@keyframes cfTuck{to{opacity:0;transform:translateY(calc(50cqh + 84px)) scale(.76)}}
 @keyframes cfStamp{0%{opacity:0;transform:translateX(-5px) rotate(-13deg) scale(1.32)}45%{opacity:1;transform:rotate(-8deg) scale(.91)}75%{transform:rotate(-8deg) scale(1.05)}}
 @container(max-width:385px){
- .cfFile{left:20%;width:60%;padding-inline:9px;gap:6px}
- .cfFile[data-slot="1"]{transform:translate(-24%,3px) rotate(-9deg)}
- .cfFile[data-slot="2"]{transform:translate(24%,3px) rotate(9deg)}
- .cf .cfMarkBill{padding:12px 14px}
+ .cfFile{inset-inline:48px;padding-inline:8px;gap:6px}
+ .cfFile[data-slot="1"]{left:7px}
+ .cfFile[data-slot="2"]{right:7px}
+ .cfPocket{gap:7px;padding-inline:12px}
  .cfBillCard:not(.cfCycle) .cfCalPage{padding-inline:12px}
  .cfBillCard:not(.cfCycle) .cfCalCtrls{gap:1px}
  .cfBillCard:not(.cfCycle) .cfCalGrid{column-gap:0}
+}
+@container(max-width:310px){
+ .cfReceipt,.cfDealTools{width:100%}
+ .cfReceiptDetails strong{letter-spacing:-.03em}
+ .cf .cfMarkBill{padding-inline:12px}
 }
 .cfBillEditor{position:absolute;inset:9px 0 0;background:var(--glass-strong);border:1px solid var(--glass-edge);border-radius:28px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;z-index:10;overflow:auto;box-shadow:var(--glass-spec),var(--glass-shadow);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);animation:cfGlassIn .26s var(--ease-spring) both}
 .cfBillFormGrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px}
