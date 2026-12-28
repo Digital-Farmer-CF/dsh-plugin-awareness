@@ -1994,6 +1994,7 @@ window.__ModuleLoader__.load({
       const folderRef = R.useRef(null);
       const cardRef = R.useRef(null);
       const returnTimer = R.useRef(null);
+      const hideBlockedUntil = R.useRef(0);
       const ordered = R.useMemo(() => [...bills].sort((a, b) => a.day - b.day), [bills]);
       const [selectedId, selectBill] = R.useState(null);
       const [returning, setReturning] = R.useState(false);
@@ -2027,6 +2028,16 @@ window.__ModuleLoader__.load({
         } else {
           setReturning(true);
           returnTimer.current = setTimeout(finish, 180);
+        }
+      }
+
+      function closeOrHide() {
+        if (open) {
+          // The same button becomes Hide after closing, even immediately with reduced motion.
+          hideBlockedUntil.current = performance.now() + 500;
+          draw(null);
+        } else if (performance.now() >= hideBlockedUntil.current) {
+          hide?.();
         }
       }
 
@@ -2164,11 +2175,11 @@ window.__ModuleLoader__.load({
                 },
               ),
               interactive &&
-                hide &&
-                button("×", hide, {
+                (open || hide) &&
+                button("×", closeOrHide, {
                   className: "cfHideCardBtn cfHideInline",
-                  title: tr("隐藏此卡片（可在顶部「模块」恢复）"),
-                  "aria-label": tr("隐藏订阅日历卡片"),
+                  title: open ? tr("收起订阅夹") : tr("隐藏此卡片（可在顶部「模块」恢复）"),
+                  "aria-label": open ? tr("收起订阅夹") : tr("隐藏订阅日历卡片"),
                 }),
             ),
           ),
@@ -2618,7 +2629,7 @@ window.__ModuleLoader__.load({
 .cfSwitch.isOn::after{transform:translateX(16px)}
 .cfHideCardBtn{position:absolute;top:14px;right:14px;z-index:8;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass-strong);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .18s ease,color .15s ease,border-color .15s ease,transform .18s var(--ease-spring)}
 .cfHideInline{position:static;flex-shrink:0;margin-left:4px;z-index:auto}
-.cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1;pointer-events:auto}
+.cfCard:hover .cfHideCardBtn,.cfBillCard:hover .cfHideCardBtn,.cfCalSheetBody:has(.cfDrawArea) .cfHideCardBtn,.cfHideCardBtn:focus-visible{opacity:1;pointer-events:auto}
 .cfHideCardBtn:hover{color:var(--ink);border-color:var(--glass-edge)}
 .cfCardRight{gap:6px;flex-shrink:0}
 .cfSeg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line);margin-bottom:10px}
@@ -4856,6 +4867,7 @@ window.__ModuleLoader__.load({
       "添加固定账单": "Add recurring bill",
       "添加账单": "Add bill",
       "隐藏订阅日历卡片": "Hide bills calendar",
+      "收起订阅夹": "Close subscription folder",
       "日：": ": ",
       " 项": " bills",
       "编辑账单": "Edit bill",
