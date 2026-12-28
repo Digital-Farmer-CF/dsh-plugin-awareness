@@ -1,11 +1,16 @@
 {
-  "version": "1.4.16",
+  "version": "1.4.17",
   "branch": "main",
-  "revision": "d08a9108d8bf5de9ad84ba4c1ea64a235bf99609",
-  "updatedAt": "2026-12-27T06:15:42.980Z",
-  "buildTime": "2026-12-27T06:15:42.980Z",
-  "notes": "1. 去掉寺庙卡片内框，改为整卡倾斜。\n2. 去掉风格说明，统一设置面板和首页卡片字号。",
+  "revision": "59420403fd1f35e6aac08b723ea01f7bb7264878",
+  "updatedAt": "2026-12-28T02:40:16.084Z",
+  "buildTime": "2026-12-28T02:40:16.084Z",
+  "notes": "1. 新增订阅夹",
   "history": [
+    {
+      "version": "1.4.16",
+      "updatedAt": "2026-12-27T06:15:42.980Z",
+      "notes": "1. 去掉寺庙卡片内框，改为整卡倾斜。\n2. 去掉风格说明，统一设置面板和首页卡片字号。"
+    },
     {
       "version": "1.4.15",
       "updatedAt": "2026-12-27T06:05:45.151Z",
@@ -79,10 +84,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "df829df625c3bd27aeddf739cdb0548ef8b345c4d1ef3dead10c80f9e6fabe73",
+    "client.js": "f59352f53f681d5312cfb396c72ad925a41a7cb7d9f02a5e3ef40e01baa878eb",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "f581ee1d0609252967589cd46b27657195c23b844245e346173e1c744150224b",
-    "package.json": "dd0f6952f0587642da8c0e8e375b790ecd5297013398e90f83dc369ac51ec92a",
+    "index.js": "0beb29c44a1f143fedf4586d30ef0ba75673e95f8660aab9ad049382b2ac6e55",
+    "package.json": "61bc02e93395477e68d53760638cc05b11c1ac3a3df84e62a58fd58b59ffa832",
     "sanctuary/assets/index-C83O3N_6.js": "c0157711f1fe28a474a686c83d785086f46dbd7be592df244babfb068c252d34",
     "sanctuary/assets/index-XvkkNzlp.css": "7eff9b52507b3f963660d016594c077d832189c02c11e69d9e7a706eaa43bda0",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
