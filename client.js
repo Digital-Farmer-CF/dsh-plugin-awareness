@@ -1931,37 +1931,50 @@ window.__ModuleLoader__.load({
         }));
     }
 
-    function BillFolderIcon() {
-      return h("span", { className: "cfFolderIcon", "aria-hidden": true },
-        h("i"), h("i"), h("i"));
-    }
-
-    function BillReceipt({ bill, due, paid, saving, toggle, edit, index }) {
+    function BillReceipt({ bill, due, paid, saving, toggle, edit }) {
       const { en } = R.useContext(Locale);
-      const action = paid ? (en ? "Undo payment mark" : "撤销已支付") : (en ? "Mark as paid" : "标记已支付");
+      const action = paid ? (en ? "Undo payment mark" : "撤销已支付标记") : (en ? "Mark as paid" : "标记已支付");
       const label = en ? "Edit" : "编辑";
-      return h("div", {
-        className: "cfReceipt", "data-paid": paid,
-        style: { "--delay": Math.min(4, index) * 22 + "ms" },
-      },
+      return h("div", { className: "cfReceipt", "data-paid": paid },
         button([
-          h(BillIcon, { key: "icon", kind: bill.icon, name: bill.name, size: 32 }),
-          h("span", { key: "info", className: "cfReceiptInfo" },
-            h("strong", null, bill.name),
-            small(due + (bill.amount ? " · " + bill.currency + bill.amount : ""))),
-          paid
-            ? h("span", { key: "paid", className: "cfPaidStamp" }, en ? "PAID" : "已支付")
-            : h("span", { key: "pending", className: "cfUnpaid" }, en ? "Unpaid" : "待支付"),
+          h(BillIcon, { key: "icon", kind: bill.icon, name: bill.name, size: 42 }),
+          h("strong", { key: "name" }, bill.name),
+          h("span", { key: "details", className: "cfReceiptDetails" },
+            h("span", null, due, bill.amount && h("strong", null, bill.currency + bill.amount)),
+            paid
+              ? h("span", { key: "paid", className: "cfPaidStamp" }, en ? "PAID" : "已支付")
+              : h("span", { key: "pending", className: "cfUnpaid" }, en ? "Unpaid" : "待支付")),
         ], toggle, {
           className: "cfMarkBill", "aria-disabled": saving, "aria-pressed": paid,
-          title: action, "aria-label": bill.name + " · " + due + " · " + (en ? "Paid" : "已支付"),
+          title: bill.name + " · " + action, "aria-label": bill.name + " · " + due + " · " + action,
         }),
-        button(svg("svg", { width: 15, height: 15, viewBox: "0 0 20 20", fill: "none",
-          stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
-          svg("path", { d: "M3 17l1-4L14 3a2 2 0 0 1 3 3L7 16zM12 5l3 3" })),
-          edit, { className: "cfReceiptEdit", title: label, disabled: saving,
-            "aria-label": label + " · " + bill.name }),
+        button(label, edit, { className: "cfReceiptEdit", disabled: saving,
+          "aria-label": label + " · " + bill.name }),
       );
+    }
+
+    function BillFolder({ stack, open, total, paid, cue, draw, folderRef, disabled }) {
+      const { en } = R.useContext(Locale);
+      const label = !total ? (en ? "Add subscription" : "添加订阅")
+        : !open ? (en ? "Subscriptions" : "订阅夹")
+        : stack.length ? (en ? "Next card" : "下一张") : (en ? "Put back" : "收回卡片");
+      return button([
+        h("span", { key: "files", className: "cfFiles", "aria-hidden": true },
+          ...stack.map((b, i) => h("span", { key: b.id, className: "cfFile", "data-slot": i },
+            h(BillIcon, { kind: b.icon, name: b.name, size: 30 }),
+            h("strong", null, b.name)))),
+        h("span", { key: "cover", className: "cfPocket" },
+          h("span", { className: "cfFolderText" },
+            h("strong", null, label), small(cue)),
+          total > 0 && h("span", { className: "cfFolderCount", "aria-live": "polite" },
+            paid + "/" + total, small(en ? "paid" : "已支付")),
+          svg("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true },
+            svg("path", { d: !total ? "M2 8h12M8 2v12" : open && !stack.length ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5",
+              fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }))),
+      ], draw, {
+        className: "cfBillFolder", ref: folderRef, "aria-expanded": open, disabled,
+        "data-empty": !total, "aria-label": stack.length ? label + " · " + stack[0].name : label,
+      });
     }
 
     const billPeriod = (y, m) => y + "-" + String(m).padStart(2, "0");
@@ -1976,10 +1989,15 @@ window.__ModuleLoader__.load({
       const bills = R.useMemo(() => Array.isArray(serverBills)
         ? serverBills.map(normalizeBill) : loadBills(), [serverBills]);
       R.useEffect(() => { if (serverBills) saveBills(bills); }, [bills, serverBills]);
-      const listRef = R.useRef(null);
       const folderRef = R.useRef(null);
+      const cardRef = R.useRef(null);
+      const returnTimer = R.useRef(null);
       const ordered = R.useMemo(() => [...bills].sort((a, b) => a.day - b.day), [bills]);
-      const [open, setFolderOpen] = R.useState(false);
+      const [selectedId, selectBill] = R.useState(null);
+      const [returning, setReturning] = R.useState(false);
+      const index = ordered.findIndex(b => b.id === selectedId);
+      const current = ordered[index];
+      const open = !!current;
       const [saving, setSaving] = R.useState(false);
       const [saveFailed, setSaveFailed] = R.useState(false);
       const [view, setView] = R.useState(() => ({ y: parsed.y, m: parsed.m }));
@@ -1988,22 +2006,36 @@ window.__ModuleLoader__.load({
       const [editing, setEditing] = R.useState(null);
       const bankList = useBankIcons();
       const flipTimer = R.useRef(null);
-      R.useEffect(() => () => clearTimeout(flipTimer.current), []);
+      R.useEffect(() => () => {
+        clearTimeout(flipTimer.current);
+        clearTimeout(returnTimer.current);
+      }, []);
 
-      function showDay(items, day) {
+      // Keep a single card out. Finish its return before dealing the next one.
+      function draw(bill) {
+        clearTimeout(returnTimer.current);
         setHoverBill(null);
-        if (items.length === 1) {
-          setEditing({ ...items[0] });
-          return;
+        const finish = () => {
+          setReturning(false);
+          selectBill(bill?.id ?? null);
+          if (!bill) folderRef.current?.focus({ preventScroll: true });
+        };
+        if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+          finish();
+        } else {
+          setReturning(true);
+          returnTimer.current = setTimeout(finish, 180);
         }
-        setFolderOpen(true);
-        const first = ordered.findIndex(b => b.day >= day);
-        requestAnimationFrame(() => {
-          const row = listRef.current?.children[first];
-          row?.querySelector("button")?.focus({ preventScroll: true });
-          if (row) listRef.current.scrollTop = row.offsetTop - 4;
-        });
       }
+
+      function browse(delta) {
+        if (!returning && ordered.length > 1)
+          draw(ordered[(index + delta + ordered.length) % ordered.length]);
+      }
+
+      R.useEffect(() => {
+        if (current && !editing) cardRef.current?.focus({ preventScroll: true });
+      }, [current?.id, editing]);
 
       function addBill() {
         setEditing({ id: null, name: "", day: parsed.d, amount: "", currency: "¥", icon: "gpt" });
@@ -2020,7 +2052,7 @@ window.__ModuleLoader__.load({
         )?.matches;
         clearTimeout(flipTimer.current);
         setHoverBill(null);
-        if (reduced) {
+        if (open || reduced) {
           setView(next);
           setFlip(null);
           return;
@@ -2085,7 +2117,7 @@ window.__ModuleLoader__.load({
         const period = billPeriod(y, m);
         const isPaid = b => b.paidMonths.includes(period);
         const paidCount = bills.filter(isPaid).length;
-        const folderName = en ? "Subscriptions" : "订阅夹";
+        const stack = ordered.slice(index + 1).concat(ordered.slice(0, Math.max(0, index))).slice(0, 3);
         const footText = hoverBill
           ? (isPaid(hoverBill) ? (en ? "Paid · " : "已支付 · ") : tr("每月 ") + hoverBill.day + tr(" 号 · ")) + hoverBill.name
           : nextDue
@@ -2176,7 +2208,7 @@ window.__ModuleLoader__.load({
                             ),
                         ),
                       ],
-                      interactive ? () => showDay(items, cell.day) : undefined,
+                      interactive ? () => draw(primary) : undefined,
                       {
                         disabled: !interactive || saving,
                         key: "d" + cell.day,
@@ -2205,43 +2237,41 @@ window.__ModuleLoader__.load({
                 }),
               ),
             ),
-            (interactive || open) && h("div", {
-              "aria-hidden": !open, inert: open && interactive ? undefined : "",
+            open && interactive && h("div", {
+              className: "cfDrawArea", role: "group", "aria-label": current.name,
+              ref: cardRef, tabIndex: -1, key: current.id, "data-returning": returning,
               onKeyDown: e => {
-                if (e.key === "Escape") {
-                  setFolderOpen(false);
-                  folderRef.current?.focus({ preventScroll: true });
-                }
+                if (e.key === "Escape") draw(null);
+                else if (e.key === "ArrowRight") browse(1);
+                else if (e.key === "ArrowLeft") browse(-1);
+                else return;
+                e.preventDefault();
               },
-              className: "cfReceiptList", ref: interactive ? listRef : null, key: period, role: "group",
-              "aria-label": folderName + " · " + monthYear(y, m, en),
             },
-              !bills.length && button(en ? "+ Add subscription" : "＋ 添加订阅", addBill, { className: "cfEmptyFolder" }),
-              ...ordered.map((b, i) => h(BillReceipt, {
-                key: b.id, bill: b, index: i, saving,
-                due: shortDate(en, period + "-" + Math.min(b.day, dataObj.daysInMonth)),
-                paid: isPaid(b), edit: () => setEditing({ ...b }),
-                toggle: () => persist({ payment: { id: b.id, month: period, paid: !isPaid(b) },
+              h(BillReceipt, {
+                bill: current, saving,
+                due: shortDate(en, period + "-" + Math.min(current.day, dataObj.daysInMonth)),
+                paid: isPaid(current), edit: () => setEditing({ ...current }),
+                toggle: () => persist({ payment: { id: current.id, month: period, paid: !isPaid(current) },
                   ...(!serverBills && { bills }) }),
-              })),
+              }),
+              div("cfDealTools",
+                ordered.length > 1 && button("‹", () => browse(-1), { "aria-label": en ? "Previous card" : "上一张" }),
+                h("span", { "aria-live": "polite" }, (index + 1) + " / " + ordered.length),
+                ordered.length > 1 && button("›", () => browse(1), { "aria-label": en ? "Next card" : "下一张" }),
+                button(en ? "Put back" : "收起", () => draw(null), { className: "cfTuck" })),
             ),
+            h(BillFolder, {
+              stack, open, total: ordered.length, paid: paidCount,
+              cue: open && stack.length ? stack[0].name : footText,
+              folderRef: interactive ? folderRef : null, disabled: !interactive,
+              draw: () => {
+                if (returning) return;
+                if (!ordered.length) addBill();
+                else draw(stack[0]);
+              },
+            }),
           ),
-          button([
-            h(BillFolderIcon, { key: "icon" }),
-            h("span", { key: "label", className: "cfFolderText" },
-              h("strong", null, folderName),
-              small(open ? (en ? "Tap to mark or undo" : "点卡片切换已付状态") : footText)),
-            h("span", { key: "count", className: "cfFolderCount", "aria-live": "polite" },
-              paidCount + "/" + bills.length, small(en ? "paid" : "已支付")),
-            svg("svg", { key: "arrow", className: "cfFolderArrow", width: 14, height: 14,
-              viewBox: "0 0 16 16", "aria-hidden": true },
-              svg("path", { d: "M3 10l5-5 5 5", fill: "none", stroke: "currentColor",
-                strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" })),
-          ], interactive ? () => {
-            setHoverBill(null);
-            if (!open) listRef.current?.scrollTo(0, 0);
-            setFolderOpen(!open);
-          } : undefined, { className: "cfBillFolder", ref: interactive ? folderRef : null, "aria-expanded": open, disabled: !interactive }),
         );
       }
 
@@ -2251,6 +2281,7 @@ window.__ModuleLoader__.load({
         setSaveFailed(false);
         try {
           await onSaveBills(body);
+          if (body.bills && current && !body.bills.some(b => b.id === current.id)) selectBill(null);
           setEditing(null);
         } catch {
           setSaveFailed(true);
@@ -2811,63 +2842,74 @@ window.__ModuleLoader__.load({
 .cfCalMore{position:absolute;left:-4px;top:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:9px;font-weight:650;line-height:15px;text-align:center}
 .cfBillBody,.cfMonthFace{display:flex;flex-direction:column;flex:1;min-width:0}
 .cfBillBody{position:relative}
-.cfMonthFace[aria-hidden=true],.cfReceiptList[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
+.cfMonthFace[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
 .cfCalPaid{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;width:16px;height:16px;background:var(--green);color:var(--paper);border-radius:50%;font-size:11px;font-weight:700;box-shadow:0 0 0 1px var(--paper)}
 .cfCalPast .cfCalIconWrap:has(.cfCalPaid){opacity:1;filter:none}
-.cf .cfBillFolder{display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid var(--line);margin-top:12px;padding:12px 2px 1px}
-.cf .cfBillFolder:disabled{opacity:1}
-.cfFolderText{display:grid;min-width:0;flex:1;gap:1px}
-.cf .cfBillFolder .cfFolderText small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cfFolderText strong{font-weight:600;font-size:14px}
-.cf .cfBillFolder small{color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
-.cfFolderCount{display:grid;text-align:right;color:var(--green);font-size:15px;font-weight:600;line-height:1.4;white-space:nowrap}
-.cfFolderCount small{font-weight:400}
-.cfFolderArrow{flex:none;color:var(--muted);transition:transform .25s var(--ease-spring)}
-.cfBillFolder[aria-expanded=true] .cfFolderArrow{transform:rotate(180deg)}
-.cfFolderIcon{position:relative;display:block;flex:none;width:42px;height:30px;isolation:isolate;background:color-mix(in srgb,var(--green) 70%,black);border-radius:0 5px 6px 6px;box-shadow:0 5px 10px -5px color-mix(in srgb,var(--green) 50%,transparent)}
-.cfFolderIcon::before{content:"";position:absolute;left:0;top:-4px;width:20px;height:7px;background:inherit;border-radius:5px 5px 0 0;transform:skew(20deg);transform-origin:bottom left}
-.cfFolderIcon i{position:absolute;inset:2px 4px 3px;background:white;border-radius:4px;box-shadow:0 -1px 2px #0002;transform-origin:50% 100%;transition:transform .3s var(--ease-spring)}
-.cfFolderIcon i:first-child{transform:rotate(-6deg);background:color-mix(in srgb,white 65%,var(--green))}
-.cfFolderIcon i:nth-child(2){transform:rotate(6deg)}
-.cfFolderIcon i:last-child{transform:translateY(3px);background:color-mix(in srgb,white 83%,var(--green))}
-.cfFolderIcon::after{content:"";position:absolute;inset:8px 0 0;border-radius:5px 5px 6px 6px;background:linear-gradient(color-mix(in srgb,var(--green) 78%,white),var(--green));box-shadow:inset 0 1px 0 #ffffff52;transform:perspective(70px) rotateX(-9deg);transform-origin:bottom;transition:transform .28s var(--ease-spring)}
-.cfBillFolder[aria-expanded=true] .cfFolderIcon::after{transform:perspective(70px) rotateX(-34deg)}
-.cfBillFolder[aria-expanded=true] i:first-child{transform:translateY(-4px) rotate(-13deg)}
-.cfBillFolder[aria-expanded=true] i:nth-child(2){transform:translateY(-4px) rotate(13deg)}
-.cfBillFolder[aria-expanded=true] i:last-child{transform:translateY(-6px)}
-.cfReceiptList{position:absolute;inset:-4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:4px;display:flex;flex-direction:column;gap:10px}
-.cfReceipt{position:relative;display:flex;align-items:center;flex:none;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--glass);box-shadow:var(--glass-spec),0 5px 12px -10px #0004;transition:background .2s ease,border-color .2s ease}
-.cfReceipt[data-paid=true]{background:color-mix(in srgb,var(--green) 6%,var(--glass));border-color:color-mix(in srgb,var(--green) 28%,var(--line))}
-.cf .cfMarkBill{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:15px 10px 15px 13px;text-align:left;border-radius:15px}
-.cfReceiptInfo{display:grid;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
-.cfReceiptInfo strong{font-size:14px;font-weight:600;line-height:1.4}
-.cf .cfReceiptInfo small{font-size:13px;line-height:1.4}
-.cfUnpaid,.cfPaidStamp{font-size:13px;font-weight:600;white-space:nowrap;line-height:20px}
-.cfUnpaid{color:var(--muted);font-weight:500;padding-inline:6px}
-.cfPaidStamp{display:inline-block;color:var(--green);border:2px solid currentColor;padding:2px 6px;border-radius:6px;transform:rotate(-8deg);letter-spacing:.04em;box-shadow:inset 0 0 0 1px var(--paper),inset 0 0 0 2px color-mix(in srgb,currentColor 28%,transparent)}
-.cf .cfReceiptEdit{flex:none;width:38px;height:40px;display:grid;place-items:center;color:var(--muted);border-left:1px dashed var(--line);font-size:12px}
-.cf .cfEmptyFolder{margin:auto;padding:12px;color:var(--green);font-size:14px;font-weight:600}
-.cfBillError{position:absolute;inset:auto 12px 65px;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 12px;font-size:13px}
+.cf .cfBillFolder{position:relative;display:block;width:100%;height:147px;flex:none;margin:10px auto 0;border-radius:16px;text-align:left;max-width:420px;--file:color-mix(in srgb,var(--paper) 87%,var(--ink))}
+.cf .cfBillFolder[data-empty=true]{height:76px}
+.cfBillFolder[aria-expanded=true] .cfFiles:empty{background:var(--paper);border-radius:14px;top:46px;inset-inline:15px;opacity:.22}
+.cf .cfBillFolder:is(:hover,:disabled){opacity:1}
+.cf .cfBillFolder:active:not(:disabled){transform:none}
+.cf .cfBillFolder:active:not(:disabled) .cfPocket{transform:scale(.98)}
+.cfBillFolder::before{content:"";position:absolute;inset:31px 1px 0;background:color-mix(in srgb,var(--green) 55%,var(--paper));border-radius:14px 14px 18px 18px;box-shadow:inset 0 1px 0 #fff4}
+.cfFiles{position:absolute;inset:0 3px 8px;overflow:hidden;isolation:isolate;pointer-events:none}
+.cfFile{display:flex;align-items:center;position:absolute;left:18%;top:17px;width:64%;height:130px;gap:10px;padding:0 14px 76px;background:var(--file);border:1px solid var(--line);border-radius:15px;box-shadow:var(--glass-spec),0 4px 16px #0002;transform-origin:50% 10%;transition:transform .3s var(--ease-spring)}
+.cfFile strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cfFile[data-slot="0"]{z-index:1;background:color-mix(in srgb,var(--paper) 80%,white);box-shadow:var(--glass-spec),0 4px 18px #0003}
+.cfFile[data-slot="1"]{transform:translate(-20%,4px) rotate(-10deg)}
+.cfFile[data-slot="2"]{transform:translate(20%,4px) rotate(10deg);flex-direction:row-reverse}
+.cfPocket{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:12px;height:66px;border-radius:0 14px 17px 17px;padding:10px 17px 8px;background:linear-gradient(165deg,color-mix(in srgb,var(--green) 32%,var(--paper)),color-mix(in srgb,var(--green) 19%,var(--paper)));box-shadow:var(--glass-spec),0 -3px 12px #0001,0 6px 12px -8px #0003;transform-origin:bottom;transition:transform .25s var(--ease-spring)}
+.cfPocket::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:34%;height:10px;border-radius:12px 9px 0 0;background:color-mix(in srgb,var(--green) 32%,var(--paper));transform:skewX(30deg);transform-origin:left bottom;box-shadow:inset 0 1px #fff3}
+.cfPocket::after{content:"";position:absolute;left:0;top:-5px;width:15px;height:10px;background:color-mix(in srgb,var(--green) 32%,var(--paper));border-radius:6px 0 0}
+.cfFolderText,.cfFolderCount{display:grid;gap:1px;line-height:1.4;min-width:0}
+.cfFolderText{flex:1}
+.cfFolderText strong{font-size:14px;font-weight:600}
+.cf .cfBillFolder small{color:color-mix(in srgb,var(--ink) 70%,var(--green));font-size:13px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cfFolderCount{text-align:right;color:var(--green);font-size:15px;font-weight:600;white-space:nowrap}
+.cfDrawArea{position:absolute;inset:0 0 157px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;container-type:size;outline:none;pointer-events:none}
+.cfReceipt{position:relative;pointer-events:auto;width:min(92%,328px);height:190px;flex:none;border-radius:21px;background:color-mix(in srgb,var(--paper) 94%,var(--ink));border:1px solid var(--line);box-shadow:var(--glass-spec),var(--glass-shadow);transition:background .2s ease,border-color .2s ease;transform-origin:50% 0}
+.cfReceipt[data-paid=true]{background:color-mix(in srgb,var(--green) 9%,var(--paper));border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.cf .cfMarkBill{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;gap:7px;padding:14px 18px;text-align:left;border-radius:inherit}
+.cf .cfMarkBill>.cfBillLogo{border-radius:12px;box-shadow:0 4px 10px -5px #0003}
+.cfMarkBill>strong{font-size:16px;font-weight:620;line-height:1.4;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfReceiptDetails{display:flex;margin-top:auto;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:43px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--muted) 40%,transparent);font-size:13px;color:var(--muted);line-height:1.4}
+.cfReceiptDetails>span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cfReceiptDetails strong{display:block;font-size:15px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.cfUnpaid,.cfPaidStamp{white-space:nowrap;font-weight:600;line-height:21px}
+.cfUnpaid{display:flex;align-items:center;gap:6px;font-weight:500}
+.cfUnpaid::before{content:"";display:block;border:1.5px solid currentColor;width:10px;height:10px;border-radius:50%}
+.cfPaidStamp{color:var(--green);border:2px solid currentColor;padding:3px 9px;border-radius:6px;transform:rotate(-8deg);letter-spacing:.08em;box-shadow:inset 0 0 0 1px var(--paper),inset 0 0 0 2px color-mix(in srgb,currentColor 32%,transparent)}
+.cf .cfReceiptEdit{position:absolute;top:13px;right:10px;padding:7px 10px;color:var(--muted);font-size:12px}
+.cfDealTools{pointer-events:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cfDealTools span{min-width:50px;text-align:center}
+.cf .cfDealTools button{color:var(--ink);width:36px;height:36px;background:var(--glass);border:1px solid var(--line);border-radius:50%;font-size:21px;line-height:1}
+.cf .cfDealTools .cfTuck{width:auto;border-radius:20px;font-size:13px;padding:0 14px;margin-inline-start:8px}
+.cfBillError{position:absolute;inset:auto 12px 145px;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 12px;font-size:13px}
 .cf .cfBillError button{padding:4px 8px}
-.cf :is(.cfBillFolder,.cfMarkBill,.cfReceiptEdit,.cfEmptyFolder):focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.cf :is(.cfBillFolder,.cfMarkBill,.cfReceiptEdit,.cfDealTools button):focus-visible{outline:2px solid var(--green);outline-offset:1px}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .cfBillFolder:hover .cfFolderIcon i:last-child{transform:translateY(-5px)}
-  .cfReceipt:hover{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+  .cfBillFolder:hover .cfFile[data-slot="0"]{transform:translateY(-5px)}
+  .cfBillFolder:hover .cfPocket{transform:translateY(2px)}
+  .cfReceipt:hover{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
   .cf .cfReceiptEdit:hover{color:var(--ink)}
 }
 @media(prefers-reduced-motion:no-preference){
   .cfMonthFace{transition:opacity .18s ease}
-  .cfReceiptList{transform-origin:25px 100%;transition:transform .28s var(--ease-spring),opacity .18s ease,visibility .28s}
-  .cfReceiptList[aria-hidden=true]{transform:translateY(32px) scale(.12,.06);transition:transform .22s ease-in,opacity .16s ease .06s,visibility .22s}
-  .cfCalBase .cfReceiptList[aria-hidden=false] .cfReceipt{animation:cfUnfile .24s var(--ease-spring) var(--delay) backwards}
+  .cfDrawArea .cfReceipt{animation:cfDraw .32s cubic-bezier(.3,.65,.28,1) both}
+  .cfDrawArea .cfDealTools{animation:cfDealIn .18s ease .14s backwards}
+  .cfDrawArea[data-returning=true] .cfDealTools{animation:none;opacity:0;pointer-events:none}
+  .cfDrawArea[data-returning=true] .cfReceipt{animation:cfTuck .18s ease-in both;pointer-events:none}
   .cfPaidStamp{animation:cfStamp .3s var(--ease-spring) backwards}
 }
-@keyframes cfUnfile{from{opacity:0;transform:translateY(35px) scale(.94) rotate(-2deg)}}
+@keyframes cfDealIn{from{opacity:0}}
+@keyframes cfDraw{from{transform:translateY(calc(50cqh + 146px)) scale(.7) rotate(-3deg)}80%{transform:translateY(-5px) scale(1.01) rotate(.7deg)}to{transform:none}}
+@keyframes cfTuck{to{transform:translateY(calc(50cqh + 146px)) scale(.7) rotate(3deg)}}
 @keyframes cfStamp{0%{opacity:0;transform:translateX(-5px) rotate(-13deg) scale(1.32)}45%{opacity:1;transform:rotate(-8deg) scale(.91)}75%{transform:rotate(-8deg) scale(1.05)}}
 @container(max-width:385px){
- .cf .cfMarkBill{padding:13px 7px;gap:7px}
- .cf .cfReceiptEdit{width:32px}
- .cf .cfBillFolder{gap:8px}
+ .cfFile{left:20%;width:60%;padding-inline:9px;gap:6px}
+ .cfFile[data-slot="1"]{transform:translate(-24%,3px) rotate(-9deg)}
+ .cfFile[data-slot="2"]{transform:translate(24%,3px) rotate(9deg)}
+ .cf .cfMarkBill{padding:12px 14px}
  .cfBillCard:not(.cfCycle) .cfCalPage{padding-inline:12px}
  .cfBillCard:not(.cfCycle) .cfCalCtrls{gap:1px}
  .cfBillCard:not(.cfCycle) .cfCalGrid{column-gap:0}
