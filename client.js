@@ -2839,8 +2839,8 @@ window.__ModuleLoader__.load({
 .cfBowTotal span{white-space:nowrap}
 .cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
 .cfTempleHeader b{min-width:0;overflow-wrap:anywhere}
-.cfTempleArt{display:flex;align-items:center;gap:4%;width:100%;max-width:416px;margin:auto}
-.cf .cfPrayerThumb{flex:none;width:27%;cursor:zoom-in;margin-bottom:9%;background:transparent}
+.cfTempleArt{display:flex;align-items:center;gap:7%;width:100%;max-width:592px;margin:auto}
+.cf .cfPrayerThumb{flex:none;width:45%;cursor:zoom-in;background:transparent}
 .cfPrayerThumb img,.cfPrayerLarge{display:block;width:100%;height:auto}
 .cfPrayerLarge{margin-top:12px;max-height:76vh;object-fit:contain}
 .cfDialog:has(.cfVisitorForm){width:min(390px,94vw)}
@@ -2858,7 +2858,7 @@ window.__ModuleLoader__.load({
 .cf .cfCoatOptions button[aria-pressed=true]{border-color:var(--ink)}
 .cfVisitorForm .cfWater{justify-self:end}
 .cf .cfVisitorForm :focus-visible,.cf .cfPrayerThumb:focus-visible,.cf .cfEditVisitor:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.cfTempleScene{width:69%;min-width:0;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
+.cfTempleScene{width:48%;min-width:0;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .cfTempleScene:hover{filter:drop-shadow(0 0 12px rgba(210,175,92,.38));transform:translateY(-1px)}
   .cf .cfEditVisitor:hover{color:var(--ink)}
