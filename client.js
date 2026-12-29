@@ -1586,7 +1586,7 @@ window.__ModuleLoader__.load({
               en ? "Gangkar Buddhist Society ↗" : "贡噶佛学会官网 ↗"))));
     }
 
-    function TempleCard({ bows, enter, hide, visitor, save }) {
+    function TempleCard({ enter, hide, visitor, save }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
       const filterId = "prayer" + R.useId().replace(/[^a-z0-9]/gi, "");
@@ -1670,10 +1670,17 @@ window.__ModuleLoader__.load({
         ),
         div(
           "cfGround cfRow",
-          bows.total > 0 && div("cfBowTotal", tr("累计 "), h("span", null, bowCount(bows.total, en))),
-          button([en ? "Articles" : "佛学会文章",
-            feed.count > 0 && h("span", { key: "count", "aria-live": "polite" }, feed.count + (en ? " unread" : " 未读"))],
-            () => { setPanel("articles"); feed.refresh(); }, { className: "cfArticleEntry", "aria-haspopup": "dialog" }),
+          button([
+            svg("svg", { key: "book", width: 18, height: 18, viewBox: "0 0 24 24", fill: "none",
+              stroke: "currentColor", strokeWidth: 1.65, strokeLinecap: "round", strokeLinejoin: "round",
+              "aria-hidden": true },
+              svg("path", { d: "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14" })),
+            en ? "Articles" : "佛学会文章",
+            feed.count > 0 && h("span", { key: "count", "aria-live": "polite",
+              "aria-label": feed.count + (en ? " unread" : " 篇未读") }, feed.count),
+          ], () => { setPanel("articles"); feed.refresh(); }, {
+            className: "cfArticleEntry", "aria-haspopup": "dialog",
+          }),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -2912,10 +2919,15 @@ window.__ModuleLoader__.load({
 .cfTempleCard{grid-column:1/-1;min-height:218px}
 .cfTempleCard .cfGround{flex-wrap:wrap}
 .cfTempleCard .cfWater{margin-left:auto}
-.cfBowTotal{min-width:0;color:var(--green);font-size:15px;font-weight:600;line-height:1.4}
-.cfBowTotal span{white-space:nowrap}
 .cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
-.cf .cfArticleEntry{font-size:14px;display:flex;align-items:center;gap:6px;min-height:36px;color:var(--ink)}
+.cf .cfArticleEntry{display:inline-flex;align-items:center;gap:7px;min-height:37px;padding:6px 14px;border-radius:999px;background:var(--glass-pill);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap}
+.cfArticleEntry span{min-width:20px;padding:0 5px;border-radius:999px;line-height:20px;background:color-mix(in srgb,var(--green) 12%,transparent)}
+.cf .cfArticleEntry:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.cf .cfArticleEntry:hover{background:var(--glass-strong)}}
+@container(max-width:360px){
+  .cf .cfArticleEntry{gap:5px;padding-inline:9px}
+  .cf .cfTempleCard .cfWater{padding-inline:12px}
+}
 .cfArticleEntry span,.cfArticleRow em{color:var(--green);font-size:13px;font-weight:600;font-style:normal}
 .cfArticleRow em{margin-left:10px}
 .cfDialog:has(.cfReader){width:min(580px,94vw);padding:clamp(16px,4vw,24px)}
@@ -5933,7 +5945,6 @@ window.__ModuleLoader__.load({
                 modules.temple &&
                   h(TempleCard, {
                     visitor, save: setVisitor,
-                    bows,
                     hide: () => hideModule("temple"),
                     enter: () => {
                       open(null);
