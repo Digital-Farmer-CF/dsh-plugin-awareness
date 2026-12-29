@@ -1,11 +1,16 @@
 {
-  "version": "1.4.20",
+  "version": "1.4.21",
   "branch": "dudu",
-  "revision": "0c004e2ca6e385b61821967aec65287d3f99c78a",
-  "updatedAt": "2026-12-29T13:44:40.782Z",
-  "buildTime": "2026-12-29T13:44:40.782Z",
-  "notes": "1.新增 贡嘎佛学会官网链接",
+  "revision": "bea01b4dfd9d97f86b5d1977b3d184c0cf66b32c",
+  "updatedAt": "2026-12-29T14:29:50.537Z",
+  "buildTime": "2026-12-29T14:29:50.537Z",
+  "notes": "修复已知问题",
   "history": [
+    {
+      "version": "1.4.20",
+      "updatedAt": "2026-12-29T13:44:40.782Z",
+      "notes": "1.新增 贡嘎佛学会官网链接"
+    },
     {
       "version": "1.4.19",
       "updatedAt": "2026-12-29T02:06:49.105Z",
@@ -99,10 +104,10 @@
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "e56e8e2f31b7c30d151f212ae31e0d31e39052330cc70e1952a0a3fadf3b3c96",
+    "client.js": "79cf28cb1b80cad55813cac957555340ab2e47b02532ae12c0d01d79a16e9983",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
     "index.js": "7905630ddc55ca8895afe12b03fc03124287bdde5799f9f868ba52523bf3c082",
-    "package.json": "9435f8b972f19b60c43aa88332546b995c1fd729371acf29a5c239dc82f24e57",
+    "package.json": "b849b5157b76f57a3865eb298361ff3ae503ecfc944ae70f1bd0738153cc3c7c",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
