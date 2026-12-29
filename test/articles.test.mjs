@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gangkarFeed } from "../index.js";
+import { gangkarFeed, createHandler, name } from "../index.js";
 
 test("Gangkar checks revisions, handles pinned posts, persists cache and limits article URLs", async t => {
   const dir = await mkdtemp(join(tmpdir(), "gangkar-test-"));
@@ -21,8 +21,7 @@ test("Gangkar checks revisions, handles pinned posts, persists cache and limits 
       const card = `<article><h3><a href="${origin}${path}">題 &amp; 文</a></h3><span class="gk-news__date">2026年12月${revisions[path]}日</span></article>`;
       return new Response(card + card);
     }
-    assert.ok(revisions[route]);
-    return new Response('<h1>更新</h1>"datePublished":"2026-12-03T00:00:00+08:00"<div class="gk-blog-article-body"><p>&#25991;<br>字</p><script>never()</script></div><aside>other</aside>');
+    throw Error("Unexpected request: " + route);
   });
   const feed = gangkarFeed(dir);
   const [initial] = await Promise.all([feed.check(), feed.check()]);
@@ -31,14 +30,16 @@ test("Gangkar checks revisions, handles pinned posts, persists cache and limits 
   assert.ok(initial.items.every(i => !i.changed));
   await feed.check();
   assert.equal(request.mock.callCount(), 3);
-  await assert.rejects(feed.read("/blog/../../private"));
-  await assert.rejects(feed.read("/blog/unknown"));
-  assert.equal(request.mock.callCount(), 3);
+  const res = { setHeader() {}, end() {} };
+  await createHandler({}, null, feed)({ method: "GET", url: "/api/" + name + "/articles/blog/a" }, res);
+  assert.equal(res.statusCode, 404);
   revisions["/blog/a"] = 3;
   revisions["/blog/c"] = 4;
   const next = await feed.check(true);
   assert.deepEqual(next.items.filter(i => i.changed).map(i => i.path).sort(), ["/blog/a", "/blog/c"]);
-  assert.equal((await feed.read("/blog/c")).text, "文\n字");
+  assert.equal(next.items.find(i => i.path === "/blog/c").date, "2026-12-04");
+  assert.ok(next.items.every(i => !("text" in i)));
+  assert.equal(request.mock.callCount(), 6);
   assert.deepEqual((await feed.check(true)).items, next.items);
   offline = true;
   const cached = await gangkarFeed(dir).check(true);
@@ -46,4 +47,6 @@ test("Gangkar checks revisions, handles pinned posts, persists cache and limits 
   assert.deepEqual(cached.items, next.items);
   offline = false;
   assert.equal((await feed.check(true)).failed, false);
+  for (const { arguments: [url] } of request.mock.calls)
+    assert.ok(["/sitemap.xml", "/blog", "/news"].some(path => url === origin + path));
 });
