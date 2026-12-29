@@ -1,11 +1,16 @@
 {
-  "version": "1.4.19",
+  "version": "1.4.20",
   "branch": "main",
-  "revision": "98b235a06be7707924d499faf759d61cb9f9e0ff",
-  "updatedAt": "2026-12-29T02:06:48.195Z",
-  "buildTime": "2026-12-29T02:06:48.195Z",
-  "notes": "1.新增仁波切心咒\n2.新增自定义人物",
+  "revision": "5c16d1678448a3d4ba3ec81157c3697e86b320dd",
+  "updatedAt": "2026-12-29T13:44:39.937Z",
+  "buildTime": "2026-12-29T13:44:39.937Z",
+  "notes": "1.新增 贡嘎佛学会官网链接",
   "history": [
+    {
+      "version": "1.4.19",
+      "updatedAt": "2026-12-29T02:06:48.195Z",
+      "notes": "1.新增仁波切心咒\n2.新增自定义人物"
+    },
     {
       "version": "1.4.18",
       "updatedAt": "2026-12-28T07:22:29.738Z",
@@ -94,10 +99,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "752d6e28b3baeed740bab433c5630264428530d24ea5c52c94e3556acd0db91d",
+    "client.js": "0211c73e03a2cea72b1b23b9a215595762f18b1238d57a2ed0459f54bb43b225",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "0beb29c44a1f143fedf4586d30ef0ba75673e95f8660aab9ad049382b2ac6e55",
-    "package.json": "2062ee7ffd438290590c836ea8dcf317553d03ecf10cf786cbdc8a6fa09edd7e",
+    "index.js": "5db594da68ed6cd34cccbb9dd6e066ac4c351c5567d360e2a00162e5b7b90bc4",
+    "package.json": "fac065dc0aa1a43046276a63c6df3835a369493045e2510da792f9ed3a9e0050",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
