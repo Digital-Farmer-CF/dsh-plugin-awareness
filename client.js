@@ -1550,61 +1550,40 @@ window.__ModuleLoader__.load({
       return { ...feed, busy, refresh, unread, mark, count: feed.items.filter(unread).length };
     }
 
-    function ArticleReader({ feed, close }) {
+    function ArticleList({ feed, close }) {
       const { en } = R.useContext(Locale);
-      const [item, select] = R.useState(null);
-      const [body, setBody] = R.useState(null);
       const [category, setCategory] = R.useState("");
-      const scroll = R.useRef(null);
-      const position = R.useRef(0);
-      const request = R.useRef(0);
-      const back = () => { request.current++; select(null); };
-      R.useEffect(() => () => { request.current++; }, []);
-      R.useLayoutEffect(() => {
-        scroll.current.scrollTop = item ? 0 : position.current;
-      }, [item, category]);
-      async function read(entry) {
-        const id = ++request.current;
-        position.current = scroll.current.scrollTop;
-        select(entry);
-        setBody(null);
-        try {
-          const article = await api("articles" + entry.path);
-          if (request.current !== id) return;
-          setBody(article.text);
-          if (article.text) feed.mark([entry]);
-        } catch { if (request.current === id) setBody(""); }
-      }
       const kind = entry => entry.path.startsWith("/blog/") ? "blog" : "news";
       const tabs = en ? { "": "All", blog: "Articles", news: "News" } : { "": "全部", blog: "文章", news: "消息" };
-      const source = entry => h("a", { href: "https://www.gangkar.org" + entry.path,
-        target: "_blank", rel: "noopener noreferrer", onClick: () => feed.mark([entry]) },
-        en ? "Read original ↗" : "查看原文 ↗");
       const time = feed.checked && new Date(feed.checked).toLocaleString(en ? "en-US" : "zh-CN", {
         month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
       return h(Dialog, { title: en ? "Gangkar Buddhist Society" : "贡噶佛学会", close },
         div("cfReader",
-          item ? div("cfRow", button(en ? "‹ Back" : "‹ 返回列表", back), source(item)) :
-            div("cfRow", div("cfArticleTabs", ...Object.keys(tabs).map(key =>
-              button(tabs[key], () => { position.current = 0; setCategory(key); },
-                { key, "aria-pressed": category === key }))),
-              button(feed.busy ? (en ? "Checking…" : "检查中…") : (en ? "Refresh" : "刷新"),
-                () => feed.refresh(true), { disabled: feed.busy })),
-          !item && div("cfRow cfFeedStatus",
+          div("cfRow", div("cfArticleTabs", ...Object.keys(tabs).map(key =>
+            button(tabs[key], () => setCategory(key), { key, "aria-pressed": category === key }))),
+            button(feed.busy ? (en ? "Checking…" : "检查中…") : (en ? "Refresh" : "刷新"),
+              () => feed.refresh(true), { disabled: feed.busy })),
+          div("cfRow cfFeedStatus",
             h("small", { role: "status" },
               feed.failed ? (en ? "Sync failed" : "同步失败") : null,
               time ? (feed.failed ? " · " : "") + (en ? "Checked " : "上次检查 ") + time : null),
             feed.count > 0 && button(en ? "Mark all read" : "全部已读", () => feed.mark(feed.items))),
-          h("div", { className: "cfArticleScroll", ref: scroll, tabIndex: 0 },
-            item ? h("article", { lang: "zh-Hant" },
-              h("h2", null, item.title), small(item.date),
-              h("p", null, body === null ? (en ? "Loading…" : "正在加载…") :
-                body || (en ? "Text unavailable. Open the original above." : "暂无正文，请点击上方「查看原文」。"))) :
+          h("div", { key: category, className: "cfArticleScroll" },
             feed.items.filter(entry => !category || kind(entry) === category).map(entry =>
-              button([h("span", { key: "title", lang: "zh-Hant" }, entry.title),
-                h("small", { key: "meta" }, tabs[kind(entry)], " · ", entry.date,
-                  feed.unread(entry) && h("em", null, en ? "Unread" : "未读"))],
-                () => read(entry), { key: entry.path, className: "cfArticleRow" })))));
+              h("a", {
+                key: entry.path, className: "cfArticleRow",
+                href: "https://www.gangkar.org" + entry.path, target: "_blank", rel: "noopener noreferrer",
+                onClick: () => feed.mark([entry]),
+                onAuxClick: e => { if (e.button === 1) feed.mark([entry]); },
+              },
+                h("span", { lang: entry.title ? "zh-Hant" : undefined },
+                  entry.title || (en ? "Updated on the official site" : "官网内容更新")),
+                h("small", null, tabs[kind(entry)], " · ", entry.date,
+                  feed.unread(entry) && h("em", null, en ? "Unread" : "未读"))))),
+          h("small", { className: "cfArticleSource" },
+            en ? "Source: " : "来源：",
+            h("a", { href: "https://www.gangkar.org/", target: "_blank", rel: "noopener noreferrer" },
+              en ? "Gangkar Buddhist Society ↗" : "贡噶佛学会官网 ↗"))));
     }
 
     function TempleCard({ bows, enter, hide, visitor, save }) {
@@ -1702,7 +1681,7 @@ window.__ModuleLoader__.load({
         ),
       );
       return h(R.Fragment, null, div("cfStage cfTempleStage", card),
-        panel === "articles" && h(ArticleReader, { feed, close }),
+        panel === "articles" && h(ArticleList, { feed, close }),
         panel === "visitor" && h(VisitorEditor, { visitor, save, close }),
         panel === "image" && h(Dialog, { title: en ? "Prayer image" : "祈愿图", close },
           h("img", { className: "cfPrayerLarge", src: prayerImage, style: imageStyle, alt: en ? "Prayer image" : "祈愿图" })));
@@ -2940,20 +2919,22 @@ window.__ModuleLoader__.load({
 .cfArticleEntry span,.cfArticleRow em{color:var(--green);font-size:13px;font-weight:600;font-style:normal}
 .cfArticleRow em{margin-left:10px}
 .cfDialog:has(.cfReader){width:min(580px,94vw);padding:clamp(16px,4vw,24px)}
-.cfDialog:has(.cfReader)>.cfRow b,.cfReader h2{font-size:16px;font-weight:600;line-height:1.4}
-.cfDialog:has(.cfReader)>.cfRow button,.cfReader .cfRow button,.cfReader a{font-size:12px;padding:6px 0;color:var(--muted)}
+.cfDialog:has(.cfReader)>.cfRow b{font-size:16px;font-weight:600;line-height:1.4}
+.cfDialog:has(.cfReader)>.cfRow button,.cfReader .cfRow button{font-size:12px;padding:6px 0;color:var(--muted)}
 .cfReader{margin-top:12px;overflow-wrap:anywhere}
 .cfArticleTabs{display:flex;gap:16px}
 .cf .cfArticleTabs button{font-size:14px}
 .cf .cfArticleTabs button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--green)}
-.cfReader a,.cf .cfReader .cfRow button:hover{color:var(--green)}
+.cf .cfArticleSource a,.cf .cfReader .cfRow button:hover{color:var(--green)}
 .cfFeedStatus{margin:6px 0 10px;min-height:30px}
 .cfArticleScroll{max-height:55vh;overflow:auto;overscroll-behavior:contain}
-.cf .cfArticleRow{text-align:left;width:100%;display:grid;gap:5px;border-top:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6}
-.cf .cfArticleRow:hover{color:var(--green)}
+.cf .cfArticleRow{color:var(--ink);white-space:normal;text-decoration:none;grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%;display:grid;gap:5px;border-top:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6}
+.cf .cfArticleRow::after{content:"↗";grid-area:1/2/3/3;align-self:center;color:var(--muted)}
+.cf .cfArticleRow:hover,.cf .cfArticleRow:focus-visible{color:var(--green)}
+.cf .cfArticleRow:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .cfReader small{font-size:13px}
-.cfReader h2{margin:16px 0 6px}
-.cfReader p{font-size:14px;line-height:1.9;white-space:pre-line}
+.cfArticleSource{display:block;padding-top:12px;border-top:1px solid var(--line)}
+.cf .cfArticleSource a{display:inline;white-space:normal;font-size:inherit}
 .cfTempleHeader b{min-width:0;overflow-wrap:anywhere}
 .cfTempleArt{display:flex;align-items:center;gap:7%;width:100%;max-width:592px;margin:auto}
 .cf .cfPrayerThumb{flex:none;width:45%;cursor:zoom-in;background:transparent}

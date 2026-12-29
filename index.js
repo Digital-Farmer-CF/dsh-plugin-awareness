@@ -933,10 +933,9 @@ function requestDesktopRestart(english) {
 }
 
 const gangkarOrigin = "https://www.gangkar.org";
-const articlePath = /^\/(blog|news)\/[a-z0-9_-]+$/i;
 const feedInterval = 3600000;
 
-function articleText(html) {
+function articleTitle(html) {
   const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
   return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\b[^>]*>|<\/(?:p|li|div|h[1-6]|blockquote|tr)>/gi, "\n")
@@ -961,20 +960,10 @@ function listedArticles(html, section) {
     const title = block.match(/<h[234]\b[^>]*>([\s\S]*?)<\/h[234]>/i)?.[1];
     const date = block.match(/class="(?:gk-article-date|gk-news__date)[^"]*">\s*(\d{4})年(\d+)月(\d+)日/);
     if (!path?.startsWith("/" + section + "/") || !title || !date) continue;
-    items.push({ path, title: articleText(title), date: date.slice(1).map(n => n.padStart(2, "0")).join("-") });
+    items.push({ path, title: articleTitle(title), date: date.slice(1).map(n => n.padStart(2, "0")).join("-") });
   }
   if (!items.length) throw new Error("Empty article list");
   return items;
-}
-
-async function readGangkar(path) {
-  if (!articlePath.test(path)) throw new Conflict("无效文章");
-  const html = await gangkarPage(path);
-  const title = articleText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
-  const date = html.match(/"datePublished"\s*:\s*"(\d{4}-\d\d-\d\d)/)?.[1];
-  const section = html.split('class="gk-blog-article-body">')[1]?.split(/<aside\b|<\/article>/)[0];
-  if (!title || !date) throw new Error("Missing article");
-  return { path, title, date, text: articleText(section || "") };
 }
 
 // Use the site map for revisions. A featured card moving up the page is not a new post.
@@ -1001,16 +990,13 @@ export function gangkarFeed(home) {
     if (!cache || changes.length || force) {
       const lists = await Promise.all(["blog", "news"].map(async key => listedArticles(await gangkarPage("/" + key), key)));
       const listed = new Map(lists.flat().map(item => [item.path, item]));
-      // Revisions of older posts may no longer appear on either landing page.
+      // Off-list revisions get a link only. Never request individual article pages.
       if (cache) {
-        const missing = changes.filter(path => !listed.has(path));
-        for (const path of missing.slice(0, 4)) {
-          try {
-            const { title, date } = await readGangkar(path);
-            listed.set(path, { path, title, date });
-          } catch { versions[path] = previous[path]; }
+        for (const path of changes) {
+          if (listed.has(path)) continue;
+          const old = items.get(path);
+          listed.set(path, { path, title: old?.title || "", date: old?.title ? old.date : versions[path].slice(0, 10) });
         }
-        for (const path of missing.slice(4)) versions[path] = previous[path];
       }
       for (const [path, item] of listed) {
         const old = items.get(path);
@@ -1035,12 +1021,7 @@ export function gangkarFeed(home) {
     await pending;
     return { items: cache?.items || [], checked: cache?.checked || 0, failed };
   }
-  async function read(path) {
-    if (!cache?.items.some(item => item.path === path)) throw new Conflict("请先刷新文章列表");
-    try { return await readGangkar(path); }
-    catch { throw new Conflict("暂时无法读取文章"); }
-  }
-  return { check, read };
+  return { check };
 }
 
 export function createHandler(config = {}, onReload = null, feed = gangkarFeed(defaultHome())) {
@@ -1098,8 +1079,6 @@ export function createHandler(config = {}, onReload = null, feed = gangkarFeed(d
             let result;
             if (req.method === "GET" && route === "/articles") {
               result = await feed.check(new URLSearchParams(req.url.split("?")[1]).get("refresh") === "1");
-            } else if (req.method === "GET" && route.startsWith("/articles/")) {
-              result = await feed.read(route.slice("/articles".length));
             } else if (req.method === "GET" && route === "/counts") {
               const local = await readLocalRelease();
               result = {
