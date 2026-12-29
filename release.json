@@ -1,11 +1,16 @@
 {
-  "version": "1.4.18",
+  "version": "1.4.19",
   "branch": "dudu",
-  "revision": "72b0a106e0ea698409a41540cd60e32726c12c8f",
-  "updatedAt": "2026-12-28T07:22:30.473Z",
-  "buildTime": "2026-12-28T07:22:30.473Z",
-  "notes": "1. 适配 DSH 0.4。\n2. 修复收起订阅夹时误关日历的问题。",
+  "revision": "eb7d866956c606c0662063ffdc87c074db84466d",
+  "updatedAt": "2026-12-29T02:06:49.105Z",
+  "buildTime": "2026-12-29T02:06:49.105Z",
+  "notes": "1.新增仁波切心咒\n2.新增自定义人物",
   "history": [
+    {
+      "version": "1.4.18",
+      "updatedAt": "2026-12-28T07:22:30.473Z",
+      "notes": "1. 适配 DSH 0.4。\n2. 修复收起订阅夹时误关日历的问题。"
+    },
     {
       "version": "1.4.17",
       "updatedAt": "2026-12-28T02:40:16.830Z",
@@ -89,18 +94,19 @@
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "f63dc48615e1cb77231dafb4cdc7eb51c2f84224fa2fb579e05f6927bea11b2a",
+    "client.js": "fdf1d6d136ac1170d5f96814272275c8053fc957c6c696d3e9c22037a9b414c0",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
     "index.js": "d68248fce84a3562f168a93d6e4e38c4b36c3e408074a35e5b6fb40570268215",
-    "package.json": "df5af608d27374b88f1208b4f397fe75ad4744a23c16894d35012c115774f1f7",
-    "sanctuary/assets/index-C83O3N_6.js": "c0157711f1fe28a474a686c83d785086f46dbd7be592df244babfb068c252d34",
-    "sanctuary/assets/index-XvkkNzlp.css": "7eff9b52507b3f963660d016594c077d832189c02c11e69d9e7a706eaa43bda0",
+    "package.json": "70ae76ded758fb64e4f0b7882ecc520ad9c926c27460bb76f0154981f84ec68c",
+    "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
+    "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
-    "sanctuary/index.html": "23ff578a36e61994d9d900209acbfd101b02fc052d1f44df42d5e16cecc5d2df",
+    "sanctuary/index.html": "85aff9145aba3108e3303727a2864cc552b30bd62b7212da76544b97ca7ec005",
     "sanctuary/pets/dudu_0.webp": "52aac54e38163a51779428c33c3b9c386a478b11271b7d6e3628a90ddd52f486",
     "sanctuary/pets/dudu_1.webp": "365f4a931bdf1f2b6760345d55ce1188f3ad477f45c53e9a8fef0bb048014e03",
     "sanctuary/pets/dudu_2.webp": "83b1530689dfaf5351f04c58ab3ef61d3fd1d8b6b1a4fd56c8317c0a18897dd1",
     "sanctuary/pets/dudu_3.webp": "56924f8ee43227b7f69239e2416b2bff225f23e4f099a467a8970fc1c2995114",
+    "sanctuary/prayer.png": "874f39a5d13c25fb8df6066f10c12942e5889200690fb41070886d3aba947d22",
     "sanctuary/textures/monastery_exterior.webp": "2c0214ce4429ca14b1c42e972702e35a78877574576fc9b78199149981f67a24",
     "sanctuary/textures/sanctuary_full.webp": "e84e260541b96ef9a3d81b3719f415dc726e8ddc0fc10db80bf43dd3019971fd"
   }
