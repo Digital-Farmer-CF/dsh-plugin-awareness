@@ -1522,6 +1522,14 @@ window.__ModuleLoader__.load({
     function TempleCard({ bows, enter, hide, visitor, save }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
+      const filterId = "prayer" + R.useId().replace(/[^a-z0-9]/gi, "");
+      const imageStyle = { filter: "url(#" + filterId + ")" };
+      // Red and gold have little blue. Subtract the white paper, including antialiased edges.
+      const paperFilter = svg("svg", { width: 0, height: 0, "aria-hidden": true, style: { position: "absolute" } },
+        svg("defs", null, svg("filter", { id: filterId, colorInterpolationFilters: "sRGB" },
+          svg("feColorMatrix", { in: "SourceGraphic", result: "paper",
+            values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1.1 -0.08 0" }),
+          svg("feComposite", { in: "SourceGraphic", in2: "paper", operator: "arithmetic", k2: 1, k3: -1 }))));
       const prayerImage = "/api/awareness/sanctuary/prayer.png";
       const { tr, en } = R.useContext(Locale);
       const card = div(
@@ -1539,7 +1547,7 @@ window.__ModuleLoader__.load({
               "aria-label": tr("隐藏尼泊尔贡噶寺卡片"),
             }),
         ),
-        div("cfTempleArt",
+        div("cfTempleArt", paperFilter,
           svg(
             "svg",
             {
@@ -1588,7 +1596,7 @@ window.__ModuleLoader__.load({
               svg("g", { className: "cfCardMe" }, h(PixelMe, { visitor, pose: "front" })),
             ),
           ),
-          button(h("img", { src: prayerImage, alt: en ? "Prayer image" : "祈愿图", width: 1254, height: 1254 }),
+          button(h("img", { src: prayerImage, style: imageStyle, alt: en ? "Prayer image" : "祈愿图", width: 1254, height: 1254 }),
             () => setPanel("image"), { className: "cfPrayerThumb", "aria-haspopup": "dialog",
               "aria-label": en ? "Enlarge prayer image" : "查看祈愿大图" }),
         ),
@@ -1604,7 +1612,7 @@ window.__ModuleLoader__.load({
       return h(R.Fragment, null, div("cfStage cfTempleStage", card),
         panel === "visitor" && h(VisitorEditor, { visitor, save, close }),
         panel === "image" && h(Dialog, { title: en ? "Prayer image" : "祈愿图", close },
-          h("img", { className: "cfPrayerLarge", src: prayerImage, alt: en ? "Prayer image" : "祈愿图" })));
+          h("img", { className: "cfPrayerLarge", src: prayerImage, style: imageStyle, alt: en ? "Prayer image" : "祈愿图" })));
     }
     const billsKey = "awareness.bills.v1";
     const legacyBillsKey = "awareness.bills.v0";
@@ -2837,7 +2845,7 @@ window.__ModuleLoader__.load({
 .cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
 .cfTempleHeader b{min-width:0;overflow-wrap:anywhere}
 .cfTempleArt{display:flex;align-items:center;gap:4%;width:100%;max-width:416px;margin:auto}
-.cf .cfPrayerThumb{flex:none;width:27%;cursor:zoom-in;margin-bottom:9%;border-radius:8px;overflow:hidden}
+.cf .cfPrayerThumb{flex:none;width:27%;cursor:zoom-in;margin-bottom:9%;background:transparent}
 .cfPrayerThumb img,.cfPrayerLarge{display:block;width:100%;height:auto}
 .cfPrayerLarge{margin-top:12px;max-height:76vh;object-fit:contain}
 .cfDialog:has(.cfVisitorForm){width:min(390px,94vw)}
