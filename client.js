@@ -2745,6 +2745,10 @@ window.__ModuleLoader__.load({
 .cf :is(.cfDate,.cfCycleEmpty,.cfCycleSummary) small{font-size:13px}
 .cfDate strong{display:block;font-weight:650;font-size:32px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .cfFest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.cfFest:has(.cfTempleDate){grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:420px){.cfFest:has(.cfTempleDate){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cf .cfFest a.cfTempleDate{color:inherit;white-space:normal}
+.cfTempleDate:hover small,.cfTempleDate:focus-visible small{text-decoration:underline;text-underline-offset:3px}
 .cfFest div{text-align:center}.cfFest b{display:block;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cfInput{position:absolute;inset:0;z-index:12;padding:22px;background:color-mix(in srgb,var(--paper) 94%,var(--ink) 6%);display:flex;flex-direction:column;justify-content:space-between;gap:10px;animation:cfGlassIn .28s var(--ease-spring) both}
 .cfInput .cfWater{align-self:flex-end;min-width:108px;justify-content:center}
@@ -4500,6 +4504,18 @@ window.__ModuleLoader__.load({
           return () => clearTimeout(id);
         }
       }, [pet]);
+      const festivals = data.events.slice(0, 3);
+      const dakiniDate = "2027-02-01";
+      if (data.date <= dakiniDate) {
+        festivals.push({
+          date: dakiniDate, name: en ? "Dakini Day" : "空行日",
+          n: (Date.parse(dakiniDate) - Date.parse(data.date)) / 86400000,
+          href: "https://www.gangkar.org/blog/2a0d4a59-4ff6-4db8-9a36-d2ee572e622e",
+          title: en ? "Feb 1, 2027 · Tibetan month 12, day 25 · Year-end ceremony"
+            : "2027 年 2 月 1 日 · 藏历十二月廿五 · 岁末除障法会",
+        });
+        festivals.sort((a, b) => a.n - b.n);
+      }
       const y = data.date.slice(0, 4);
       const shown = visiblePets(activePets);
       return div(
@@ -4543,16 +4559,16 @@ window.__ModuleLoader__.load({
         ),
         div(
           "cfFest",
-          ...data.events
-            .slice(0, 3)
-            .map((e) =>
-              h(
-                "div",
-                { key: e.date, title: e.date },
-                small(tr(e.name)),
-                h("b", null, e.n ? dayCount(e.n, en) : tr("今天")),
-              ),
+          ...festivals.map((e) =>
+            h("div", { key: e.date + e.name, title: e.title || e.date },
+              e.href ? h("a", {
+                className: "cfTempleDate", href: e.href, target: "_blank",
+                rel: "noopener noreferrer", "aria-label": e.title + " · " + e.name,
+              }, small(e.name), h("b", null, e.n ? dayCount(e.n, en) : tr("今天")))
+              : [h("small", { key: "name" }, tr(e.name)),
+                 h("b", { key: "count" }, e.n ? dayCount(e.n, en) : tr("今天"))],
             ),
+          ),
         ),
       );
     }
