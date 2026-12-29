@@ -670,8 +670,78 @@ window.__ModuleLoader__.load({
         "....................",
       ],
     };
-    const mePaths = {};
-    Object.entries(meGrids).forEach(([pose, rows]) => {
+    const visitorKey = "awareness.temple.visitor.v1";
+    const hairLabels = [["短发", "Short"], ["长发", "Long"], ["丸子头", "Bun"]];
+    const coats = [
+      ["青绿", "Sage", mePalette.c, mePalette.C, mePalette.d],
+      ["藏蓝", "Indigo", "#536783", "#8396ae", "#394960"],
+      ["朱红", "Crimson", "#a44942", "#d47c68", "#7c312b"],
+      ["金黄", "Gold", "#d5ae61", "#f0d38c", "#a3773e"],
+    ];
+    function readVisitor() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(visitorKey)); } catch {}
+      return {
+        name: typeof saved?.name === "string" ? saved.name.slice(0, 12).trim() : "",
+        hair: Number.isInteger(saved?.hair) && hairLabels[saved.hair] ? saved.hair : 0,
+        coat: Number.isInteger(saved?.coat) && coats[saved.coat] ? saved.coat : 0,
+      };
+    }
+
+    function hairRows(hair, pose, original) {
+      if (!hair) return original;
+      const rows = original.slice();
+      function patch(y, x, pixels) {
+        rows[y] = rows[y].slice(0, x) + pixels + rows[y].slice(x + pixels.length);
+      }
+      if (hair === 2) {
+        const y = pose === "kneel" ? 4 : pose === "bow" ? 14 : pose === "raise" ? 5 : 0;
+        if (pose === "raise" || pose === "bow") {
+          patch(y, 7, "oooooo");
+          patch(y + 1, 6, "ohHHhhho");
+          patch(y + 2, 6, "ohhhhHho");
+          patch(y + 3, 7, "ooggoo");
+        } else {
+          rows.splice(y, 5,
+            ".......oooooo.......",
+            "......ohHHhhho......",
+            "......ohhhhhho......",
+            ".....oooggggooo.....",
+            "...oohHHhhhhhhhoo...");
+        }
+        if (pose === "front") {
+          patch(5, 5, "hhsssssshh");
+          patch(6, 5, "ssssssssss");
+        }
+      } else if (pose === "front") {
+        for (let y = 7; y <= 15; y++) {
+          patch(y, 1, y === 15 ? "ooo" : "ohh");
+          patch(y, 16, y === 15 ? "ooo" : "hho");
+        }
+        patch(5, 5, "hhhhhssssh");
+        patch(6, 5, "hhhsssssss");
+      } else if (pose === "bow") {
+        patch(15, 6, "ohHHhhho");
+        patch(16, 5, "ohHhhhhhho");
+        patch(20, 5, "ohhhhhhHho");
+        patch(21, 6, "oohhhhoo");
+      } else {
+        const start = pose === "kneel" ? 11 : pose === "raise" ? 8 : 7;
+        const width = pose === "raise" ? 10 : 12;
+        for (let i = 0; i < 9; i++) {
+          const w = width - (i >= 7 ? 4 : i >= 5 ? 2 : 0);
+          patch(start + i, 10 - w / 2, i === 8 ? "o".repeat(w) : "ohH" + "h".repeat(w - 4) + "o");
+        }
+      }
+      return rows;
+    }
+    const hairstyles = hairLabels.map((_, hair) => Object.fromEntries(
+      Object.entries(meGrids).map(([pose, rows]) => [pose, hairRows(hair, pose, rows)])));
+    function visitorPalette(coat) {
+      const [, , c, C, d] = coats[coat];
+      return { ...mePalette, c, C, d };
+    }
+    function pixelPaths(rows) {
       const byColor = {};
       rows.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) {
@@ -679,9 +749,8 @@ window.__ModuleLoader__.load({
           if (ch === ".") continue;
           let end = x + 1;
           while (end < row.length && row[end] === ch) end++;
-          const c = mePalette[ch];
-          byColor[c] =
-            (byColor[c] || "") +
+          byColor[ch] =
+            (byColor[ch] || "") +
             "M" +
             (x - 10) +
             " " +
@@ -694,9 +763,13 @@ window.__ModuleLoader__.load({
           x = end - 1;
         }
       });
-      mePaths[pose] = Object.entries(byColor);
-    });
-    function PixelMe({ pose = "front", flip = false, transform }) {
+      return Object.entries(byColor);
+    }
+    const mePaths = hairstyles.map(poses => Object.fromEntries(
+      Object.entries(poses).map(([pose, rows]) => [pose, pixelPaths(rows)])));
+    function PixelMe({ pose = "front", flip = false, transform, visitor }) {
+      const paths = mePaths[visitor.hair];
+      const palette = visitorPalette(visitor.coat);
       const inner = flip ? "scale(-1 1)" : undefined;
       return svg(
         "g",
@@ -704,9 +777,7 @@ window.__ModuleLoader__.load({
         svg(
           "g",
           { transform: inner, shapeRendering: "crispEdges" },
-          ...(mePaths[pose] || mePaths.stand).map(([fill, d]) =>
-            path(d, fill, { key: fill }),
-          ),
+          ...paths[pose].map(([key, d]) => path(d, palette[key], { key })),
         ),
       );
     }
@@ -910,7 +981,7 @@ window.__ModuleLoader__.load({
         ),
       );
     }
-    function MainHall({ uid, mode = "pets", bows, onBow }) {
+    function MainHall({ uid, visitor, mode = "pets", bows, onBow }) {
       const { tr, en } = R.useContext(Locale);
       const group = R.useRef(null);
       const [meState, setMe] = R.useState(() =>
@@ -1366,7 +1437,12 @@ window.__ModuleLoader__.load({
                     fill: "#1a110a",
                     opacity: 0.3,
                   }),
-                  h(PixelMe, { pose: meState.pose, flip: meState.flip }),
+                  h(PixelMe, { visitor, pose: meState.pose, flip: meState.flip }),
+                  visitor.name && svg("text", {
+                    y: meState.pose === "bow" ? -15 : meState.pose === "kneel" ? -22 : -26,
+                    textAnchor: "middle", fontSize: 6, fill: "#fff5d1", stroke: "#1a110a",
+                    strokeWidth: 1.4, paintOrder: "stroke", pointerEvents: "none",
+                  }, visitor.name),
                 ),
                 // Whisper floating blessing text
                 whisper &&
@@ -1375,7 +1451,7 @@ window.__ModuleLoader__.load({
                     {
                       key: whisper.id,
                       x: 200,
-                      y: 268,
+                      y: visitor.name ? 245 : 268,
                       textAnchor: "middle",
                       className: "cfWhisper",
                     },
@@ -1411,13 +1487,51 @@ window.__ModuleLoader__.load({
           ),
       );
     }
-    function TempleCard({ bows, enter, hide }) {
+    function VisitorEditor({ visitor, save, close }) {
+      const { en, tr } = R.useContext(Locale);
+      const [draft, setDraft] = R.useState(visitor);
+      const [error, setError] = R.useState(false);
+      const label = item => item[en ? 1 : 0];
+      const update = change => setDraft(prev => ({ ...prev, ...change }));
+      function submit(e) {
+        e.preventDefault();
+        const next = { ...draft, name: draft.name.trim() };
+        try { localStorage.setItem(visitorKey, JSON.stringify(next)); }
+        catch { setError(true); return; }
+        save(next);
+        close();
+      }
+      return h(Dialog, { title: en ? "Edit character" : "自定义人物", close },
+        h("form", { className: "cfVisitorForm", onSubmit: submit },
+          h("label", null, en ? "Name" : "名字",
+            h("input", { value: draft.name, maxLength: 12, autoComplete: "off",
+              placeholder: en ? "Leave blank to hide" : "留空则不显示名字",
+              onChange: e => update({ name: e.target.value }) })),
+          h("fieldset", null, h("legend", null, en ? "Hair" : "发型"),
+            div("cfHairOptions", ...hairLabels.map((item, hair) =>
+              button([svg("svg", { key: "preview", viewBox: "-13 -26 26 28", "aria-hidden": true },
+                h(PixelMe, { visitor: { ...draft, hair } })), label(item)],
+                () => update({ hair }), { key: hair, "aria-pressed": draft.hair === hair })))),
+          h("fieldset", null, h("legend", null, en ? "Clothing" : "衣服颜色"),
+            div("cfCoatOptions", ...coats.map((item, coat) =>
+              button(null, () => update({ coat }), { key: coat, title: label(item),
+                "aria-label": label(item), "aria-pressed": draft.coat === coat, style: { "--coat": item[2] } })))),
+          error && h("small", { role: "alert" }, tr("保存失败，请重试")),
+          h("button", { className: "cfWater", type: "submit" }, en ? "Save" : "保存")));
+    }
+    function TempleCard({ bows, enter, hide, visitor, save }) {
+      const [panel, setPanel] = R.useState(null);
+      const close = () => setPanel(null);
+      const prayerImage = "/api/awareness/sanctuary/prayer.png";
       const { tr, en } = R.useContext(Locale);
       const card = div(
         "cfCard cfTempleCard",
         div(
-          "cfRow",
+          "cfRow cfTempleHeader",
           h("b", null, tr("尼泊尔贡噶寺")),
+          button(en ? "Edit character" : "自定义人物", () => setPanel("visitor"), {
+            className: "cfEditVisitor", "aria-haspopup": "dialog",
+          }),
           hide &&
             button("×", hide, {
               className: "cfHideCardBtn cfHideInline",
@@ -1425,53 +1539,58 @@ window.__ModuleLoader__.load({
               "aria-label": tr("隐藏尼泊尔贡噶寺卡片"),
             }),
         ),
-        svg(
-          "svg",
-          {
-            viewBox: "0 0 420 172",
-            className: "cfTempleScene",
-            role: "button",
-            tabIndex: 0,
-            "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿拜拜"),
-            onClick: enter,
-            onKeyDown: (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                enter();
-              }
-            },
-          },
-          svg("title", null, tr("点击进入尼泊尔贡噶寺大殿拜拜")),
-          svg("ellipse", {
-            cx: 210,
-            cy: 118,
-            rx: 122,
-            ry: 6.5,
-            fill: "currentColor",
-            opacity: 0.08,
-          }),
-          svg("image", {
-            className: "cfMonastery",
-            href: sacredArt.temple,
-            x: 112,
-            y: 2,
-            width: 196,
-            height: 118,
-          }),
-          // Cute pixel-me standing cleanly below the temple stairs
+        div("cfTempleArt",
           svg(
-            "g",
-            { transform: "translate(210 166) scale(1.55)" },
+            "svg",
+            {
+              viewBox: "78 0 264 172",
+              className: "cfTempleScene",
+              role: "button",
+              tabIndex: 0,
+              "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿拜拜"),
+              onClick: enter,
+              onKeyDown: (e) => {
+                if (["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  enter();
+                }
+              },
+            },
+            svg("title", null, tr("点击进入尼泊尔贡噶寺大殿拜拜")),
             svg("ellipse", {
-              cx: 0,
-              cy: -0.5,
-              rx: 7.5,
-              ry: 1.6,
+              cx: 210,
+              cy: 118,
+              rx: 122,
+              ry: 6.5,
               fill: "currentColor",
-              opacity: 0.2,
+              opacity: 0.08,
             }),
-            svg("g", { className: "cfCardMe" }, h(PixelMe, { pose: "front" })),
+            svg("image", {
+              className: "cfMonastery",
+              href: sacredArt.temple,
+              x: 112,
+              y: 2,
+              width: 196,
+              height: 118,
+            }),
+            // Cute pixel-me standing cleanly below the temple stairs
+            svg(
+              "g",
+              { transform: "translate(210 166) scale(1.55)" },
+              svg("ellipse", {
+                cx: 0,
+                cy: -0.5,
+                rx: 7.5,
+                ry: 1.6,
+                fill: "currentColor",
+                opacity: 0.2,
+              }),
+              svg("g", { className: "cfCardMe" }, h(PixelMe, { visitor, pose: "front" })),
+            ),
           ),
+          button(h("img", { src: prayerImage, alt: en ? "Prayer image" : "祈愿图", width: 1254, height: 1254 }),
+            () => setPanel("image"), { className: "cfPrayerThumb", "aria-haspopup": "dialog",
+              "aria-label": en ? "Enlarge prayer image" : "查看祈愿大图" }),
         ),
         div(
           "cfGround cfRow",
@@ -1482,7 +1601,10 @@ window.__ModuleLoader__.load({
           }),
         ),
       );
-      return div("cfStage cfTempleStage", card);
+      return h(R.Fragment, null, div("cfStage cfTempleStage", card),
+        panel === "visitor" && h(VisitorEditor, { visitor, save, close }),
+        panel === "image" && h(Dialog, { title: en ? "Prayer image" : "祈愿图", close },
+          h("img", { className: "cfPrayerLarge", src: prayerImage, alt: en ? "Prayer image" : "祈愿图" })));
     }
     const billsKey = "awareness.bills.v1";
     const legacyBillsKey = "awareness.bills.v0";
@@ -2712,8 +2834,33 @@ window.__ModuleLoader__.load({
 .cfTempleCard .cfWater{margin-left:auto}
 .cfBowTotal{min-width:0;color:var(--green);font-size:15px;font-weight:600;line-height:1.4}
 .cfBowTotal span{white-space:nowrap}
-.cfTempleScene{width:100%;max-width:440px;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
-.cfTempleScene:hover,.cfTempleScene:focus-visible{filter:drop-shadow(0 0 12px rgba(210,175,92,.38));transform:translateY(-1px)}
+.cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
+.cfTempleHeader b{min-width:0;overflow-wrap:anywhere}
+.cfTempleArt{display:flex;align-items:center;gap:4%;width:100%;max-width:416px;margin:auto}
+.cf .cfPrayerThumb{flex:none;width:27%;cursor:zoom-in;margin-bottom:9%;border-radius:8px;overflow:hidden}
+.cfPrayerThumb img,.cfPrayerLarge{display:block;width:100%;height:auto}
+.cfPrayerLarge{margin-top:12px;max-height:76vh;object-fit:contain}
+.cfDialog:has(.cfVisitorForm){width:min(390px,94vw)}
+.cfDialog:has(.cfVisitorForm,.cfPrayerLarge)>.cfRow b{font-size:16px;font-weight:600;line-height:1.4}
+.cfDialog:has(.cfVisitorForm,.cfPrayerLarge)>.cfRow button{font-size:12px;color:var(--muted);padding:6px}
+.cfVisitorForm{display:grid;gap:18px;margin-top:18px}
+.cfVisitorForm :is(label,legend){font-size:13px;color:var(--muted);padding:0}
+.cfVisitorForm fieldset{border:0;padding:0;margin:0;min-width:0}
+.cfVisitorForm input{display:block;margin-top:6px;padding:9px 12px;border-radius:10px;background:var(--glass-pill);color:var(--ink);border:1px solid var(--line);width:100%;font-size:14px}
+.cfHairOptions,.cfCoatOptions{display:flex;gap:8px;margin-top:8px}
+.cf .cfHairOptions button{flex:1;min-width:0;display:grid;justify-items:center;gap:6px;padding:10px 0 6px;border-radius:12px;border:1px solid transparent;font-size:13px}
+.cfHairOptions svg{height:62px;width:100%}
+.cf .cfHairOptions button[aria-pressed=true]{background:var(--glass-pill);border-color:var(--green)}
+.cf .cfCoatOptions button{width:38px;height:38px;border-radius:50%;background:var(--coat);background-clip:content-box;padding:4px;border:1.5px solid transparent}
+.cf .cfCoatOptions button[aria-pressed=true]{border-color:var(--ink)}
+.cfVisitorForm .cfWater{justify-self:end}
+.cf .cfVisitorForm :focus-visible,.cf .cfPrayerThumb:focus-visible,.cf .cfEditVisitor:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.cfTempleScene{width:69%;min-width:0;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cfTempleScene:hover{filter:drop-shadow(0 0 12px rgba(210,175,92,.38));transform:translateY(-1px)}
+  .cf .cfEditVisitor:hover{color:var(--ink)}
+}
+.cfTempleScene:focus-visible{outline:2px solid var(--accent);border-radius:12px}
 .cfCardMe{animation:cfMeBob 3.2s ease-in-out infinite}
 @keyframes cfMeBob{50%{transform:translateY(-1.2px)}}
 .cfVow{text-align:center;margin:12px 0 18px;font:clamp(14px,2.4cqw,17px)/1.8 "Songti SC","STSong",serif;letter-spacing:.045em;color:var(--ink)}
@@ -3342,7 +3489,7 @@ window.__ModuleLoader__.load({
         ? 4
         : (Math.imul(n, 0x9e3779b1) >>> 30) % 4;
     }
-    function Forest({ data, read, close, open, visit, bows, onBow, themes }) {
+    function Forest({ data, visitor, read, close, open, visit, bows, onBow, themes }) {
       const { tr, en } = R.useContext(Locale);
       const [journey, replay] = R.useState(0);
       const [inHall, setInHall] = R.useState(false);
@@ -3517,6 +3664,7 @@ window.__ModuleLoader__.load({
             button(tr("回小屋 ›"), visit, { className: "cfVisit" }),
           ),
           h(MainHall, {
+            visitor,
             uid: uid + "hall",
             key: hallMode + "-" + hallRun,
             mode: hallMode,
@@ -5261,6 +5409,7 @@ window.__ModuleLoader__.load({
       const moveDepth = useCardDepth(prefs.style);
       const { tr, en } = R.useContext(Locale);
       const [inside, home] = R.useState(false);
+      const [visitor, setVisitor] = R.useState(readVisitor);
       const [templeOpen, setTempleOpen] = R.useState(false);
       const [templeRun, replayTemple] = R.useState(0);
       const [modulesOpen, setModulesOpen] = R.useState(false);
@@ -5690,6 +5839,7 @@ window.__ModuleLoader__.load({
                 "cfGrid",
                 modules.temple &&
                   h(TempleCard, {
+                    visitor, save: setVisitor,
                     bows,
                     hide: () => hideModule("temple"),
                     enter: () => {
@@ -5774,6 +5924,7 @@ window.__ModuleLoader__.load({
                   !templeOpen &&
                   forest !== null &&
                   h(Forest, {
+                    visitor,
                     key: String(forest),
                     open,
                     visit,
@@ -5810,6 +5961,8 @@ window.__ModuleLoader__.load({
                       h("iframe", {
                         key: "s3d-" + templeRun,
                         className: "cf3dFrame",
+                        "data-visitor": JSON.stringify({ name: visitor.name, rows: hairstyles[visitor.hair],
+                          palette: visitorPalette(visitor.coat) }),
                         src: "/api/awareness/sanctuary/index.html?embed=dsh" + (en ? "&lang=en" : ""),
                         title: tr("尼泊尔贡噶寺 · 释迦牟尼佛殿"),
                       }),
