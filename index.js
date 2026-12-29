@@ -932,7 +932,118 @@ function requestDesktopRestart(english) {
   });
 }
 
-export function createHandler(config = {}, onReload = null) {
+const gangkarOrigin = "https://www.gangkar.org";
+const articlePath = /^\/(blog|news)\/[a-z0-9_-]+$/i;
+const feedInterval = 3600000;
+
+function articleText(html) {
+  const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+  return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<br\b[^>]*>|<\/(?:p|li|div|h[1-6]|blockquote|tr)>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(amp|quot|apos|lt|gt|nbsp|#\d+|#x[\da-f]+);/gi, (raw, code) => {
+      if (code[0] !== "#") return entities[code.toLowerCase()];
+      const n = Number(code.slice(1).replace(/^x/i, "0x"));
+      return n <= 0x10ffff ? String.fromCodePoint(n) : raw;
+    }).split("\n").map(line => line.trim()).filter(Boolean).join("\n");
+}
+
+async function gangkarPage(path) {
+  const res = await fetch(gangkarOrigin + path, { signal: AbortSignal.timeout(12000), redirect: "error" });
+  if (!res.ok) throw new Error("Gangkar HTTP " + res.status);
+  return res.text();
+}
+
+function listedArticles(html, section) {
+  const items = [];
+  for (const [block] of html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/gi)) {
+    const path = block.match(/href="https:\/\/www\.gangkar\.org(\/(?:blog|news)\/[\w-]+)"/)?.[1];
+    const title = block.match(/<h[234]\b[^>]*>([\s\S]*?)<\/h[234]>/i)?.[1];
+    const date = block.match(/class="(?:gk-article-date|gk-news__date)[^"]*">\s*(\d{4})年(\d+)月(\d+)日/);
+    if (!path?.startsWith("/" + section + "/") || !title || !date) continue;
+    items.push({ path, title: articleText(title), date: date.slice(1).map(n => n.padStart(2, "0")).join("-") });
+  }
+  if (!items.length) throw new Error("Empty article list");
+  return items;
+}
+
+async function readGangkar(path) {
+  if (!articlePath.test(path)) throw new Conflict("无效文章");
+  const html = await gangkarPage(path);
+  const title = articleText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
+  const date = html.match(/"datePublished"\s*:\s*"(\d{4}-\d\d-\d\d)/)?.[1];
+  const section = html.split('class="gk-blog-article-body">')[1]?.split(/<aside\b|<\/article>/)[0];
+  if (!title || !date) throw new Error("Missing article");
+  return { path, title, date, text: articleText(section || "") };
+}
+
+// Use the site map for revisions. A featured card moving up the page is not a new post.
+export function gangkarFeed(home) {
+  const file = join(home, "gangkar-feed.json");
+  let cache, pending, failed = false, retryAt = 0;
+  async function sync(force) {
+    const before = await optional(file);
+    if (!cache && before) {
+      try { cache = JSON.parse(before); } catch {}
+    }
+    const now = Date.now();
+    if (!force && (now < retryAt || now - cache?.checked < feedInterval)) return;
+    const xml = await gangkarPage("/sitemap.xml");
+    const versions = {};
+    for (const [, path, stamp] of xml.matchAll(/<loc>https:\/\/www\.gangkar\.org(\/(?:news|blog)\/[\w-]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) {
+      if (Number.isFinite(Date.parse(stamp))) versions[path] = stamp;
+    }
+    if (!Object.keys(versions).some(p => p.startsWith("/blog/")) ||
+        !Object.keys(versions).some(p => p.startsWith("/news/"))) throw new Error("Empty sitemap");
+    const previous = cache?.versions || {};
+    const changes = Object.keys(versions).filter(p => versions[p] !== previous[p]);
+    const items = new Map((cache?.items || []).map(item => [item.path, item]));
+    if (!cache || changes.length || force) {
+      const lists = await Promise.all(["blog", "news"].map(async key => listedArticles(await gangkarPage("/" + key), key)));
+      const listed = new Map(lists.flat().map(item => [item.path, item]));
+      // Revisions of older posts may no longer appear on either landing page.
+      if (cache) {
+        const missing = changes.filter(path => !listed.has(path));
+        for (const path of missing.slice(0, 4)) {
+          try {
+            const { title, date } = await readGangkar(path);
+            listed.set(path, { path, title, date });
+          } catch { versions[path] = previous[path]; }
+        }
+        for (const path of missing.slice(4)) versions[path] = previous[path];
+      }
+      for (const [path, item] of listed) {
+        const old = items.get(path);
+        const stamp = versions[path] || old?.stamp || item.date;
+        const updated = !!cache && (old ? old.stamp !== stamp : !previous[path] || previous[path] !== stamp);
+        items.set(path, { ...item, stamp, changed: updated ? now : old?.changed || 0 });
+      }
+    }
+    const sorted = [...items.values()].sort((a, b) => b.changed - a.changed || b.date.localeCompare(a.date));
+    const next = { checked: now, versions, items: sorted.slice(0, 120) };
+    await mkdir(home, { recursive: true });
+    await save(file, before, JSON.stringify(next));
+    cache = next;
+    retryAt = 0;
+    failed = false;
+  }
+  async function check(force = false) {
+    if (!pending) pending = sync(force).catch(() => {
+      failed = true;
+      retryAt = Date.now() + 300000;
+    }).finally(() => { pending = null; });
+    await pending;
+    return { items: cache?.items || [], checked: cache?.checked || 0, failed };
+  }
+  async function read(path) {
+    if (!cache?.items.some(item => item.path === path)) throw new Conflict("请先刷新文章列表");
+    try { return await readGangkar(path); }
+    catch { throw new Conflict("暂时无法读取文章"); }
+  }
+  return { check, read };
+}
+
+export function createHandler(config = {}, onReload = null, feed = gangkarFeed(defaultHome())) {
   const vault =
     (typeof config?.obsidianVault === "string" && config.obsidianVault.trim()) ||
     process.env.PRACTICE_GARDEN_VAULT ||
@@ -985,7 +1096,11 @@ export function createHandler(config = {}, onReload = null) {
           res.setHeader("Content-Type", "application/json; charset=utf-8");
           try {
             let result;
-            if (req.method === "GET" && route === "/counts") {
+            if (req.method === "GET" && route === "/articles") {
+              result = await feed.check(new URLSearchParams(req.url.split("?")[1]).get("refresh") === "1");
+            } else if (req.method === "GET" && route.startsWith("/articles/")) {
+              result = await feed.read(route.slice("/articles".length));
+            } else if (req.method === "GET" && route === "/counts") {
               const local = await readLocalRelease();
               result = {
                 ...(await db.state()),
@@ -1093,6 +1208,13 @@ export function createHandler(config = {}, onReload = null) {
 
 export function apply(ctx, config = {}) {
   const prefix = "/api/awareness";
+  const feed = gangkarFeed(defaultHome());
+  ctx.effect(() => {
+    const tick = () => feed.check().catch(() => {});
+    tick();
+    const timer = setInterval(tick, 5 * 60000);
+    return () => clearInterval(timer);
+  });
   let activeHandler;
   async function reloadBackend() {
     try {
@@ -1100,13 +1222,13 @@ export function apply(ctx, config = {}) {
         pathToFileURL(join(pluginDir, "index.js")).href + "?v=" + Date.now()
       );
       if (typeof mod.createHandler === "function") {
-        activeHandler = mod.createHandler(config, reloadBackend);
+        activeHandler = mod.createHandler(config, reloadBackend, feed);
         return true;
       }
     } catch {}
     return false;
   }
-  activeHandler = createHandler(config, reloadBackend);
+  activeHandler = createHandler(config, reloadBackend, feed);
   ctx.effect(
     () =>
       ctx.webServer.register({
