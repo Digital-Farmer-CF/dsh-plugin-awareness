@@ -1514,6 +1514,99 @@ window.__ModuleLoader__.load({
           error && h("small", { role: "alert" }, tr("保存失败，请重试")),
           h("button", { className: "cfWater", type: "submit" }, en ? "Save" : "保存")));
     }
+    const readKey = "awareness-dudu.gangkar.read.v1";
+    function useArticles() {
+      const [feed, setFeed] = R.useState({ items: [], checked: 0 });
+      const [busy, setBusy] = R.useState(false);
+      const [seen, setSeen] = R.useState(() => {
+        try { return JSON.parse(localStorage.getItem(readKey)) || {}; } catch { return {}; }
+      });
+      const pending = R.useRef(false);
+      const refresh = R.useCallback(async (force = false) => {
+        if (pending.current) return;
+        pending.current = true;
+        setBusy(true);
+        try { setFeed(await api(force ? "articles?refresh=1" : "articles")); }
+        catch { setFeed(old => ({ ...old, failed: true })); }
+        finally { pending.current = false; setBusy(false); }
+      }, []);
+      R.useEffect(() => {
+        const sync = () => { if (!document.hidden) refresh(); };
+        sync();
+        const timer = setInterval(sync, 300000);
+        document.addEventListener("visibilitychange", sync);
+        return () => {
+          clearInterval(timer);
+          document.removeEventListener("visibilitychange", sync);
+        };
+      }, [refresh]);
+      const unread = item => !!item.changed && seen[item.path] !== item.stamp;
+      function mark(items) {
+        const next = { ...seen };
+        for (const item of items) next[item.path] = item.stamp;
+        setSeen(next);
+        try { localStorage.setItem(readKey, JSON.stringify(next)); } catch {}
+      }
+      return { ...feed, busy, refresh, unread, mark, count: feed.items.filter(unread).length };
+    }
+
+    function ArticleReader({ feed, close }) {
+      const { en } = R.useContext(Locale);
+      const [item, select] = R.useState(null);
+      const [body, setBody] = R.useState(null);
+      const [category, setCategory] = R.useState("");
+      const scroll = R.useRef(null);
+      const position = R.useRef(0);
+      const request = R.useRef(0);
+      const back = () => { request.current++; select(null); };
+      R.useEffect(() => () => { request.current++; }, []);
+      R.useLayoutEffect(() => {
+        scroll.current.scrollTop = item ? 0 : position.current;
+      }, [item, category]);
+      async function read(entry) {
+        const id = ++request.current;
+        position.current = scroll.current.scrollTop;
+        select(entry);
+        setBody(null);
+        try {
+          const article = await api("articles" + entry.path);
+          if (request.current !== id) return;
+          setBody(article.text);
+          if (article.text) feed.mark([entry]);
+        } catch { if (request.current === id) setBody(""); }
+      }
+      const kind = entry => entry.path.startsWith("/blog/") ? "blog" : "news";
+      const tabs = en ? { "": "All", blog: "Articles", news: "News" } : { "": "全部", blog: "文章", news: "消息" };
+      const source = entry => h("a", { href: "https://www.gangkar.org" + entry.path,
+        target: "_blank", rel: "noopener noreferrer", onClick: () => feed.mark([entry]) },
+        en ? "Read original ↗" : "查看原文 ↗");
+      const time = feed.checked && new Date(feed.checked).toLocaleString(en ? "en-US" : "zh-CN", {
+        month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      return h(Dialog, { title: en ? "Gangkar Buddhist Society" : "贡噶佛学会", close },
+        div("cfReader",
+          item ? div("cfRow", button(en ? "‹ Back" : "‹ 返回列表", back), source(item)) :
+            div("cfRow", div("cfArticleTabs", ...Object.keys(tabs).map(key =>
+              button(tabs[key], () => { position.current = 0; setCategory(key); },
+                { key, "aria-pressed": category === key }))),
+              button(feed.busy ? (en ? "Checking…" : "检查中…") : (en ? "Refresh" : "刷新"),
+                () => feed.refresh(true), { disabled: feed.busy })),
+          !item && div("cfRow cfFeedStatus",
+            h("small", { role: "status" },
+              feed.failed ? (en ? "Sync failed" : "同步失败") : null,
+              time ? (feed.failed ? " · " : "") + (en ? "Checked " : "上次检查 ") + time : null),
+            feed.count > 0 && button(en ? "Mark all read" : "全部已读", () => feed.mark(feed.items))),
+          h("div", { className: "cfArticleScroll", ref: scroll, tabIndex: 0 },
+            item ? h("article", { lang: "zh-Hant" },
+              h("h2", null, item.title), small(item.date),
+              h("p", null, body === null ? (en ? "Loading…" : "正在加载…") :
+                body || (en ? "Text unavailable. Open the original above." : "暂无正文，请点击上方「查看原文」。"))) :
+            feed.items.filter(entry => !category || kind(entry) === category).map(entry =>
+              button([h("span", { key: "title", lang: "zh-Hant" }, entry.title),
+                h("small", { key: "meta" }, tabs[kind(entry)], " · ", entry.date,
+                  feed.unread(entry) && h("em", null, en ? "Unread" : "未读"))],
+                () => read(entry), { key: entry.path, className: "cfArticleRow" })))));
+    }
+
     function TempleCard({ bows, enter, hide, visitor, save }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
@@ -1525,6 +1618,7 @@ window.__ModuleLoader__.load({
           svg("feColorMatrix", { in: "SourceGraphic", result: "paper",
             values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1.1 -0.08 0" }),
           svg("feComposite", { in: "SourceGraphic", in2: "paper", operator: "arithmetic", k2: 1, k3: -1 }))));
+      const feed = useArticles();
       const prayerImage = "/api/awareness-dudu/sanctuary/prayer.png";
       const { tr, en } = R.useContext(Locale);
       const card = div(
@@ -1598,6 +1692,9 @@ window.__ModuleLoader__.load({
         div(
           "cfGround cfRow",
           bows.total > 0 && div("cfBowTotal", tr("累计 "), h("span", null, bowCount(bows.total, en))),
+          button([en ? "Articles" : "佛学会文章",
+            feed.count > 0 && h("span", { key: "count", "aria-live": "polite" }, feed.count + (en ? " unread" : " 未读"))],
+            () => { setPanel("articles"); feed.refresh(); }, { className: "cfArticleEntry", "aria-haspopup": "dialog" }),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -1605,6 +1702,7 @@ window.__ModuleLoader__.load({
         ),
       );
       return h(R.Fragment, null, div("cfStage cfTempleStage", card),
+        panel === "articles" && h(ArticleReader, { feed, close }),
         panel === "visitor" && h(VisitorEditor, { visitor, save, close }),
         panel === "image" && h(Dialog, { title: en ? "Prayer image" : "祈愿图", close },
           h("img", { className: "cfPrayerLarge", src: prayerImage, style: imageStyle, alt: en ? "Prayer image" : "祈愿图" })));
@@ -2838,6 +2936,24 @@ window.__ModuleLoader__.load({
 .cfBowTotal{min-width:0;color:var(--green);font-size:15px;font-weight:600;line-height:1.4}
 .cfBowTotal span{white-space:nowrap}
 .cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
+.cf .cfArticleEntry{font-size:14px;display:flex;align-items:center;gap:6px;min-height:36px;color:var(--ink)}
+.cfArticleEntry span,.cfArticleRow em{color:var(--green);font-size:13px;font-weight:600;font-style:normal}
+.cfArticleRow em{margin-left:10px}
+.cfDialog:has(.cfReader){width:min(580px,94vw);padding:clamp(16px,4vw,24px)}
+.cfDialog:has(.cfReader)>.cfRow b,.cfReader h2{font-size:16px;font-weight:600;line-height:1.4}
+.cfDialog:has(.cfReader)>.cfRow button,.cfReader .cfRow button,.cfReader a{font-size:12px;padding:6px 0;color:var(--muted)}
+.cfReader{margin-top:12px;overflow-wrap:anywhere}
+.cfArticleTabs{display:flex;gap:16px}
+.cf .cfArticleTabs button{font-size:14px}
+.cf .cfArticleTabs button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--green)}
+.cfReader a,.cf .cfReader .cfRow button:hover{color:var(--green)}
+.cfFeedStatus{margin:6px 0 10px;min-height:30px}
+.cfArticleScroll{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.cf .cfArticleRow{text-align:left;width:100%;display:grid;gap:5px;border-top:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6}
+.cf .cfArticleRow:hover{color:var(--green)}
+.cfReader small{font-size:13px}
+.cfReader h2{margin:16px 0 6px}
+.cfReader p{font-size:14px;line-height:1.9;white-space:pre-line}
 .cfTempleHeader b{min-width:0;overflow-wrap:anywhere}
 .cfTempleArt{display:flex;align-items:center;gap:7%;width:100%;max-width:592px;margin:auto}
 .cf .cfPrayerThumb{flex:none;width:45%;cursor:zoom-in;background:transparent}
