@@ -353,6 +353,7 @@ export function store(vault, dir) {
       layout,
       defaults,
       history,
+      dailyCounts: Object.fromEntries(daily),
       readDays,
       total,
       current,

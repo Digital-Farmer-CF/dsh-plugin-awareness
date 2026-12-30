@@ -19,6 +19,7 @@ test("local mode: set total on fresh store, water afterward, reduce below today,
   const afterSet = await db.state();
   assert.equal(afterSet.total, 30000);
   assert.equal(afterSet.current, 0);
+  assert.deepEqual(afterSet.dailyCounts, {});
   assert.deepEqual(afterSet.history, [[date, 30000]]);
 
   // Water +108 on top of custom total
@@ -26,6 +27,7 @@ test("local mode: set total on fresh store, water afterward, reduce below today,
   const afterWater = await db.state();
   assert.equal(afterWater.total, 30108);
   assert.equal(afterWater.current, 108);
+  assert.deepEqual(afterWater.dailyCounts, { [date]: 108 });
   assert.deepEqual(afterWater.history, [[date, 30108]]);
 
   // Reduce total below today's count (e.g. fixing a typo)

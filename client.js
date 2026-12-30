@@ -2713,7 +2713,18 @@ window.__ModuleLoader__.load({
 .cfTree{container-type:inline-size}
 .cfTreeHead{align-items:baseline;gap:4px 8px;flex-wrap:wrap}
 .cfTreeHead b{overflow-wrap:anywhere;letter-spacing:0;line-height:1.4}
-.cfTreeTools{margin-left:auto;display:flex;gap:3px;align-items:center}
+.cfLogNav,.cfLogDays{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.cfLogNav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 18px}
+.cf .cfLogNav button{font-size:20px;padding:2px 9px}
+.cfLogDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:20px 4px;text-align:center;padding-bottom:8px}
+.cfLogPet{height:56px;display:grid;place-items:center}
+.cfLogPet img{display:block;max-width:100%;object-fit:contain}
+.cfLogDays strong{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere;line-height:1.5}
+.cfLoggedDay strong{color:var(--ink)}
+.cfLogDays time{white-space:nowrap}
+@media(max-width:590px){.cfLogDays{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:370px){.cfLogDays{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfTreeTools{flex-wrap:wrap;margin-left:auto;display:flex;gap:3px;align-items:center}
 .cf .cfThemeEditBtn{font-size:12px;color:var(--muted);padding:5px 7px;border-radius:9px;white-space:nowrap}
 .cf .cfThemeEditBtn:hover,.cf .cfThemeEditBtn:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .cfTree .cfHideCardBtn{margin:0;color:var(--muted);font-size:17px}
@@ -3918,8 +3929,36 @@ window.__ModuleLoader__.load({
           ),
       );
     }
+    function WaterLog({ data, read, theme, close }) {
+      const { en, tr } = R.useContext(Locale);
+      const [page, setPage] = R.useState(0);
+      const counts = read ? Object.fromEntries(data.readDays.map(day => [day, 1])) : data.dailyCounts;
+      const dateAt = i => new Date(Date.parse(data.date) - (page * 14 + i) * 86400000).toISOString().slice(0, 10);
+      const older = counts && Object.keys(counts).some(day => day < dateAt(13));
+      const title = en ? "Watering history" : "浇水记录";
+      return h(Dialog, { title, close },
+        div("cfLogNav",
+          button("‹", () => setPage(page + 1), { disabled: !older, "aria-label": en ? "Older" : "更早" }),
+          h("span", { "aria-live": "polite" }, dateAt(13).replaceAll("-", ".") + " – " + dateAt(0).replaceAll("-", ".")),
+          button("›", () => setPage(page - 1), { disabled: !page, "aria-label": en ? "Newer" : "更新" })),
+        !counts ? small(en ? "Restart DSH to load your history" : "请重启 DSH 加载记录") :
+        div("cfLogDays", ...Array.from({ length: 14 }, (_, i) => {
+          const day = dateAt(i);
+          const n = counts[day] || 0;
+          const label = !page && !i ? tr("今天") : !page && i === 1 ? (en ? "Yesterday" : "昨天") : day.slice(5).replace("-", "/");
+          const value = !n ? "—" : read ? (en ? "Done" : "已打卡") : quantity(n, theme, en);
+          return h("div", { key: day, title: day, className: n ? "cfLoggedDay" : "",
+            style: value.length > 7 ? { gridColumn: "1 / -1" } : undefined },
+            div("cfLogPet", n > 0 && h("img", {
+              src: art.dudu2, alt: "", width: 56, height: 56, draggable: false,
+            })),
+            h("strong", null, value.replace(" ", "\u00a0")),
+            h("time", { dateTime: day }, label));
+        })));
+    }
     function TreeCard({ read = false, data, water, busy, open, theme, editTheme, hide }) {
       const { tr, en } = R.useContext(Locale);
+      const [logOpen, showLog] = R.useState(false);
       const [mode, setMode] = R.useState(null),
         [amount, change] = R.useState(""),
         [rain, splash] = R.useState(0);
@@ -3954,6 +3993,9 @@ window.__ModuleLoader__.load({
           h("b", null, title),
           div(
             "cfTreeTools",
+            button(en ? "History" : "浇水记录", () => showLog(true), {
+              className: "cfThemeEditBtn cfLogOpen", "aria-haspopup": "dialog",
+            }),
             editTheme &&
               button(tr("改主题"), editTheme, {
                 className: "cfThemeEditBtn",
@@ -4118,7 +4160,8 @@ window.__ModuleLoader__.load({
             )
           : null,
       );
-      return div("cfStage cfTreeStage", card);
+      return div("cfStage cfTreeStage", card,
+        logOpen && h(WaterLog, { data, read, theme, close: () => showLog(false) }));
     }
     const mealFrames = [
       [
