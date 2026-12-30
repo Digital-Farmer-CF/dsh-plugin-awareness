@@ -1,11 +1,16 @@
 {
-  "version": "1.4.22",
+  "version": "1.4.23",
   "branch": "main",
-  "revision": "e82fcfe5bbb849d3d6fc4e02b332fcd2d033f5c7",
-  "updatedAt": "2026-12-30T09:27:39.793Z",
-  "buildTime": "2026-12-30T09:27:39.793Z",
-  "notes": "1.可看每日大礼拜次数",
+  "revision": "88ad0826d2afe9908c62d29c96e5ad452540c482",
+  "updatedAt": "2026-12-30T14:22:43.563Z",
+  "buildTime": "2026-12-30T14:22:43.563Z",
+  "notes": "新增读书摘要",
   "history": [
+    {
+      "version": "1.4.22",
+      "updatedAt": "2026-12-30T09:27:39.793Z",
+      "notes": "1.可看每日大礼拜次数"
+    },
     {
       "version": "1.4.21",
       "updatedAt": "2026-12-29T14:29:31.492Z",
@@ -109,10 +114,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "f33df7771879d3c6d19d3a50783348f9a6840f2dc2033f1ce77e8de3c8bf31c1",
+    "client.js": "6e92538da7a0f8a8b93bf690bd8da8b306d8f0cc3306234a3a5aa9cf3e950a83",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
     "index.js": "edfba887517ca365c8c707b383c3552fb040aca6784e663c08f0cc076bc7c4a4",
-    "package.json": "f5bf6cadc2e223e9ba3ad8d21e968c9445ede8b661257cc24a874323f33653c6",
+    "package.json": "075a8816243ddfbe9c4f59155431a034ab4c17112cb9111e1928ad9473dc991e",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
@@ -126,6 +131,7 @@
     "sanctuary/pets/jiuba_2.webp": "76359a44f01cbbdad23da2c138799fa29b4e2f6e5d389388222a0e3f6bb3f2be",
     "sanctuary/pets/jiuba_3.webp": "7d4370f5a446bf55913de649c64c23c62e7f9e7ec81268c75b765e684c7287fe",
     "sanctuary/prayer.png": "874f39a5d13c25fb8df6066f10c12942e5889200690fb41070886d3aba947d22",
+    "sanctuary/return-to-zero.jpg": "feaab3731710a20e195ba320973c939319a3d66453199995c593aed0e49ca698",
     "sanctuary/textures/monastery_exterior.webp": "2c0214ce4429ca14b1c42e972702e35a78877574576fc9b78199149981f67a24",
     "sanctuary/textures/sanctuary_full.webp": "e84e260541b96ef9a3d81b3719f415dc726e8ddc0fc10db80bf43dd3019971fd"
   }
