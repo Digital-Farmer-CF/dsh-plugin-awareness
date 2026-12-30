@@ -1586,6 +1586,27 @@ window.__ModuleLoader__.load({
               en ? "Gangkar Buddhist Society ↗" : "贡噶佛学会官网 ↗"))));
     }
 
+    function BookNotes({ close }) {
+      const { en } = R.useContext(Locale);
+      return h(Dialog, { title: en ? "Reading notes" : "读书笔记", close },
+        h("article", { className: "cfBook", lang: "zh-CN" },
+          h("header", null,
+            h("img", { src: "/api/awareness-dudu/sanctuary/return-to-zero.jpg", alt: "《归零，遇见真实》封面" }),
+            div("cfBookTitle",
+              h("h2", null, "归零，遇见真实"),
+              h("span", null, "咏给·明就仁波切、海伦·特寇福"))),
+          h("h3", null, "第 9 章：空性，而非空无"),
+          h("p", { className: "cfBookLead" }, "核心：「空性」不是什么都没有，而是所有东西（包括「我」、情绪、甚至看起来很结实的树）都不是固定不变的，都是在一直变化的。"),
+          h("h4", null, "1. 小心间隙"),
+          h("p", null, "他用伦敦地铁的「小心间隙」和商场坐扶梯打比方：上一层扶梯换下一层，中间总有一小步空档。人的念头和情绪也一样，看起来停不下来，其实两个念头之间也有空档。念头就像天上的云，云散开的那一瞬间，就能看到后面一直都在的太阳，也就是人本来就清醒、不乱的那颗心。"),
+          h("h4", null, "2. 我只想关掉水龙头"),
+          h("p", null, "平时脑子像关不掉的水龙头，但只要留意念头之间的空档，就能尝到一点不被情绪牵着走的滋味。不过人总想抓着「我」不放的习惯特别顽固，像日本麻糬一样，刚切开又会慢慢黏回去。他还举了一个美国朋友的例子：她小时候在沙滩上突然觉得「我消失了，但周围一切都还在」，当时吓得以为自己疯了，后来学了禅修才明白，那其实就是撞见了这种空档。"),
+          h("h4", null, "3. 国王与比丘的故事"),
+          h("p", null, "他在火车站大理石地板上坐了 8 个小时，坐得浑身疼又烦躁，最后花一百卢比去住了旅社。躺在铁架床上，他问自己「刚才那么难受的到底是谁」，想起弥兰陀王和那先比丘的对话：把马车拆开，轮子、车厢单独拿出来都不是马车，离开这些零件也没有马车，「马车」只是这些东西凑在一起后起的名字。人也一样，身体、头衔、情绪都不是「我」，「明就仁波切」只是一个代号，里面找不到一个实实在在、固定不变的「我」。"),
+          h("h4", null, "4. 空不是空空如也"),
+          h("p", null, "最后点题：说身体、情绪是「空」的，不是说它们不存在或者都是假的，而是说它们像云、像海浪，来了就会走，没有一个铁板一块的核心。情绪本身不是问题，死抓着不放、非觉得它就是「真的我」才会痛苦。结尾他讲了自己小时候爬树，抓了一根看着很粗的树枝结果直接折断摔下来，外婆指给他看，树皮里面其实早就烂了。人会痛苦，往往就是老想抓一个永远不会变、绝对靠得住的东西；而习惯太根深蒂固，这件事没法一夜之间学会，只能一次次提醒自己。"),
+        ));
+    }
     function TempleCard({ enter, hide, visitor, save }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
@@ -1675,6 +1696,9 @@ window.__ModuleLoader__.load({
             "data-unread": feed.count > 0,
             "aria-label": feed.count ? (en ? "Articles, " + feed.count + " unread" : "佛学会文章，" + feed.count + " 篇未读") : undefined,
           }),
+          button(en ? "Reading notes" : "读书笔记", () => setPanel("book"), {
+            className: "cfArticleEntry", "aria-haspopup": "dialog",
+          }),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -1682,6 +1706,7 @@ window.__ModuleLoader__.load({
         ),
       );
       return h(R.Fragment, null, div("cfStage cfTempleStage", card),
+        panel === "book" && h(BookNotes, { close }),
         panel === "articles" && h(ArticleList, { feed, close }),
         panel === "visitor" && h(VisitorEditor, { visitor, save, close }),
         panel === "image" && h(Dialog, { title: en ? "Prayer image" : "祈愿图", close },
@@ -2926,6 +2951,15 @@ window.__ModuleLoader__.load({
 .cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:999px;margin-left:auto}
 .cfKinds .cfHallBtn+.cfVisit,.cfKinds .cfHallBtn+.cfAgain,.cfKinds .cfAgain+.cfVisit{margin-left:4px}
 .cfTempleCard{grid-column:1/-1;min-height:218px}
+.cfBook{margin-top:20px;user-select:text;text-align:left}
+.cfBook header{display:flex;align-items:center;gap:clamp(14px,4vw,26px);padding-bottom:20px;border-bottom:1px solid var(--glass-edge)}
+.cfBook header img{width:min(30%,116px);height:auto;box-shadow:0 4px 12px #0002}
+.cfBookTitle h2{margin:0 0 8px;font:600 clamp(18px,4vw,24px)/1.5 "Songti SC",serif}
+.cfBookTitle span{font-size:13px;line-height:1.7;color:var(--muted)}
+.cfBook h3{margin:22px 0 10px;font-size:18px}
+.cfBook h4{margin:24px 0 6px;font-size:16px}
+.cfBook p{margin:0;font-size:15px;line-height:1.95}
+.cfBook .cfBookLead{border-left:2px solid #b79a63;padding-left:14px}
 .cfTempleCard .cfGround{flex-wrap:wrap}
 .cfTempleCard .cfWater{margin-left:auto}
 .cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
