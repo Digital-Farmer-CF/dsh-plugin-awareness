@@ -257,7 +257,7 @@ export function store(vault, dir) {
   const billsFile = join(dir, "bills.json");
   const configFile = join(dir, "config.json");
 
-  async function resolveObsidian() {
+  async function vaultRoot() {
     let activeVault = typeof vault === "string" ? vault.trim() : "";
     if (!activeVault) {
       const cfg = readLocalConfig(await optional(configFile));
@@ -265,6 +265,34 @@ export function store(vault, dir) {
         activeVault = cfg.obsidianVault.trim();
       }
     }
+    return activeVault;
+  }
+
+  async function bookChapters() {
+    const root = await vaultRoot();
+    if (!root) return [];
+    const folder = join(root, "Wiki/buddhism/禅修的美好时光");
+    const entries = await readdir(folder, { withFileTypes: true }).catch(error => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    });
+    const chapters = [];
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, "zh", { numeric: true }))) {
+      if (!entry.isFile() || !/^第\s*\d+\s*章.*\.md$/i.test(entry.name)) continue;
+      const text = (await readFile(join(folder, entry.name), "utf8"))
+        .replace(/^\uFEFF?---\r?\n[\s\S]*?\n---\s*/, "")
+        .replace(/^返回[：:]\s*\[\[.*/gm, "").trim();
+      const heading = text.match(/^# +(.+)/);
+      chapters.push({
+        title: heading ? heading[1].trim() : entry.name.slice(0, -3),
+        body: text.slice(heading?.[0].length ?? 0).trim(),
+      });
+    }
+    return chapters;
+  }
+
+  async function resolveObsidian() {
+    const activeVault = await vaultRoot();
     if (!activeVault) return null;
     const base = join(activeVault, "Wiki/buddhism/大礼拜");
     const folder = join(base, "每日记录");
@@ -548,7 +576,7 @@ export function store(vault, dir) {
     return task;
   }
 
-  return { state, water, saveBills, readCycle, saveCycle };
+  return { bookChapters, state, water, saveBills, readCycle, saveCycle };
 }
 
 function sha256(buf) {
@@ -1080,6 +1108,8 @@ export function createHandler(config = {}, onReload = null, feed = gangkarFeed(d
             let result;
             if (req.method === "GET" && route === "/articles") {
               result = await feed.check(new URLSearchParams(req.url.split("?")[1]).get("refresh") === "1");
+            } else if (req.method === "GET" && route === "/book-chapters") {
+              result = await db.bookChapters();
             } else if (req.method === "GET" && route === "/counts") {
               const local = await readLocalRelease();
               result = {
