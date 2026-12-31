@@ -1,11 +1,16 @@
 {
-  "version": "1.4.23",
+  "version": "1.4.24",
   "branch": "main",
-  "revision": "88ad0826d2afe9908c62d29c96e5ad452540c482",
-  "updatedAt": "2026-12-30T14:22:43.563Z",
-  "buildTime": "2026-12-30T14:22:43.563Z",
-  "notes": "新增读书摘要",
+  "revision": "6a095868f2d018d9237473b78a9501d7fcae5ca1",
+  "updatedAt": "2026-12-31T15:42:29.338Z",
+  "buildTime": "2026-12-31T15:42:29.338Z",
+  "notes": "读书笔记新增《禅修的美好时光》封面和第一章摘要，无需配置 Obsidian 即可阅读。",
   "history": [
+    {
+      "version": "1.4.23",
+      "updatedAt": "2026-12-30T14:22:43.563Z",
+      "notes": "新增读书摘要"
+    },
     {
       "version": "1.4.22",
       "updatedAt": "2026-12-30T09:27:39.793Z",
@@ -114,14 +119,15 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "6e92538da7a0f8a8b93bf690bd8da8b306d8f0cc3306234a3a5aa9cf3e950a83",
+    "client.js": "ede1e9ec43fc03e46e74bb983b3e6fce539a2b36215941c51153884ac0612992",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
-    "index.js": "edfba887517ca365c8c707b383c3552fb040aca6784e663c08f0cc076bc7c4a4",
-    "package.json": "075a8816243ddfbe9c4f59155431a034ab4c17112cb9111e1928ad9473dc991e",
+    "index.js": "94f6f697a19c58190770f6209ff15ad7eaccbf0b120ceb668162ae313eb9b325",
+    "package.json": "56880bea68b099333c8d146cdb67acea9cf86a4be26e682a59221592381b13ec",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
     "sanctuary/index.html": "85aff9145aba3108e3303727a2864cc552b30bd62b7212da76544b97ca7ec005",
+    "sanctuary/meditation.jpg": "d078458ca3272dbfc48869446eaadf8e9dff40d4cfebd8cb620e7f8bb30c1b2b",
     "sanctuary/pets/dudu_0.webp": "52aac54e38163a51779428c33c3b9c386a478b11271b7d6e3628a90ddd52f486",
     "sanctuary/pets/dudu_1.webp": "365f4a931bdf1f2b6760345d55ce1188f3ad477f45c53e9a8fef0bb048014e03",
     "sanctuary/pets/dudu_2.webp": "83b1530689dfaf5351f04c58ab3ef61d3fd1d8b6b1a4fd56c8317c0a18897dd1",
