@@ -1,11 +1,16 @@
 {
-  "version": "1.4.24",
+  "version": "1.4.26",
   "branch": "main",
-  "revision": "6a095868f2d018d9237473b78a9501d7fcae5ca1",
-  "updatedAt": "2026-12-31T15:42:29.338Z",
-  "buildTime": "2026-12-31T15:42:29.338Z",
-  "notes": "更新禅修的美好时光",
+  "revision": "8f41fcf3db0255c4b147301f2c8efcdf0fbbbad1",
+  "updatedAt": "2027-01-01T12:45:19.713Z",
+  "buildTime": "2027-01-01T12:45:19.713Z",
+  "notes": "大礼拜后增加动画",
   "history": [
+    {
+      "version": "1.4.24",
+      "updatedAt": "2026-12-31T15:42:29.338Z",
+      "notes": "更新禅修的美好时光"
+    },
     {
       "version": "1.4.23",
       "updatedAt": "2026-12-30T14:22:43.563Z",
@@ -119,10 +124,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "ede1e9ec43fc03e46e74bb983b3e6fce539a2b36215941c51153884ac0612992",
+    "client.js": "9129bff7a42c4fda9b389660aac1b011b922f18f9dcb2039963149254a05ec5f",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
     "index.js": "94f6f697a19c58190770f6209ff15ad7eaccbf0b120ceb668162ae313eb9b325",
-    "package.json": "56880bea68b099333c8d146cdb67acea9cf86a4be26e682a59221592381b13ec",
+    "package.json": "2ba1518071353b2dae8eb705fb1859e86134fe0313d70c30adc8ab6caf882c6c",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
