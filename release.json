@@ -1,11 +1,16 @@
 {
-  "version": "1.4.24",
+  "version": "1.4.25",
   "branch": "dudu",
-  "revision": "6e312108376e37603f2ffe03e539c558c86d7e93",
-  "updatedAt": "2027-01-01T12:37:40.073Z",
-  "buildTime": "2027-01-01T12:37:40.073Z",
+  "revision": "db27f3fa6678215aec9bbad728bcfb060e632e77",
+  "updatedAt": "2027-01-01T12:42:26.242Z",
+  "buildTime": "2027-01-01T12:42:26.242Z",
   "notes": "大礼拜后增加动画",
   "history": [
+    {
+      "version": "1.4.24",
+      "updatedAt": "2027-01-01T12:37:40.073Z",
+      "notes": "大礼拜后增加动画"
+    },
     {
       "version": "1.4.23",
       "updatedAt": "2026-12-30T14:22:44.132Z",
@@ -119,10 +124,10 @@
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "e85316088916d83d7d2e7665a5c6c4e2193e91d13342420f1d525c82f5e5d81a",
+    "client.js": "fd87760fc2843011057d015f9af7466114ba2433f52c4d2f592aa3385550c3d8",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
     "index.js": "756b6672c1f562e1e8c97ad1cc3a449c06aab7d760adb632e75914018dda128e",
-    "package.json": "61aae01a5cf0fdfe48eb036132d2b4418f34216e00d5df0ea01909aad4b582d8",
+    "package.json": "0455452ff293767548a7d40112c4ea4d3dfb72436905a577bd8e31be6e017cc9",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
