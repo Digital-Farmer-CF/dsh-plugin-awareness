@@ -777,7 +777,7 @@ window.__ModuleLoader__.load({
       );
     }
     // Each animal has three walking frames and a separate seated pose.
-    function Pilgrimage({ uid, onEnter, instant = false, onArrive }) {
+    function Pilgrimage({ uid, onEnter, instant = false, onArrive, together = false }) {
       const { tr } = R.useContext(Locale);
       const group = R.useRef(null);
       const arriveRef = R.useRef(onArrive);
@@ -871,6 +871,7 @@ window.__ModuleLoader__.load({
           role: "img",
           ref: group,
           "aria-label":
+            together ? tr("九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") :
             tr("嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
         },
         svg(
@@ -899,19 +900,21 @@ window.__ModuleLoader__.load({
         svg(
           "g",
           {
-            className: "cfTemple",
-            role: "button",
-            tabIndex: 0,
-            "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿礼佛"),
-            onClick: onEnter,
-            onKeyDown: (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                onEnter?.();
-              }
-            },
+            className: onEnter ? "cfTemple" : undefined,
+            ...(onEnter && {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿礼佛"),
+              onClick: onEnter,
+              onKeyDown: (e) => {
+                if (["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  onEnter?.();
+                }
+              },
+              }),
           },
-          svg("title", null, tr("尼泊尔贡噶寺 · 点击进入大殿礼佛")),
+          onEnter && svg("title", null, tr("尼泊尔贡噶寺 · 点击进入大殿礼佛")),
           svg("image", {
             className: "cfMonastery",
             href: sacredArt.temple,
@@ -944,7 +947,7 @@ window.__ModuleLoader__.load({
             }),
           ),
         ),
-        ...sacredArt.steps.map((images, i) => i !== 1 ? null :
+        ...sacredArt.steps.map((images, i) => !together && i !== 1 ? null :
           svg(
             "g",
             {
@@ -2926,6 +2929,7 @@ window.__ModuleLoader__.load({
 .cfTabs{display:flex;gap:5px;flex-wrap:wrap}
 .cfTabs button{font-size:13px;padding:5px 13px;border-radius:999px}
 .cfTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cfMap.cfBowWalk{max-height:58vh}
 .cfMap{display:block;width:100%;margin:10px auto;overflow:visible}
 .cfTrunk,.cfSprout{cursor:pointer}.cfSprout:hover,.cfTrunk:hover{filter:brightness(1.12)}
 .cfGuide{margin:14px 0;font-size:13px}.cfGuide summary{cursor:pointer;color:var(--muted)}.cfSpecies{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;padding:10px 0}.cfSpecies svg{display:block}.cfReplay{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
@@ -3641,6 +3645,63 @@ window.__ModuleLoader__.load({
         ? 4
         : (Math.imul(n, 0x9e3779b1) >>> 30) % 4;
     }
+    function meadow(colors) {
+      const forest = [];
+      const rect = (x, y, w, height, fill) =>
+        forest.push(
+          svg("rect", { key: forest.length, x, y, width: w, height, fill }),
+        );
+      // Stepped meadow edges and a meandering, walkable clearing.
+      for (let i = 0; i < 59; i++) {
+        const y = 30 + i * 4,
+          edge =
+            10 + Math.round(Math.max(0, 6 - Math.min(i, 58 - i)) ** 2 / 3) * 4;
+        rect(edge, y + 7, 400 - 2 * edge, 5, "#866143");
+        rect(edge, y + 4, 400 - 2 * edge, 4, colors[1]);
+        rect(edge, y, 400 - 2 * edge, 4.6, colors[0]);
+        const width = 46 + Math.floor(i / 7) * 4;
+        const x = 2 * Math.round(pathCenter(y) / 2) - width / 2;
+        rect(x - 2, y, width + 4, 4.6, colors[1]);
+        rect(x, y, width, 4.6, colors[2]);
+        if (i % 5 === 2) rect(x + 4, y, 4, 2, colors[0]);
+        if (i % 6 === 1) rect(x + width - 8, y, 4, 2, colors[0]);
+      }
+      for (let i = 0; i < 165; i++) {
+        const x = 32 + ((i * 73) % 334),
+          y = 68 + ((i * 31) % 190);
+        if (Math.abs(x - pathCenter(y)) < 42) continue;
+        rect(x, y, 5, 2, colors[1]);
+        rect(x + 2, y - 2, 2, 2, i % 5 ? colors[1] : colors[3]);
+      }
+      return forest;
+    }
+
+    function BowWalk({ date, close }) {
+      const { tr, en } = R.useContext(Locale);
+      const uid = "walk" + R.useId().replace(/[^a-z0-9]/gi, "");
+      const [arrived, setArrived] = R.useState(false);
+      R.useEffect(() => {
+        if (!arrived) return;
+        const timer = window.setTimeout(close, 2100);
+        return () => window.clearTimeout(timer);
+      }, [arrived, close]);
+      const season = seasons[Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3)];
+      const leaves = season[2].split(" ");
+      return h(Dialog, { title: en ? "Jiuba and Dudu · To the temple" : "九八和嘟嘟去贡嘎寺", close },
+        svg("svg", { viewBox: "0 -54 400 332", className: "cfMap cfBowWalk",
+          role: "img", "aria-label": tr("九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") },
+          svg("defs", null, ...[0, 1, 2].map(v =>
+            svg("g", { key: v, id: uid + v }, pixelTree(v === 1, leaves, v)))),
+          ...meadow(season[1].trim().split(" ")),
+          ...[[61,85,0],[331,92,2],[116,142,1],[292,158,0],
+            [42,185,2],[353,207,1],[94,241,0],[274,249,2]].map(([x,y,v]) =>
+            svg("g", { key: x, transform: "translate(" + x + " " + y + ")" },
+              svg("ellipse", { rx: 15, ry: 4, fill: "#372613", opacity: .12 }),
+              svg("use", { href: "#" + uid + v, transform: "scale(" + (.24 + y / 2000) + ")" }))),
+          h(Pilgrimage, { uid, together: true, onArrive: () => setArrived(true) })),
+        div("cfVow", tr("愿九八和嘟嘟离苦得乐，究竟解脱。")));
+    }
+
     function Forest({ data, visitor, read, close, open, visit, bows, onBow, themes }) {
       const { tr, en } = R.useContext(Locale);
       const [journey, replay] = R.useState(0);
@@ -3700,33 +3761,7 @@ window.__ModuleLoader__.load({
       }, [idx, last, playing]);
       const treeNo = choice && choice <= ages.length ? choice : count || ages.length;
       const planted = history.find((row) => row[1] >= treeNo * step)?.[0];
-      const forest = [];
-      const rect = (x, y, w, height, fill) =>
-        forest.push(
-          svg("rect", { key: forest.length, x, y, width: w, height, fill }),
-        );
-      // Stepped meadow edges and a meandering, walkable clearing.
-      for (let i = 0; i < 59; i++) {
-        const y = 30 + i * 4,
-          edge =
-            10 + Math.round(Math.max(0, 6 - Math.min(i, 58 - i)) ** 2 / 3) * 4;
-        rect(edge, y + 7, 400 - 2 * edge, 5, "#866143");
-        rect(edge, y + 4, 400 - 2 * edge, 4, colors[1]);
-        rect(edge, y, 400 - 2 * edge, 4.6, colors[0]);
-        const width = 46 + Math.floor(i / 7) * 4;
-        const x = 2 * Math.round(pathCenter(y) / 2) - width / 2;
-        rect(x - 2, y, width + 4, 4.6, colors[1]);
-        rect(x, y, width, 4.6, colors[2]);
-        if (i % 5 === 2) rect(x + 4, y, 4, 2, colors[0]);
-        if (i % 6 === 1) rect(x + width - 8, y, 4, 2, colors[0]);
-      }
-      for (let i = 0; i < 165; i++) {
-        const x = 32 + ((i * 73) % 334),
-          y = 68 + ((i * 31) % 190);
-        if (Math.abs(x - pathCenter(y)) < 42) continue;
-        rect(x, y, 5, 2, colors[1]);
-        rect(x + 2, y - 2, 2, 2, i % 5 ? colors[1] : colors[3]);
-      }
+      const forest = meadow(colors);
       // Keep every tree cleanly clear of the monastery footprint (x: 110..290, y <= 60).
       for (let j = 0; j < ages.length; j++) {
         const n = j + 1,
@@ -5376,6 +5411,8 @@ window.__ModuleLoader__.load({
       "正在读取记录…": "Loading records…",
       " 份记录异常，未计入": " invalid records skipped",
       "嘟嘟的家": "Dudu’s home",
+      "愿九八和嘟嘟离苦得乐，究竟解脱。": "May Jiuba and Dudu be free from suffering and attain liberation.",
+      "九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。": "Jiuba and Dudu walk to Gangkar Monastery in Nepal and sit side by side.",
       "嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。": "Dudu walks to Gangkar Monastery in Nepal. ",
       "尼泊尔贡噶寺大殿佛像正下方，嘟嘟并肩安坐在释迦牟尼佛前。": "Dudu sits before Shakyamuni Buddha. ",
       "看嘟嘟": "Watch Dudu",
@@ -5926,6 +5963,8 @@ window.__ModuleLoader__.load({
           lock(false);
         }
       }
+      const [walkDate, setWalkDate] = R.useState(null);
+      const closeWalk = R.useCallback(() => setWalkDate(null), []);
       async function water(kind, amount) {
         if (writing.current) return false;
         writing.current = true;
@@ -5939,6 +5978,8 @@ window.__ModuleLoader__.load({
             expected: kind === "setBowTotal" ? data.total : data.current,
             date: data.date,
           });
+          if (kind === "bow" && data.current === 0 && storedThemes.bow.name === defaultTreeThemes.bow.name)
+            setWalkDate(data.date);
           if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
         } catch (e) {
@@ -5968,6 +6009,7 @@ window.__ModuleLoader__.load({
         { className: "cf", lang: prefs.lang === "en" ? "en" : "zh-CN", "data-style": prefs.style, "data-mode": prefs.mode, onPointerMove: onSpotMove, onPointerOut: moveDepth },
         h("style", null, css),
         children,
+        walkDate && h(BowWalk, { date: walkDate, close: closeWalk }),
         div(
           "cfWrap",
           div(
