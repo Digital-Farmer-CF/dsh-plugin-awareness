@@ -1589,9 +1589,73 @@ window.__ModuleLoader__.load({
               en ? "Gangkar Buddhist Society ↗" : "贡噶佛学会官网 ↗"))));
     }
 
+    const firstMeditationChapter = {
+      title: "第 1 章 放松坐下来，开始看着心",
+      body: `坐下来，眼睛看着一块小石头，心里却开始盘算明天的事。发现自己走神了，就先把计划放一放，重新看着石头。第一章教的「有所缘止禅」，可以从这个动作开始。
+
+## 为什么先讲慈悲
+
+噶千仁波切把对自我的执著比作一块冰。越是紧抓着自己的得失，越容易害怕失去。坐下来之前，先想一想，愿自己今天的练习也能让别人受益。这样一次次把别人放在心上，就像往冰上滴热水。
+
+## 身体坐下了，心还在忙
+
+找个安静的地方，放下手里的事，暂时不跟人闲聊。身和语安静下来，你可能才发现，心里还在跟刚才那个人争辩。
+心好比海洋，念头像海面上的波浪。你能察觉自己又在争辩，就有机会停在这里，让这个念头自己过去。
+
+## 怎么开始练习
+
+1. **皈依发心**　忆念诸佛，修七支供养，发愿为了利益一切众生而修。
+2. **坐得安稳**　盘腿或坐椅子都可以。脊背挺直，身体放松，双眼微睁，舌尖轻抵上颚，让呼吸自然进出。
+3. **选一个落点**　把目光轻轻放在卵石或佛像上。留意自己有没有开始研究它的颜色、形状。发现了，就回到单纯地看。
+
+## 遇到放不下的念头
+
+想起昨天说错的一句话，可以提醒自己，事情已经过去，这会儿再演一遍也改变不了它。想到明天的安排，也可以等坐完再处理。用这一点思考，帮自己放下接连不断的思考。
+共修时，腿麻了就伸一伸。旁边有人走动，也让他走动。发现注意力跟了过去，再轻轻收回来。
+
+## 从止禅到观禅
+
+熟悉本尊观想的人，也可以把心安放在自己亲近的本尊形象上，不必反复检查形象够不够清楚。
+借一个对象让心安稳下来，是止禅。等心渐渐安稳，再回过头来，认识这颗能看见、能觉察的心，就开始走向观禅。`,
+    };
+
     function BookNotes({ close }) {
       const { en } = R.useContext(Locale);
+      const [chapters, setChapters] = R.useState([firstMeditationChapter]);
+      const [meditation, setMeditation] = R.useState(false);
+      const [index, setIndex] = R.useState(0);
+      R.useEffect(() => {
+        let active = true;
+        api("book-chapters").then(items => {
+          if (!active || !Array.isArray(items) || !items.length) return;
+          setChapters(items.some(item => /^第\s*0*1\s*章/.test(item.title))
+            ? items : [firstMeditationChapter, ...items]);
+        }).catch(() => { /* Keep the bundled chapter available offline. */ });
+        return () => { active = false; };
+      }, []);
+      const chapter = chapters[index];
       return h(Dialog, { title: en ? "Reading notes" : "读书笔记", close },
+        div("cfArticleTabs cfBookTabs",
+          button("归零，遇见真实", () => setMeditation(false), { "aria-pressed": !meditation }),
+          button("禅修的美好时光", () => setMeditation(true), { "aria-pressed": meditation })),
+        meditation ?
+        h("article", { className: "cfBook", lang: "zh-CN" },
+          h("header", null,
+            h("img", { src: "/api/awareness-dudu/sanctuary/meditation.jpg", alt: "《禅修的美好时光》封面" }),
+            div("cfBookTitle",
+              h("h2", null, "禅修的美好时光"),
+              h("span", null, "噶千仁波切"))),
+          chapters.length > 1 && h("select", {
+            value: index, "aria-label": en ? "Chapter" : "选择章节",
+            onChange: e => setIndex(Number(e.target.value)),
+          }, chapters.map((item, i) => h("option", { key: i, value: i }, item.title))),
+          h("h3", null, chapter.title),
+          chapter.body.split(/\r?\n/).filter(line => line.trim()).map((line, i) => {
+            if (line.startsWith("## ")) return h("h4", { key: i }, line.slice(3));
+            return h("p", { key: i, className: i === 0 ? "cfBookLead" : undefined },
+              line.replace(/^- /, "• ").split("**").map((part, k) =>
+                k % 2 ? h("strong", { key: k }, part) : part));
+          })) :
         h("article", { className: "cfBook", lang: "zh-CN" },
           h("header", null,
             h("img", { src: "/api/awareness-dudu/sanctuary/return-to-zero.jpg", alt: "《归零，遇见真实》封面" }),
@@ -2955,6 +3019,9 @@ window.__ModuleLoader__.load({
 .cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:999px;margin-left:auto}
 .cfKinds .cfHallBtn+.cfVisit,.cfKinds .cfHallBtn+.cfAgain,.cfKinds .cfAgain+.cfVisit{margin-left:4px}
 .cfTempleCard{grid-column:1/-1;min-height:218px}
+.cfBookTabs{flex-wrap:wrap;margin-top:16px}
+.cfBook select{margin-top:16px;max-width:100%;font:inherit;color:inherit;background:transparent}
+.cfBook p+p{margin-top:10px}
 .cfBook{margin-top:20px;user-select:text;text-align:left}
 .cfBook header{display:flex;align-items:center;gap:clamp(14px,4vw,26px);padding-bottom:20px;border-bottom:1px solid var(--glass-edge)}
 .cfBook header img{width:min(30%,116px);height:auto;box-shadow:0 4px 12px #0002}
