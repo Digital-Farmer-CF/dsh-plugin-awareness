@@ -1,11 +1,16 @@
 {
-  "version": "1.4.23",
+  "version": "1.4.26",
   "branch": "jiuba",
-  "revision": "5f44ceb15c9bc324eff35e29583c6b1609b3a6c1",
-  "updatedAt": "2026-12-30T14:22:44.699Z",
-  "buildTime": "2026-12-30T14:22:44.699Z",
-  "notes": "新增读书摘要",
+  "revision": "88e1df0e397ead4cca5663e7112a5548981ad813",
+  "updatedAt": "2027-01-01T12:45:21.097Z",
+  "buildTime": "2027-01-01T12:45:21.097Z",
+  "notes": "大礼拜后增加动画",
   "history": [
+    {
+      "version": "1.4.23",
+      "updatedAt": "2026-12-30T14:22:44.699Z",
+      "notes": "新增读书摘要"
+    },
     {
       "version": "1.4.22",
       "updatedAt": "2026-12-30T09:27:40.766Z",
@@ -114,14 +119,15 @@
   ],
   "files": {
     "README.md": "96483e0c570221c4be4f135c83dfe86df974c8368916044a1559d13c9822e6a0",
-    "client.js": "5bca097fa131086ab3b216890810b41e8453a58f1b3a2eb84483d3e73e2d8377",
+    "client.js": "6d81d9a540f249b1dd532ad4c5a1b51bc18b0357577df82aeb6b87f33d2a232d",
     "cordis.patch.yml": "078243a23f5c9cf679535ba74004e84029a52a343c8cb58c47cf7023060024f7",
-    "index.js": "1188e823942b11bb294fcf1bc2caf2f1a1f9a3afaee787d4f5150da19a7a5266",
-    "package.json": "c04bec2871734d4b07819f349109f234016f9a85c6bbfa0a2009a849899ea7f4",
+    "index.js": "0dd13057f5f09bd2956c59713fd4e7faa4d15ed768780df75ccddfbf4b81442c",
+    "package.json": "7b23bd8271d143853ca3f37ad526ba48fba5584e0d4174949934b4de23c9882a",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
     "sanctuary/index.html": "85aff9145aba3108e3303727a2864cc552b30bd62b7212da76544b97ca7ec005",
+    "sanctuary/meditation.jpg": "d078458ca3272dbfc48869446eaadf8e9dff40d4cfebd8cb620e7f8bb30c1b2b",
     "sanctuary/pets/jiuba_0.webp": "077cd6fc9883c9e5f5bd8a11fa149d5ade45082ff91201b4bd010b0e425f828d",
     "sanctuary/pets/jiuba_1.webp": "dd2bedce27b7d8261234e2d9ef8d67eee58bfc3df9179b702cc34444c7b7deb0",
     "sanctuary/pets/jiuba_2.webp": "76359a44f01cbbdad23da2c138799fa29b4e2f6e5d389388222a0e3f6bb3f2be",
