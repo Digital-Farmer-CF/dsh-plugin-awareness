@@ -1,6 +1,7 @@
 window.__ModuleLoader__.load({
   id: "dsh-plugin-awareness-dudu",
   factory(require) {
+    const editionName = "Awareness · Dudu";
     const R = require("react"),
       h = R.createElement;
     const svg = (tag, props, ...kids) => h(tag, props, ...kids);
@@ -777,7 +778,7 @@ window.__ModuleLoader__.load({
       );
     }
     // Each animal has three walking frames and a separate seated pose.
-    function Pilgrimage({ uid, onEnter, instant = false, onArrive, together = false }) {
+    function Pilgrimage({ uid, onEnter, instant = false, onArrive, pets = visiblePets({ jiuba: true, dudu: true }), label }) {
       const { tr } = R.useContext(Locale);
       const group = R.useRef(null);
       const arriveRef = R.useRef(onArrive);
@@ -820,8 +821,9 @@ window.__ModuleLoader__.load({
             }
             const y = 258 - 158 * distance;
             const sway = settled ? 0 : Math.sin((steps * Math.PI) / 2) * 0.5;
-            const x = pathCenter(y) + (i ? 1 : -1) * (18 - 3 * distance) + sway;
-            const scale = (i ? 1 : 0.96) * (1 - 0.22 * distance);
+            const offset = animals.length === 1 ? 0 : (i ? 1 : -1) * (18 - 3 * distance);
+            const x = pathCenter(y) + (200 - pathCenter(100)) * distance + offset + sway;
+            const scale = (pets[i] ? 1 : 0.96) * (1 - 0.22 * distance);
             node.setAttribute(
               "transform",
               "translate(" + x + " " + y + ") scale(" + scale + ")",
@@ -870,9 +872,7 @@ window.__ModuleLoader__.load({
           className: "cfTrail",
           role: "img",
           ref: group,
-          "aria-label":
-            together ? tr("九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") :
-            tr("嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
+          "aria-label": label || tr("嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
         },
         svg(
           "defs",
@@ -934,7 +934,7 @@ window.__ModuleLoader__.load({
             ry: 32,
             fill: "url(#" + light + ")",
           }),
-          ...[185, 215].map((cx) =>
+          ...(pets.length === 1 ? [200] : [185, 215]).map((cx) =>
             svg("ellipse", {
               key: cx,
               cx,
@@ -947,13 +947,13 @@ window.__ModuleLoader__.load({
             }),
           ),
         ),
-        ...sacredArt.steps.map((images, i) => !together && i !== 1 ? null :
+        ...pets.map(i =>
           svg(
             "g",
             {
               key: i,
               className: "cfWalker",
-              transform: "translate(" + (185 + 30 * i) + " 100) scale(.78)",
+              transform: "translate(" + (pets.length === 1 ? 200 : 185 + 30 * i) + " 100) scale(.78)",
             },
             svg("ellipse", {
               cx: 0,
@@ -963,7 +963,7 @@ window.__ModuleLoader__.load({
               fill: "#4e3529",
               opacity: 0.22,
             }),
-            ...images.map((href, n) =>
+            ...sacredArt.steps[i].map((href, n) =>
               svg("image", {
                 key: n,
                 href,
@@ -3246,6 +3246,7 @@ window.__ModuleLoader__.load({
 @media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfRipple,.cfHungryTip{animation:none!important}.cfCan,.cfRain,.cfRipple{display:none}}
 @container(max-width:585px){.cfGrid{grid-template-columns:1fr}.cfCard{min-height:224px}.cfWrap{max-width:440px}}
 .cf,.cf button,.cf input{font-variant-numeric:tabular-nums}
+.cfBrand{flex-wrap:wrap;min-width:0}
 .cfBrand,.cf .cfPreferences{display:flex;align-items:center;gap:8px}
 .cf .cfPreferences{font-size:12px;line-height:18px;color:var(--muted);gap:5px;border-radius:16px;padding:6px 9px}
 .cf .cfPreferences:hover{background:var(--glass);color:var(--ink)}
@@ -3676,8 +3677,11 @@ window.__ModuleLoader__.load({
       return forest;
     }
 
-    function BowWalk({ date, close }) {
-      const { tr, en } = R.useContext(Locale);
+    function BowWalk({ date, pets, close }) {
+      const { en } = R.useContext(Locale);
+      const names = pets.map(i => en ? ["Jiuba", "Dudu"][i] : wardrobe[i].name).join(en ? " and " : "和");
+      const title = en ? names + " · To the temple" : names + "去贡嘎寺";
+      const vow = en ? "May " + names + " be free from suffering and attain liberation." : "愿" + names + "离苦得乐，究竟解脱。";
       const uid = "walk" + R.useId().replace(/[^a-z0-9]/gi, "");
       const [arrived, setArrived] = R.useState(false);
       R.useEffect(() => {
@@ -3687,9 +3691,9 @@ window.__ModuleLoader__.load({
       }, [arrived, close]);
       const season = seasons[Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3)];
       const leaves = season[2].split(" ");
-      return h(Dialog, { title: en ? "Jiuba and Dudu · To the temple" : "九八和嘟嘟去贡嘎寺", close },
+      return h(Dialog, { title, close },
         svg("svg", { viewBox: "0 -54 400 332", className: "cfMap cfBowWalk",
-          role: "img", "aria-label": tr("九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。") },
+          role: "img", "aria-label": title },
           svg("defs", null, ...[0, 1, 2].map(v =>
             svg("g", { key: v, id: uid + v }, pixelTree(v === 1, leaves, v)))),
           ...meadow(season[1].trim().split(" ")),
@@ -3698,8 +3702,8 @@ window.__ModuleLoader__.load({
             svg("g", { key: x, transform: "translate(" + x + " " + y + ")" },
               svg("ellipse", { rx: 15, ry: 4, fill: "#372613", opacity: .12 }),
               svg("use", { href: "#" + uid + v, transform: "scale(" + (.24 + y / 2000) + ")" }))),
-          h(Pilgrimage, { uid, together: true, onArrive: () => setArrived(true) })),
-        div("cfVow", tr("愿九八和嘟嘟离苦得乐，究竟解脱。")));
+          h(Pilgrimage, { uid, pets, label: title, onArrive: () => setArrived(true) })),
+        div("cfVow", vow));
     }
 
     function Forest({ data, visitor, read, close, open, visit, bows, onBow, themes }) {
@@ -4903,7 +4907,7 @@ window.__ModuleLoader__.load({
       const { tr } = R.useContext(Locale);
       if (updateState.applying) {
         return div("cfUpdateBox",
-          div("cfUpdateMsg", "Awareness  v" + updateState.info.latestVersion),
+          div("cfUpdateMsg", editionName + " v" + updateState.info.latestVersion),
           h(UpdateProgress),
           small(tr("关闭此窗口不会中断更新")));
       }
@@ -5411,8 +5415,6 @@ window.__ModuleLoader__.load({
       "正在读取记录…": "Loading records…",
       " 份记录异常，未计入": " invalid records skipped",
       "嘟嘟的家": "Dudu’s home",
-      "愿九八和嘟嘟离苦得乐，究竟解脱。": "May Jiuba and Dudu be free from suffering and attain liberation.",
-      "九八和嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。": "Jiuba and Dudu walk to Gangkar Monastery in Nepal and sit side by side.",
       "嘟嘟沿小路走到尼泊尔贡噶寺前，并肩安坐。": "Dudu walks to Gangkar Monastery in Nepal. ",
       "尼泊尔贡噶寺大殿佛像正下方，嘟嘟并肩安坐在释迦牟尼佛前。": "Dudu sits before Shakyamuni Buddha. ",
       "看嘟嘟": "Watch Dudu",
@@ -5881,13 +5883,7 @@ window.__ModuleLoader__.load({
         try {
           seen = window.localStorage.getItem(seenVersionKey);
           pending = window.localStorage.getItem(pendingConfettiKey);
-          // Before 1.4.9 these editions shared the seen-version key.
-          if (!seen) {
-            const legacy = window.localStorage.getItem("awareness.seenVersion.v1");
-            const played = window.localStorage.getItem(confettiKey);
-            if (played && played !== version) seen = played;
-            else if (legacy && /^1\.4\.[0-8]$/.test(legacy)) seen = legacy;
-          }
+          if (!seen) seen = window.localStorage.getItem(confettiKey);
           if (!seen && !installed && pending !== version)
             window.localStorage.setItem(seenVersionKey, version);
         } catch {}
@@ -5963,8 +5959,8 @@ window.__ModuleLoader__.load({
           lock(false);
         }
       }
-      const [walkDate, setWalkDate] = R.useState(null);
-      const closeWalk = R.useCallback(() => setWalkDate(null), []);
+      const [walk, setWalk] = R.useState(null);
+      const closeWalk = R.useCallback(() => setWalk(null), []);
       async function water(kind, amount) {
         if (writing.current) return false;
         writing.current = true;
@@ -5978,8 +5974,10 @@ window.__ModuleLoader__.load({
             expected: kind === "setBowTotal" ? data.total : data.current,
             date: data.date,
           });
-          if (kind === "bow" && data.current === 0 && storedThemes.bow.name === defaultTreeThemes.bow.name)
-            setWalkDate(data.date);
+          if (kind === "bow" && data.current === 0 && storedThemes.bow.name === defaultTreeThemes.bow.name) {
+            const pets = visiblePets(activePets);
+            if (pets.length) setWalk({ date: data.date, pets });
+          }
           if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
         } catch (e) {
@@ -6009,12 +6007,12 @@ window.__ModuleLoader__.load({
         { className: "cf", lang: prefs.lang === "en" ? "en" : "zh-CN", "data-style": prefs.style, "data-mode": prefs.mode, onPointerMove: onSpotMove, onPointerOut: moveDepth },
         h("style", null, css),
         children,
-        walkDate && h(BowWalk, { date: walkDate, close: closeWalk }),
+        walk && h(BowWalk, { ...walk, close: closeWalk }),
         div(
           "cfWrap",
           div(
             "cfHead",
-            div("cfBrand", h("strong", null, "Awareness"),
+            div("cfBrand", h("strong", null, editionName),
               button([
                 svg("svg", { key: "globe", viewBox: "0 0 20 20", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.5, "aria-hidden": true },
                   svg("circle", { cx: 10, cy: 10, r: 8 }),
@@ -6335,7 +6333,7 @@ window.__ModuleLoader__.load({
                   h(
                     Dialog,
                     {
-                      title: updateState.applying ? tr("正在更新") : tr("检查更新"),
+                      title: editionName + " · " + (updateState.applying ? tr("正在更新") : tr("检查更新")),
                       close: () => setUpdateOpen(false),
                     },
                     h(UpdateBox, { updateState, data, checkForUpdate, runUpdate }),
@@ -6344,7 +6342,7 @@ window.__ModuleLoader__.load({
                   h(
                     Dialog,
                     {
-                      title: tr("已更新至 v") + whatsNew.version,
+                      title: editionName + " · " + tr("已更新至 v") + whatsNew.version,
                       close: dismissWhatsNew,
                     },
                     div(
@@ -6409,7 +6407,7 @@ window.__ModuleLoader__.load({
               name: "sidebar.panellist",
               id,
               order: 47,
-              label: () => "Awareness",
+              label: () => editionName,
             },
             Icon,
           ),
