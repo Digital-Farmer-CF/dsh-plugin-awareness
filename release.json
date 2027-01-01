@@ -1,11 +1,16 @@
 {
-  "version": "1.4.25",
+  "version": "1.4.26",
   "branch": "dudu",
-  "revision": "db27f3fa6678215aec9bbad728bcfb060e632e77",
-  "updatedAt": "2027-01-01T12:42:26.242Z",
-  "buildTime": "2027-01-01T12:42:26.242Z",
+  "revision": "445786fcf99f112f336ad44fb60537c306a4eb34",
+  "updatedAt": "2027-01-01T12:45:20.450Z",
+  "buildTime": "2027-01-01T12:45:20.450Z",
   "notes": "大礼拜后增加动画",
   "history": [
+    {
+      "version": "1.4.25",
+      "updatedAt": "2027-01-01T12:42:26.242Z",
+      "notes": "大礼拜后增加动画"
+    },
     {
       "version": "1.4.24",
       "updatedAt": "2027-01-01T12:37:40.073Z",
@@ -124,14 +129,15 @@
   ],
   "files": {
     "README.md": "6c14a5dd82fbf45641e19e7cbaadb678f5914aba72f42b2c160be8fee821e7c3",
-    "client.js": "fd87760fc2843011057d015f9af7466114ba2433f52c4d2f592aa3385550c3d8",
+    "client.js": "633a0fe70938b0533fa4ea854a5b6b354753bcf887c4fed7d0a54c1c9229c625",
     "cordis.patch.yml": "cbeb7dff0cad60c47536ce6cc1ca9d8ffad1a798921f57569f3dafbb0c006856",
-    "index.js": "756b6672c1f562e1e8c97ad1cc3a449c06aab7d760adb632e75914018dda128e",
-    "package.json": "0455452ff293767548a7d40112c4ea4d3dfb72436905a577bd8e31be6e017cc9",
+    "index.js": "e862b4791ef6221881117812becb2e05cf21051b2f2df17e90c0671743cdb480",
+    "package.json": "7e6a4602137b7c4cafccf254fb418245674c27ea862df886fac05cdcd1788e34",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
     "sanctuary/index.html": "85aff9145aba3108e3303727a2864cc552b30bd62b7212da76544b97ca7ec005",
+    "sanctuary/meditation.jpg": "d078458ca3272dbfc48869446eaadf8e9dff40d4cfebd8cb620e7f8bb30c1b2b",
     "sanctuary/pets/dudu_0.webp": "52aac54e38163a51779428c33c3b9c386a478b11271b7d6e3628a90ddd52f486",
     "sanctuary/pets/dudu_1.webp": "365f4a931bdf1f2b6760345d55ce1188f3ad477f45c53e9a8fef0bb048014e03",
     "sanctuary/pets/dudu_2.webp": "83b1530689dfaf5351f04c58ab3ef61d3fd1d8b6b1a4fd56c8317c0a18897dd1",
