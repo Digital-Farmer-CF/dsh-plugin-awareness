@@ -1,6 +1,7 @@
 window.__ModuleLoader__.load({
   id: "dsh-plugin-awareness-jiuba",
   factory(require) {
+    const editionName = "Awareness · Jiuba";
     const R = require("react"),
       h = R.createElement;
     const svg = (tag, props, ...kids) => h(tag, props, ...kids);
@@ -777,7 +778,7 @@ window.__ModuleLoader__.load({
       );
     }
     // Each animal has three walking frames and a separate seated pose.
-    function Pilgrimage({ uid, onEnter, instant = false, onArrive }) {
+    function Pilgrimage({ uid, onEnter, instant = false, onArrive, pets = visiblePets({ jiuba: true, dudu: true }), label }) {
       const { tr } = R.useContext(Locale);
       const group = R.useRef(null);
       const arriveRef = R.useRef(onArrive);
@@ -820,8 +821,9 @@ window.__ModuleLoader__.load({
             }
             const y = 258 - 158 * distance;
             const sway = settled ? 0 : Math.sin((steps * Math.PI) / 2) * 0.5;
-            const x = pathCenter(y) + (i ? 1 : -1) * (18 - 3 * distance) + sway;
-            const scale = (i ? 1 : 0.96) * (1 - 0.22 * distance);
+            const offset = animals.length === 1 ? 0 : (i ? 1 : -1) * (18 - 3 * distance);
+            const x = pathCenter(y) + (200 - pathCenter(100)) * distance + offset + sway;
+            const scale = (pets[i] ? 1 : 0.96) * (1 - 0.22 * distance);
             node.setAttribute(
               "transform",
               "translate(" + x + " " + y + ") scale(" + scale + ")",
@@ -870,8 +872,7 @@ window.__ModuleLoader__.load({
           className: "cfTrail",
           role: "img",
           ref: group,
-          "aria-label":
-            tr("九八沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
+          "aria-label": label || tr("九八沿小路走到尼泊尔贡噶寺前，并肩安坐。") + tr(dedication),
         },
         svg(
           "defs",
@@ -899,19 +900,21 @@ window.__ModuleLoader__.load({
         svg(
           "g",
           {
-            className: "cfTemple",
-            role: "button",
-            tabIndex: 0,
-            "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿礼佛"),
-            onClick: onEnter,
-            onKeyDown: (e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                onEnter?.();
-              }
-            },
+            className: onEnter ? "cfTemple" : undefined,
+            ...(onEnter && {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": tr("尼泊尔贡噶寺 · 点击进入大殿礼佛"),
+              onClick: onEnter,
+              onKeyDown: (e) => {
+                if (["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  onEnter?.();
+                }
+              },
+              }),
           },
-          svg("title", null, tr("尼泊尔贡噶寺 · 点击进入大殿礼佛")),
+          onEnter && svg("title", null, tr("尼泊尔贡噶寺 · 点击进入大殿礼佛")),
           svg("image", {
             className: "cfMonastery",
             href: sacredArt.temple,
@@ -931,7 +934,7 @@ window.__ModuleLoader__.load({
             ry: 32,
             fill: "url(#" + light + ")",
           }),
-          ...[185, 215].map((cx) =>
+          ...(pets.length === 1 ? [200] : [185, 215]).map((cx) =>
             svg("ellipse", {
               key: cx,
               cx,
@@ -944,13 +947,13 @@ window.__ModuleLoader__.load({
             }),
           ),
         ),
-        ...sacredArt.steps.map((images, i) => i !== 0 ? null :
+        ...pets.map(i =>
           svg(
             "g",
             {
               key: i,
               className: "cfWalker",
-              transform: "translate(" + (185 + 30 * i) + " 100) scale(.78)",
+              transform: "translate(" + (pets.length === 1 ? 200 : 185 + 30 * i) + " 100) scale(.78)",
             },
             svg("ellipse", {
               cx: 0,
@@ -960,7 +963,7 @@ window.__ModuleLoader__.load({
               fill: "#4e3529",
               opacity: 0.22,
             }),
-            ...images.map((href, n) =>
+            ...sacredArt.steps[i].map((href, n) =>
               svg("image", {
                 key: n,
                 href,
@@ -1586,9 +1589,73 @@ window.__ModuleLoader__.load({
               en ? "Gangkar Buddhist Society ↗" : "贡噶佛学会官网 ↗"))));
     }
 
+    const firstMeditationChapter = {
+      title: "第 1 章 放松坐下来，开始看着心",
+      body: `坐下来，眼睛看着一块小石头，心里却开始盘算明天的事。发现自己走神了，就先把计划放一放，重新看着石头。第一章教的「有所缘止禅」，可以从这个动作开始。
+
+## 为什么先讲慈悲
+
+噶千仁波切把对自我的执著比作一块冰。越是紧抓着自己的得失，越容易害怕失去。坐下来之前，先想一想，愿自己今天的练习也能让别人受益。这样一次次把别人放在心上，就像往冰上滴热水。
+
+## 身体坐下了，心还在忙
+
+找个安静的地方，放下手里的事，暂时不跟人闲聊。身和语安静下来，你可能才发现，心里还在跟刚才那个人争辩。
+心好比海洋，念头像海面上的波浪。你能察觉自己又在争辩，就有机会停在这里，让这个念头自己过去。
+
+## 怎么开始练习
+
+1. **皈依发心**　忆念诸佛，修七支供养，发愿为了利益一切众生而修。
+2. **坐得安稳**　盘腿或坐椅子都可以。脊背挺直，身体放松，双眼微睁，舌尖轻抵上颚，让呼吸自然进出。
+3. **选一个落点**　把目光轻轻放在卵石或佛像上。留意自己有没有开始研究它的颜色、形状。发现了，就回到单纯地看。
+
+## 遇到放不下的念头
+
+想起昨天说错的一句话，可以提醒自己，事情已经过去，这会儿再演一遍也改变不了它。想到明天的安排，也可以等坐完再处理。用这一点思考，帮自己放下接连不断的思考。
+共修时，腿麻了就伸一伸。旁边有人走动，也让他走动。发现注意力跟了过去，再轻轻收回来。
+
+## 从止禅到观禅
+
+熟悉本尊观想的人，也可以把心安放在自己亲近的本尊形象上，不必反复检查形象够不够清楚。
+借一个对象让心安稳下来，是止禅。等心渐渐安稳，再回过头来，认识这颗能看见、能觉察的心，就开始走向观禅。`,
+    };
+
     function BookNotes({ close }) {
       const { en } = R.useContext(Locale);
+      const [chapters, setChapters] = R.useState([firstMeditationChapter]);
+      const [meditation, setMeditation] = R.useState(false);
+      const [index, setIndex] = R.useState(0);
+      R.useEffect(() => {
+        let active = true;
+        api("book-chapters").then(items => {
+          if (!active || !Array.isArray(items) || !items.length) return;
+          setChapters(items.some(item => /^第\s*0*1\s*章/.test(item.title))
+            ? items : [firstMeditationChapter, ...items]);
+        }).catch(() => { /* Keep the bundled chapter available offline. */ });
+        return () => { active = false; };
+      }, []);
+      const chapter = chapters[index];
       return h(Dialog, { title: en ? "Reading notes" : "读书笔记", close },
+        div("cfArticleTabs cfBookTabs",
+          button("归零，遇见真实", () => setMeditation(false), { "aria-pressed": !meditation }),
+          button("禅修的美好时光", () => setMeditation(true), { "aria-pressed": meditation })),
+        meditation ?
+        h("article", { className: "cfBook", lang: "zh-CN" },
+          h("header", null,
+            h("img", { src: "/api/awareness-jiuba/sanctuary/meditation.jpg", alt: "《禅修的美好时光》封面" }),
+            div("cfBookTitle",
+              h("h2", null, "禅修的美好时光"),
+              h("span", null, "噶千仁波切"))),
+          chapters.length > 1 && h("select", {
+            value: index, "aria-label": en ? "Chapter" : "选择章节",
+            onChange: e => setIndex(Number(e.target.value)),
+          }, chapters.map((item, i) => h("option", { key: i, value: i }, item.title))),
+          h("h3", null, chapter.title),
+          chapter.body.split(/\r?\n/).filter(line => line.trim()).map((line, i) => {
+            if (line.startsWith("## ")) return h("h4", { key: i }, line.slice(3));
+            return h("p", { key: i, className: i === 0 ? "cfBookLead" : undefined },
+              line.replace(/^- /, "• ").split("**").map((part, k) =>
+                k % 2 ? h("strong", { key: k }, part) : part));
+          })) :
         h("article", { className: "cfBook", lang: "zh-CN" },
           h("header", null,
             h("img", { src: "/api/awareness-jiuba/sanctuary/return-to-zero.jpg", alt: "《归零，遇见真实》封面" }),
@@ -2926,6 +2993,7 @@ window.__ModuleLoader__.load({
 .cfTabs{display:flex;gap:5px;flex-wrap:wrap}
 .cfTabs button{font-size:13px;padding:5px 13px;border-radius:999px}
 .cfTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cfMap.cfBowWalk{max-height:58vh}
 .cfMap{display:block;width:100%;margin:10px auto;overflow:visible}
 .cfTrunk,.cfSprout{cursor:pointer}.cfSprout:hover,.cfTrunk:hover{filter:brightness(1.12)}
 .cfGuide{margin:14px 0;font-size:13px}.cfGuide summary{cursor:pointer;color:var(--muted)}.cfSpecies{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;padding:10px 0}.cfSpecies svg{display:block}.cfReplay{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
@@ -2951,6 +3019,9 @@ window.__ModuleLoader__.load({
 .cfKinds .cfHallBtn{color:var(--green);font-size:13px;padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:999px;margin-left:auto}
 .cfKinds .cfHallBtn+.cfVisit,.cfKinds .cfHallBtn+.cfAgain,.cfKinds .cfAgain+.cfVisit{margin-left:4px}
 .cfTempleCard{grid-column:1/-1;min-height:218px}
+.cfBookTabs{flex-wrap:wrap;margin-top:16px}
+.cfBook select{margin-top:16px;max-width:100%;font:inherit;color:inherit;background:transparent}
+.cfBook p+p{margin-top:10px}
 .cfBook{margin-top:20px;user-select:text;text-align:left}
 .cfBook header{display:flex;align-items:center;gap:clamp(14px,4vw,26px);padding-bottom:20px;border-bottom:1px solid var(--glass-edge)}
 .cfBook header img{width:min(30%,116px);height:auto;box-shadow:0 4px 12px #0002}
@@ -3242,6 +3313,7 @@ window.__ModuleLoader__.load({
 @media(prefers-reduced-motion:reduce){.cfCan,.cfRain,.cfRipple,.cfHungryTip{animation:none!important}.cfCan,.cfRain,.cfRipple{display:none}}
 @container(max-width:585px){.cfGrid{grid-template-columns:1fr}.cfCard{min-height:224px}.cfWrap{max-width:440px}}
 .cf,.cf button,.cf input{font-variant-numeric:tabular-nums}
+.cfBrand{flex-wrap:wrap;min-width:0}
 .cfBrand,.cf .cfPreferences{display:flex;align-items:center;gap:8px}
 .cf .cfPreferences{font-size:12px;line-height:18px;color:var(--muted);gap:5px;border-radius:16px;padding:6px 9px}
 .cf .cfPreferences:hover{background:var(--glass);color:var(--ink)}
@@ -3641,6 +3713,66 @@ window.__ModuleLoader__.load({
         ? 4
         : (Math.imul(n, 0x9e3779b1) >>> 30) % 4;
     }
+    function meadow(colors) {
+      const forest = [];
+      const rect = (x, y, w, height, fill) =>
+        forest.push(
+          svg("rect", { key: forest.length, x, y, width: w, height, fill }),
+        );
+      // Stepped meadow edges and a meandering, walkable clearing.
+      for (let i = 0; i < 59; i++) {
+        const y = 30 + i * 4,
+          edge =
+            10 + Math.round(Math.max(0, 6 - Math.min(i, 58 - i)) ** 2 / 3) * 4;
+        rect(edge, y + 7, 400 - 2 * edge, 5, "#866143");
+        rect(edge, y + 4, 400 - 2 * edge, 4, colors[1]);
+        rect(edge, y, 400 - 2 * edge, 4.6, colors[0]);
+        const width = 46 + Math.floor(i / 7) * 4;
+        const x = 2 * Math.round(pathCenter(y) / 2) - width / 2;
+        rect(x - 2, y, width + 4, 4.6, colors[1]);
+        rect(x, y, width, 4.6, colors[2]);
+        if (i % 5 === 2) rect(x + 4, y, 4, 2, colors[0]);
+        if (i % 6 === 1) rect(x + width - 8, y, 4, 2, colors[0]);
+      }
+      for (let i = 0; i < 165; i++) {
+        const x = 32 + ((i * 73) % 334),
+          y = 68 + ((i * 31) % 190);
+        if (Math.abs(x - pathCenter(y)) < 42) continue;
+        rect(x, y, 5, 2, colors[1]);
+        rect(x + 2, y - 2, 2, 2, i % 5 ? colors[1] : colors[3]);
+      }
+      return forest;
+    }
+
+    function BowWalk({ date, pets, close }) {
+      const { en } = R.useContext(Locale);
+      const names = pets.map(i => en ? ["Jiuba", "Dudu"][i] : wardrobe[i].name).join(en ? " and " : "和");
+      const title = en ? names + " · To the temple" : names + "去贡嘎寺";
+      const vow = en ? "May " + names + " be free from suffering and attain liberation." : "愿" + names + "离苦得乐，究竟解脱。";
+      const uid = "walk" + R.useId().replace(/[^a-z0-9]/gi, "");
+      const [arrived, setArrived] = R.useState(false);
+      R.useEffect(() => {
+        if (!arrived) return;
+        const timer = window.setTimeout(close, 2100);
+        return () => window.clearTimeout(timer);
+      }, [arrived, close]);
+      const season = seasons[Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3)];
+      const leaves = season[2].split(" ");
+      return h(Dialog, { title, close },
+        svg("svg", { viewBox: "0 -54 400 332", className: "cfMap cfBowWalk",
+          role: "img", "aria-label": title },
+          svg("defs", null, ...[0, 1, 2].map(v =>
+            svg("g", { key: v, id: uid + v }, pixelTree(v === 1, leaves, v)))),
+          ...meadow(season[1].trim().split(" ")),
+          ...[[61,85,0],[331,92,2],[116,142,1],[292,158,0],
+            [42,185,2],[353,207,1],[94,241,0],[274,249,2]].map(([x,y,v]) =>
+            svg("g", { key: x, transform: "translate(" + x + " " + y + ")" },
+              svg("ellipse", { rx: 15, ry: 4, fill: "#372613", opacity: .12 }),
+              svg("use", { href: "#" + uid + v, transform: "scale(" + (.24 + y / 2000) + ")" }))),
+          h(Pilgrimage, { uid, pets, label: title, onArrive: () => setArrived(true) })),
+        div("cfVow", vow));
+    }
+
     function Forest({ data, visitor, read, close, open, visit, bows, onBow, themes }) {
       const { tr, en } = R.useContext(Locale);
       const [journey, replay] = R.useState(0);
@@ -3700,33 +3832,7 @@ window.__ModuleLoader__.load({
       }, [idx, last, playing]);
       const treeNo = choice && choice <= ages.length ? choice : count || ages.length;
       const planted = history.find((row) => row[1] >= treeNo * step)?.[0];
-      const forest = [];
-      const rect = (x, y, w, height, fill) =>
-        forest.push(
-          svg("rect", { key: forest.length, x, y, width: w, height, fill }),
-        );
-      // Stepped meadow edges and a meandering, walkable clearing.
-      for (let i = 0; i < 59; i++) {
-        const y = 30 + i * 4,
-          edge =
-            10 + Math.round(Math.max(0, 6 - Math.min(i, 58 - i)) ** 2 / 3) * 4;
-        rect(edge, y + 7, 400 - 2 * edge, 5, "#866143");
-        rect(edge, y + 4, 400 - 2 * edge, 4, colors[1]);
-        rect(edge, y, 400 - 2 * edge, 4.6, colors[0]);
-        const width = 46 + Math.floor(i / 7) * 4;
-        const x = 2 * Math.round(pathCenter(y) / 2) - width / 2;
-        rect(x - 2, y, width + 4, 4.6, colors[1]);
-        rect(x, y, width, 4.6, colors[2]);
-        if (i % 5 === 2) rect(x + 4, y, 4, 2, colors[0]);
-        if (i % 6 === 1) rect(x + width - 8, y, 4, 2, colors[0]);
-      }
-      for (let i = 0; i < 165; i++) {
-        const x = 32 + ((i * 73) % 334),
-          y = 68 + ((i * 31) % 190);
-        if (Math.abs(x - pathCenter(y)) < 42) continue;
-        rect(x, y, 5, 2, colors[1]);
-        rect(x + 2, y - 2, 2, 2, i % 5 ? colors[1] : colors[3]);
-      }
+      const forest = meadow(colors);
       // Keep every tree cleanly clear of the monastery footprint (x: 110..290, y <= 60).
       for (let j = 0; j < ages.length; j++) {
         const n = j + 1,
@@ -4868,7 +4974,7 @@ window.__ModuleLoader__.load({
       const { tr } = R.useContext(Locale);
       if (updateState.applying) {
         return div("cfUpdateBox",
-          div("cfUpdateMsg", "Awareness  v" + updateState.info.latestVersion),
+          div("cfUpdateMsg", editionName + " v" + updateState.info.latestVersion),
           h(UpdateProgress),
           small(tr("关闭此窗口不会中断更新")));
       }
@@ -5844,13 +5950,7 @@ window.__ModuleLoader__.load({
         try {
           seen = window.localStorage.getItem(seenVersionKey);
           pending = window.localStorage.getItem(pendingConfettiKey);
-          // Before 1.4.9 these editions shared the seen-version key.
-          if (!seen) {
-            const legacy = window.localStorage.getItem("awareness.seenVersion.v1");
-            const played = window.localStorage.getItem(confettiKey);
-            if (played && played !== version) seen = played;
-            else if (legacy && /^1\.4\.[0-8]$/.test(legacy)) seen = legacy;
-          }
+          if (!seen) seen = window.localStorage.getItem(confettiKey);
           if (!seen && !installed && pending !== version)
             window.localStorage.setItem(seenVersionKey, version);
         } catch {}
@@ -5926,6 +6026,8 @@ window.__ModuleLoader__.load({
           lock(false);
         }
       }
+      const [walk, setWalk] = R.useState(null);
+      const closeWalk = R.useCallback(() => setWalk(null), []);
       async function water(kind, amount) {
         if (writing.current) return false;
         writing.current = true;
@@ -5939,6 +6041,10 @@ window.__ModuleLoader__.load({
             expected: kind === "setBowTotal" ? data.total : data.current,
             date: data.date,
           });
+          if (kind === "bow" && data.current === 0 && storedThemes.bow.name === defaultTreeThemes.bow.name) {
+            const pets = visiblePets(activePets);
+            if (pets.length) setWalk({ date: data.date, pets });
+          }
           if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
         } catch (e) {
@@ -5968,11 +6074,12 @@ window.__ModuleLoader__.load({
         { className: "cf", lang: prefs.lang === "en" ? "en" : "zh-CN", "data-style": prefs.style, "data-mode": prefs.mode, onPointerMove: onSpotMove, onPointerOut: moveDepth },
         h("style", null, css),
         children,
+        walk && h(BowWalk, { ...walk, close: closeWalk }),
         div(
           "cfWrap",
           div(
             "cfHead",
-            div("cfBrand", h("strong", null, "Awareness"),
+            div("cfBrand", h("strong", null, editionName),
               button([
                 svg("svg", { key: "globe", viewBox: "0 0 20 20", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.5, "aria-hidden": true },
                   svg("circle", { cx: 10, cy: 10, r: 8 }),
@@ -6293,7 +6400,7 @@ window.__ModuleLoader__.load({
                   h(
                     Dialog,
                     {
-                      title: updateState.applying ? tr("正在更新") : tr("检查更新"),
+                      title: editionName + " · " + (updateState.applying ? tr("正在更新") : tr("检查更新")),
                       close: () => setUpdateOpen(false),
                     },
                     h(UpdateBox, { updateState, data, checkForUpdate, runUpdate }),
@@ -6302,7 +6409,7 @@ window.__ModuleLoader__.load({
                   h(
                     Dialog,
                     {
-                      title: tr("已更新至 v") + whatsNew.version,
+                      title: editionName + " · " + tr("已更新至 v") + whatsNew.version,
                       close: dismissWhatsNew,
                     },
                     div(
@@ -6367,7 +6474,7 @@ window.__ModuleLoader__.load({
               name: "sidebar.panellist",
               id,
               order: 46,
-              label: () => "Awareness",
+              label: () => editionName,
             },
             Icon,
           ),

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-awareness-jiuba",
-  "version": "1.4.23",
-  "description": "Awareness · 尼泊尔贡噶寺、每日日历、自定义打卡树与订阅挂历",
+  "version": "1.4.26",
+  "description": "Awareness · Jiuba · 尼泊尔贡噶寺、每日日历、自定义打卡树与订阅挂历",
   "private": false,
   "license": "MIT",
   "type": "module",
