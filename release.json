@@ -1,11 +1,16 @@
 {
-  "version": "1.4.27",
+  "version": "1.4.28",
   "branch": "main",
-  "revision": "ac6a8e865d71ddcbe86ad75925d64abdb50805da",
-  "updatedAt": "2027-01-02T14:41:23.697Z",
-  "buildTime": "2027-01-02T14:41:23.697Z",
-  "notes": "增加朝圣",
+  "revision": "0a408e80458c1257b678aad8e1af10d769f2c193",
+  "updatedAt": "2027-01-02T14:51:58.435Z",
+  "buildTime": "2027-01-02T14:51:58.435Z",
+  "notes": "优化寺庙入口，增加探索菜单",
   "history": [
+    {
+      "version": "1.4.27",
+      "updatedAt": "2027-01-02T14:41:23.697Z",
+      "notes": "增加朝圣"
+    },
     {
       "version": "1.4.26",
       "updatedAt": "2027-01-01T12:45:19.713Z",
@@ -129,10 +134,10 @@
   ],
   "files": {
     "README.md": "deccd3b6b3b8c860533043a1fa92d3df24587ef77c36be410fda8e2f9bd8803d",
-    "client.js": "2030f40e394899dbe35c927525599825e17c8c9fd1340881a108b43d910159b0",
+    "client.js": "7320d4f3c8ab9b8957bae01bc2e77fe0055a0115c9aa8641f4b577ddc6ebf44d",
     "cordis.patch.yml": "01e2eafa15ee81794d58b2b5d8d7e537d5500254c05838445a4c23689b8f75db",
     "index.js": "94f6f697a19c58190770f6209ff15ad7eaccbf0b120ceb668162ae313eb9b325",
-    "package.json": "8c0cf4c8110421b5522243b3b56ee0e99e7027d156d2d160f09d330de7b61f12",
+    "package.json": "254e75e3a8712144fb5597e9c2b1bd120ba5fad9b66f4144d008cbf986c733b6",
     "sanctuary/assets/index-CvATRYE7.js": "e2108fad4c12897ea5f618997471cea61ebea115b7cecc5fc5fa3734df28b52c",
     "sanctuary/assets/index-SoNi_lXD.css": "301e5af21f4c3a88b3f128bd41ab225aa02830b38a3d10c05cbc05146584fa18",
     "sanctuary/bank-icons.json": "9ad9d0ddee91119c4c6b6107ee169a85b8b34e1a5fe94d0b39bd3a124680ef50",
