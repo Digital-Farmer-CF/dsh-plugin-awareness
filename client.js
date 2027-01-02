@@ -2454,6 +2454,73 @@ window.__ModuleLoader__.load({
           h("p", null, "最后点题：说身体、情绪是「空」的，不是说它们不存在或者都是假的，而是说它们像云、像海浪，来了就会走，没有一个铁板一块的核心。情绪本身不是问题，死抓着不放、非觉得它就是「真的我」才会痛苦。结尾他讲了自己小时候爬树，抓了一根看着很粗的树枝结果直接折断摔下来，外婆指给他看，树皮里面其实早就烂了。人会痛苦，往往就是老想抓一个永远不会变、绝对靠得住的东西；而习惯太根深蒂固，这件事没法一夜之间学会，只能一次次提醒自己。"),
         ));
     }
+    const explorePaths = {
+      grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+      up: "M6 14l6-6 6 6",
+      next: "M9 5l7 7-7 7",
+      edit: "M14 5l5 5M4 20l5-1L21 7a1.6 1.6 0 0 0 0-2l-2-2a1.6 1.6 0 0 0-2 0L5 15Z",
+      news: "M6 5a2 2 0 0 1 2-2h12v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8h4m0-3v13a3 3 0 0 1-1 2.3M10 7h6M10 11h6M10 15h4",
+      book: "M12 6C9 3.9 5.6 3.7 2 4.6v14C5.6 17.7 9 18 12 20c3-2 6.4-2.3 10-1.4v-14C18.4 3.7 15 3.9 12 6v14",
+      trip: "M2 19 10 5l4.5 8L17 9l5 10H2ZM6.2 12l2.3.7 1.8-1.8 2.8 1.2M14.5 13l-2 3.5",
+    };
+    function exploreIcon(id, size = 20) {
+      return svg("svg", { key: id, viewBox: "0 0 24 24", width: size, height: size,
+        "aria-hidden": true, stroke: "currentColor", strokeWidth: 1.65,
+        strokeLinejoin: "round", strokeLinecap: "round" }, path(explorePaths[id], "none"));
+    }
+    function TempleExplore({ feed, setPanel, openPilgrimage, pilgrimageUnread }) {
+      const { en } = R.useContext(Locale);
+      const [expanded, setExpanded] = R.useState(false);
+      const root = R.useRef(null);
+      const trigger = R.useRef(null);
+      const id = R.useId();
+      const label = en ? "Explore" : "探索";
+      const unread = feed.count > 0 || pilgrimageUnread > 0;
+      R.useEffect(() => {
+        if (!expanded) return;
+        const dismiss = e => {
+          if (!root.current?.contains(e.target)) setExpanded(false);
+        };
+        const escape = e => {
+          if (e.key !== "Escape") return;
+          setExpanded(false);
+          trigger.current?.focus();
+        };
+        document.addEventListener("pointerdown", dismiss, true);
+        document.addEventListener("focusin", dismiss);
+        document.addEventListener("keydown", escape);
+        return () => {
+          document.removeEventListener("pointerdown", dismiss, true);
+          document.removeEventListener("focusin", dismiss);
+          document.removeEventListener("keydown", escape);
+        };
+      }, [expanded]);
+      function entry(icon, title, open, notice) {
+        return button([
+          h("span", { key: "icon", className: "cfExploreIcon", "data-unread": !!notice }, exploreIcon(icon)),
+          title, exploreIcon("next", 14),
+        ], () => {
+          setExpanded(false);
+          trigger.current?.focus();
+          open();
+        }, { "aria-haspopup": "dialog", "aria-label": notice || undefined });
+      }
+      return h("div", { ref: root, className: "cfExplore" },
+        button([exploreIcon("grid", 17), label, exploreIcon("up", 14)],
+          () => setExpanded(prev => !prev), {
+            ref: trigger, className: "cfExploreTrigger", "aria-expanded": expanded,
+            "aria-controls": id, "data-unread": unread,
+            "aria-label": unread ? (en ? "Explore, unread items" : "探索，有未读内容") : undefined,
+          }),
+        h("nav", { id, className: "cfExploreList", hidden: !expanded, "aria-label": label },
+          entry("news", en ? "Articles" : "佛学会文章", () => { setPanel("articles"); feed.refresh(); },
+            feed.count > 0 && (en ? "Articles, " + feed.count + " unread" : "佛学会文章，" + feed.count + " 篇未读")),
+          entry("book", en ? "Reading notes" : "读书笔记", () => setPanel("book")),
+          openPilgrimage && entry("trip", en ? "Pilgrimage" : "朝圣之旅", () => openPilgrimage(),
+            pilgrimageUnread > 0 && (en ? "Pilgrimage, " + pilgrimageUnread + " new postcards" : "朝圣之旅，" + pilgrimageUnread + " 张新明信片")),
+        ),
+      );
+    }
     function TempleCard({ enter, hide, visitor, save, openPilgrimage, pilgrimageUnread = 0 }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
@@ -2473,7 +2540,8 @@ window.__ModuleLoader__.load({
         div(
           "cfRow cfTempleHeader",
           h("b", null, tr("尼泊尔贡噶寺")),
-          button(en ? "Edit character" : "自定义人物", () => setPanel("visitor"), {
+          button([exploreIcon("edit", 14), h("span", { key: "label" }, en ? "Edit character" : "自定义人物")], () => setPanel("visitor"), {
+            "aria-label": en ? "Edit character" : "自定义人物",
             className: "cfEditVisitor", "aria-haspopup": "dialog",
           }),
           hide &&
@@ -2538,21 +2606,7 @@ window.__ModuleLoader__.load({
         ),
         div(
           "cfGround cfRow",
-          button(en ? "Articles" : "佛学会文章", () => { setPanel("articles"); feed.refresh(); }, {
-            className: "cfArticleEntry", "aria-haspopup": "dialog",
-            "data-unread": feed.count > 0,
-            "aria-label": feed.count ? (en ? "Articles, " + feed.count + " unread" : "佛学会文章，" + feed.count + " 篇未读") : undefined,
-          }),
-          button(en ? "Reading notes" : "读书笔记", () => setPanel("book"), {
-            className: "cfArticleEntry", "aria-haspopup": "dialog",
-          }),
-          openPilgrimage && button(en ? "Pilgrimage" : "朝圣之旅", () => openPilgrimage(), {
-            className: "cfArticleEntry", "aria-haspopup": "dialog",
-            "data-unread": pilgrimageUnread > 0,
-            "aria-label": pilgrimageUnread
-              ? (en ? "Pilgrimage, " + pilgrimageUnread + " new postcards" : "朝圣之旅，" + pilgrimageUnread + " 张新明信片")
-              : undefined,
-          }),
+          h(TempleExplore, { feed, setPanel, openPilgrimage, pilgrimageUnread }),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
             "aria-haspopup": "dialog",
@@ -3820,11 +3874,33 @@ window.__ModuleLoader__.load({
 .cfBook .cfBookLead{border-left:2px solid #b79a63;padding-left:14px}
 .cfTempleCard .cfGround{flex-wrap:wrap}
 .cfTempleCard .cfWater{margin-left:auto}
-.cf .cfEditVisitor{margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
-.cf .cfArticleEntry{display:inline-flex;align-items:center;gap:7px;min-height:37px;font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
-.cfArticleEntry[data-unread=true]::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--green)}
-.cf .cfArticleEntry:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-@media(hover:hover) and (pointer:fine){.cf .cfArticleEntry:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
+.cf .cfEditVisitor{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none;padding:6px 0;color:var(--muted);font-size:12px}
+.cf .cfExploreTrigger,.cf .cfExploreList button{display:flex;align-items:center;gap:10px;border-radius:12px;font-size:14px;font-weight:500}
+.cf .cfExploreTrigger{position:relative;min-height:42px;margin-left:-8px;padding:0 9px;color:var(--muted)}
+.cf .cfExploreTrigger[aria-expanded=true]{background:var(--glass-pill);color:var(--ink)}
+.cfExploreTrigger[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.cfExploreList{position:absolute;z-index:6;left:15px;bottom:66px;width:min(194px,calc(100% - 30px));max-height:calc(100% - 116px);overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:18px;background:linear-gradient(var(--glass-strong),var(--glass-strong)),var(--paper);border:1px solid var(--line);box-shadow:var(--glass-spec),0 8px 32px #0002}
+.cf .cfExploreList button{width:100%;min-height:46px;padding:6px 10px;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+.cfExploreIcon{display:flex;position:relative;color:var(--muted)}
+.cfExploreList button>svg{margin-left:auto;flex:none;color:var(--muted)}
+.cfExplore [data-unread=true]::after{content:"";position:absolute;right:-4px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.cfExplore .cfExploreTrigger[data-unread=true]::after{right:4px;top:6px}
+.cf .cfExplore button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+@container(max-width:380px){
+  .cf[lang=en] .cfEditVisitor span{display:none}
+  .cf[lang=en] .cfEditVisitor{justify-content:center;width:30px;min-height:30px}
+}
+@container(max-width:460px){
+  .cfTempleArt{min-height:128px}
+  .cfExploreList{width:min(180px,calc(100% - 30px));padding:4px;left:12px}
+  .cf .cfExploreList button{min-height:38px}
+  .cf .cfExploreTrigger{gap:7px}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cf .cfExplore button:hover{color:var(--ink);background:var(--glass-pill)}
+  .cfExploreIcon,.cfExploreTrigger svg:last-child{transition:transform .22s var(--ease-spring)}
+  .cfExploreList button:hover .cfExploreIcon{transform:translateY(-2px);color:var(--ink)}
+}
 @container(max-width:360px){.cf .cfTempleCard .cfWater{padding-inline:12px}}
 .cfArticleRow em{color:var(--green);font-size:13px;font-weight:600;font-style:normal}
 .cfArticleRow em{margin-left:10px}
