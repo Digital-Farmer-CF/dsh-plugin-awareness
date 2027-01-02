@@ -677,11 +677,7 @@ window.__ModuleLoader__.load({
     function readVisitor() {
       let saved;
       try { saved = JSON.parse(localStorage.getItem(visitorKey)); } catch {}
-      return {
-        name: typeof saved?.name === "string" ? saved.name.slice(0, 12).trim() : "",
-        hair: Number.isInteger(saved?.hair) && hairLabels[saved.hair] ? saved.hair : 0,
-        coat: Number.isInteger(saved?.coat) && coats[saved.coat] ? saved.coat : 0,
-      };
+      return normalizeVisitor(saved);
     }
 
     function hairRows(hair, pose, original) {
@@ -1485,7 +1481,7 @@ window.__ModuleLoader__.load({
           ),
       );
     }
-    function VisitorEditor({ visitor, save, close }) {
+    function VisitorForm({ visitor, save, onDone, onCancel, preview }) {
       const { en, tr } = R.useContext(Locale);
       const [draft, setDraft] = R.useState(visitor);
       const [error, setError] = R.useState(false);
@@ -1493,29 +1489,36 @@ window.__ModuleLoader__.load({
       const update = change => setDraft(prev => ({ ...prev, ...change }));
       function submit(e) {
         e.preventDefault();
-        const next = { ...draft, name: draft.name.trim() };
+        const next = normalizeVisitor(draft);
         try { localStorage.setItem(visitorKey, JSON.stringify(next)); }
         catch { setError(true); return; }
         save(next);
-        close();
+        onDone();
       }
-      return h(Dialog, { title: en ? "Edit character" : "自定义人物", close },
-        h("form", { className: "cfVisitorForm", onSubmit: submit },
-          h("label", null, en ? "Name" : "名字",
-            h("input", { value: draft.name, maxLength: 12, autoComplete: "off",
-              placeholder: en ? "Leave blank to hide" : "留空则不显示名字",
-              onChange: e => update({ name: e.target.value }) })),
-          h("fieldset", null, h("legend", null, en ? "Hair" : "发型"),
-            div("cfHairOptions", ...hairLabels.map((item, hair) =>
-              button([svg("svg", { key: "preview", viewBox: "-13 -26 26 28", "aria-hidden": true },
-                h(PixelMe, { visitor: { ...draft, hair } })), label(item)],
-                () => update({ hair }), { key: hair, "aria-pressed": draft.hair === hair })))),
-          h("fieldset", null, h("legend", null, en ? "Clothing" : "衣服颜色"),
-            div("cfCoatOptions", ...coats.map((item, coat) =>
-              button(null, () => update({ coat }), { key: coat, title: label(item),
-                "aria-label": label(item), "aria-pressed": draft.coat === coat, style: { "--coat": item[2] } })))),
-          error && h("small", { role: "alert" }, tr("保存失败，请重试")),
+      return h("form", { className: "cfVisitorForm", onSubmit: submit },
+        preview && preview(draft),
+        h("label", null, en ? "Name" : "名字",
+          h("input", { value: draft.name, maxLength: 12, autoComplete: "off",
+            placeholder: en ? "Leave blank to hide" : "留空则不显示名字",
+            onChange: e => update({ name: e.target.value }) })),
+        h("fieldset", null, h("legend", null, en ? "Hair" : "发型"),
+          div("cfHairOptions", ...hairLabels.map((item, hair) =>
+            button([svg("svg", { key: "preview", viewBox: "-13 -26 26 28", "aria-hidden": true },
+              h(PixelMe, { visitor: { ...draft, hair } })), label(item)],
+              () => update({ hair }), { key: hair, "aria-pressed": draft.hair === hair })))),
+        h("fieldset", null, h("legend", null, en ? "Clothing" : "衣服颜色"),
+          div("cfCoatOptions", ...coats.map((item, coat) =>
+            button(null, () => update({ coat }), { key: coat, title: label(item),
+              "aria-label": label(item), "aria-pressed": draft.coat === coat, style: { "--coat": item[2] } })))),
+        error && h("small", { role: "alert" }, tr("保存失败，请重试")),
+        div("cfVisitorActions",
+          onCancel && button(en ? "Cancel" : "取消", onCancel, { className: "cfJourneyAux" }),
           h("button", { className: "cfWater", type: "submit" }, en ? "Save" : "保存")));
+    }
+    function VisitorEditor({ visitor, save, close }) {
+      const { en } = R.useContext(Locale);
+      return h(Dialog, { title: en ? "Edit character" : "自定义人物", close },
+        h(VisitorForm, { visitor, save, onDone: close }));
     }
     const readKey = "awareness-jiuba.gangkar.read.v1";
     function useArticles() {
@@ -1619,6 +1622,783 @@ window.__ModuleLoader__.load({
 借一个对象让心安稳下来，是止禅。等心渐渐安稳，再回过头来，认识这颗能看见、能觉察的心，就开始走向观禅。`,
     };
 
+    const pilgrimageKey = "awareness-jiuba.pilgrimage.v1";
+    const pilgrimageAssets = "/api/awareness-jiuba/sanctuary/pilgrimage/";
+    const pilgrimageStart = { x: 30, y: 218 };
+    const pilgrimageStops = [
+      {
+        id: "gangkar",
+        target: 108,
+        x: 82,
+        y: 240,
+        cx: 50,
+        cy: 224,
+        name: "尼泊尔贡嘎寺",
+        enName: "Gangkar Monastery",
+        region: "加德满都 · 启程之地",
+        enRegion: "Kathmandu · Starting point",
+        souvenir: "哈达丝带",
+        enSouvenir: "White khata",
+        code: "GANGKAR",
+        notePair: "清晨的薄雾刚从屋檐散开，我们在山门前合掌告别，背好小布包出发啦。风里飘着淡淡的藏香，回头还能看见大殿的屋顶。",
+        noteSolo: "清晨的薄雾刚从屋檐散开，我在山门前合掌告别，背好小布包出发啦。风里飘着淡淡的藏香，回头还能看见大殿的屋顶。",
+        enNotePair: "Morning mist just lifted from the eaves. We bowed at the monastery gate, packed our little satchels and set off with incense in the breeze.",
+        enNoteSolo: "Morning mist just lifted from the eaves. I bowed at the monastery gate, packed my little satchel and set off with incense in the breeze.",
+      },
+      {
+        id: "boudha",
+        target: 3000,
+        x: 184,
+        y: 186,
+        cx: 128,
+        cy: 222,
+        name: "博达哈大佛塔",
+        enName: "Boudhanath Stupa",
+        region: "加德满都 · 绕塔祈愿",
+        enRegion: "Kathmandu · Kora beneath the spire",
+        souvenir: "小转经筒",
+        enSouvenir: "Prayer wheel",
+        code: "BOUDHA",
+        notePair: "沿着白色大佛塔慢慢走了好多圈，塔尖垂下来的风马旗被风吹得沙沙响。跟着大家一起轻轻拨动转经筒，心里一下子就安静下来。",
+        noteSolo: "沿着白色大佛塔慢慢走了好多圈，塔尖垂下来的风马旗被风吹得沙沙响。跟着大家一起轻轻拨动转经筒，心里一下子就安静下来。",
+        enNotePair: "We walked slowly around the white dome as prayer flags rustled from the spire. Turning the prayer wheels together made everything feel calm.",
+        enNoteSolo: "I walked slowly around the white dome as prayer flags rustled from the spire. Turning the prayer wheels with everyone made everything feel calm.",
+      },
+      {
+        id: "lumbini",
+        target: 12000,
+        x: 294,
+        y: 238,
+        cx: 242,
+        cy: 224,
+        name: "蓝毗尼",
+        enName: "Lumbini",
+        region: "尼泊尔南部 · 佛陀诞生地",
+        enRegion: "Southern Nepal · Birthplace of the Buddha",
+        souvenir: "菩提叶书签",
+        enSouvenir: "Bodhi leaf",
+        code: "LUMBINI",
+        notePair: "今天来到佛陀诞生的地方，池塘边很静，树影落在水面上。这里的菩提树很大，风吹过来的时候，树叶一直在响。",
+        noteSolo: "今天来到佛陀诞生的地方，池塘边很静，树影落在水面上。这里的菩提树很大，风吹过来的时候，树叶一直在响。",
+        enNotePair: "Today we reached the birthplace of the Buddha. The sacred pond was still, and the Bodhi tree was huge—its leaves kept rustling in the wind.",
+        enNoteSolo: "Today I reached the birthplace of the Buddha. The sacred pond was still, and the Bodhi tree was huge—its leaves kept rustling in the wind.",
+      },
+      {
+        id: "bodhgaya",
+        target: 30000,
+        x: 392,
+        y: 176,
+        cx: 348,
+        cy: 214,
+        name: "菩提伽耶",
+        enName: "Bodh Gaya",
+        region: "印度摩揭陀 · 佛陀成道地",
+        enRegion: "Magadha · Under the Bodhi tree",
+        souvenir: "酥油小灯",
+        enSouvenir: "Butter lamp",
+        code: "BODH GAYA",
+        notePair: "在摩诃菩提寺前坐了整个傍晚，看着酥油灯一盏一盏亮起来。原来走得久了，脚会有点酸，但心里反而越来越轻。",
+        noteSolo: "在摩诃菩提寺前坐了整个傍晚，看着酥油灯一盏一盏亮起来。原来走得久了，脚会有点酸，但心里反而越来越轻。",
+        enNotePair: "We sat before Mahabodhi Temple all evening watching butter lamps light up one by one. Our feet grew tired from the road, yet our hearts felt lighter.",
+        enNoteSolo: "I sat before Mahabodhi Temple all evening watching butter lamps light up one by one. My feet grew tired from the road, yet my heart felt lighter.",
+      },
+      {
+        id: "sarnath",
+        target: 60000,
+        x: 472,
+        y: 134,
+        cx: 434,
+        cy: 158,
+        name: "鹿野苑",
+        enName: "Sarnath",
+        region: "印度瓦拉纳西 · 初转法轮地",
+        enRegion: "Varanasi · First turning of the Dharma",
+        souvenir: "法轮铜铃",
+        enSouvenir: "Dharma bell",
+        code: "SARNATH",
+        notePair: "红砖古塔旁边的草地很宽阔，几只小鹿远远看着我们也不怕生。晒着暖暖的太阳歇了一会儿，感觉前面那座雪山已经不远了。",
+        noteSolo: "红砖古塔旁边的草地很宽阔，几只小鹿远远看着我也不怕生。晒着暖暖的太阳歇了一会儿，感觉前面那座雪山已经不远了。",
+        enNotePair: "Wide lawns surround the red-brick stupa, and gentle deer watched us unafraid. Resting in the warm sun, it feels like the snow peak is not far ahead.",
+        enNoteSolo: "Wide lawns surround the red-brick stupa, and gentle deer watched me unafraid. Resting in the warm sun, it feels like the snow peak is not far ahead.",
+      },
+      {
+        id: "kailash",
+        target: 100000,
+        x: 536,
+        y: 72,
+        cx: 508,
+        cy: 108,
+        name: "冈仁波齐",
+        enName: "Mount Kailash",
+        region: "西藏阿里 · 神山圣湖",
+        enRegion: "Ngari, Tibet · Sacred snow peak",
+        souvenir: "五彩经幡",
+        enSouvenir: "Prayer flags",
+        code: "KAILASH",
+        notePair: "走过漫长的路，终于看见被白雪覆盖的山峰和清澈的圣湖。风吹起五彩经幡的时候，想起这一路一步一步完成的大礼拜，愿一切众生离苦得乐。",
+        noteSolo: "走过漫长的路，终于看见被白雪覆盖的山峰和清澈的圣湖。风吹起五彩经幡的时候，想起这一路一步一步完成的大礼拜，愿一切众生离苦得乐。",
+        enNotePair: "After such a long road, we finally stand before the snow peak and turquoise lake. As prayer flags rise in the wind, we remember every prostration along the way.",
+        enNoteSolo: "After such a long road, I finally stand before the snow peak and turquoise lake. As prayer flags rise in the wind, I remember every prostration along the way.",
+      },
+    ];
+    function quadPoint(p0, c, p1, t) {
+      const m = 1 - t;
+      return {
+        x: m * m * p0.x + 2 * m * t * c.x + t * t * p1.x,
+        y: m * m * p0.y + 2 * m * t * c.y + t * t * p1.y,
+      };
+    }
+    function quadSubPath(p0, c, p1, t) {
+      const cx = p0.x + (c.x - p0.x) * t;
+      const cy = p0.y + (c.y - p0.y) * t;
+      const end = quadPoint(p0, c, p1, t);
+      return `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    }
+    function pilgrimageProgress(total, history = []) {
+      const count = Math.max(0, Math.floor(Number(total) || 0));
+      const rows = Array.isArray(history) ? history : [];
+      const stops = pilgrimageStops.map((stop, index) => {
+        const reached = count >= stop.target;
+        const arrivedAt = reached
+          ? rows.find(row => Array.isArray(row) && Number(row[1]) >= stop.target)?.[0] || null
+          : null;
+        return {
+          ...stop,
+          index,
+          reached,
+          arrivedAt,
+          remaining: Math.max(0, stop.target - count),
+        };
+      });
+      const reachedCount = stops.filter(s => s.reached).length;
+      const completed = reachedCount === stops.length;
+      const nextStop = stops.find(s => !s.reached) || null;
+      const currentStop = reachedCount > 0 ? stops[reachedCount - 1] : null;
+      const legStart = reachedCount > 0 ? pilgrimageStops[reachedCount - 1].target : 0;
+      const legEnd = nextStop ? nextStop.target : pilgrimageStops[pilgrimageStops.length - 1].target;
+      const legRatio = completed
+        ? 1
+        : Math.max(0, Math.min(1, (count - legStart) / Math.max(1, legEnd - legStart)));
+      const segmentIndex = completed ? stops.length - 1 : reachedCount;
+      const prevPt = segmentIndex === 0 ? pilgrimageStart : pilgrimageStops[segmentIndex - 1];
+      const nextPt = pilgrimageStops[segmentIndex];
+      const position = completed
+        ? { x: nextPt.x, y: nextPt.y }
+        : quadPoint(prevPt, { x: nextPt.cx, y: nextPt.cy }, nextPt, legRatio);
+      const overallRatio = completed ? 1 : (reachedCount + legRatio) / stops.length;
+      return {
+        total: count,
+        stops,
+        reachedCount,
+        completed,
+        nextStop,
+        currentStop,
+        legStart,
+        legEnd,
+        legRatio,
+        segmentIndex,
+        overallRatio,
+        position,
+      };
+    }
+    function newlyReachedStop(prevTotal, nextTotal) {
+      const prev = Math.max(0, Math.floor(Number(prevTotal) || 0));
+      const next = Math.max(0, Math.floor(Number(nextTotal) || 0));
+      let hit = null;
+      for (const stop of pilgrimageStops) {
+        if (prev < stop.target && next >= stop.target) hit = stop;
+      }
+      return hit;
+    }
+    function loadSeenPostcards() {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(pilgrimageKey) || "null");
+        if (Array.isArray(raw?.seen)) {
+          return raw.seen.filter(id => typeof id === "string" && pilgrimageStops.some(s => s.id === id));
+        }
+      } catch {}
+      return [];
+    }
+    function saveSeenPostcards(ids) {
+      try {
+        window.localStorage.setItem(pilgrimageKey, JSON.stringify({ seen: [...new Set(ids)] }));
+      } catch {}
+    }
+    function formatPetNames(pets, en) {
+      return pets
+        .map(i => (en ? ["Jiuba", "Dudu"][i] : wardrobe[i].name))
+        .join(en ? " and " : "和");
+    }
+    function normalizeVisitor(visitor) {
+      return {
+        name: typeof visitor?.name === "string" ? visitor.name.slice(0, 12).trim() : "",
+        hair: Number.isInteger(visitor?.hair) && hairLabels[visitor.hair] ? visitor.hair : 0,
+        coat: Number.isInteger(visitor?.coat) && coats[visitor.coat] ? visitor.coat : 0,
+      };
+    }
+    function formatTravelers(pets, visitor, en) {
+      const v = normalizeVisitor(visitor);
+      const petNames = pets.map(i => (en ? ["Jiuba", "Dudu"][i] : wardrobe[i].name));
+      const self = v.name || (en ? "Me" : "我");
+      if (!petNames.length) return self;
+      if (en) {
+        const all = [self, ...petNames];
+        return all.length === 2
+          ? all[0] + " and " + all[1]
+          : all.slice(0, -1).join(", ") + " and " + all[all.length - 1];
+      }
+      return self + "和" + petNames.join("、");
+    }
+    function formatJourneyTitle(pets, visitor, en) {
+      const v = normalizeVisitor(visitor);
+      if (!en) return formatTravelers(pets, v, false) + "的朝圣之旅";
+      const petNames = pets.map(i => ["Jiuba", "Dudu"][i]);
+      if (!v.name) {
+        if (!petNames.length) return "My Pilgrimage";
+        return "Pilgrimage with " + petNames.join(" & ");
+      }
+      if (!petNames.length) return v.name + "’s Pilgrimage";
+      const all = [v.name, ...petNames];
+      const joined = all.length === 2
+        ? all[0] + " & " + all[1]
+        : all.slice(0, -1).join(", ") + " & " + all[all.length - 1];
+      return joined + "’s Pilgrimage";
+    }
+    function SouvenirIcon({ id, size = 24 }) {
+      const r = (x, y, w, h2, fill) => svg("rect", { key: `${x}-${y}-${w}-${h2}-${fill}`, x, y, width: w, height: h2, fill });
+      const shapes = {
+        gangkar: [
+          r(2, 4, 12, 3, "#f7f3e8"),
+          r(1, 5, 2, 4, "#e6dec8"),
+          r(13, 5, 2, 4, "#e6dec8"),
+          r(3, 7, 10, 2, "#efe7d4"),
+          r(4, 9, 3, 5, "#f7f3e8"),
+          r(9, 9, 3, 5, "#f7f3e8"),
+          r(5, 5, 6, 1, "#d9b466"),
+          r(4, 13, 3, 1, "#d9b466"),
+          r(9, 13, 3, 1, "#d9b466"),
+        ],
+        boudha: [
+          r(7, 2, 2, 2, "#e0b454"),
+          r(5, 4, 6, 6, "#c24b3a"),
+          r(5, 4, 6, 1, "#e8c064"),
+          r(5, 9, 6, 1, "#e8c064"),
+          r(6, 6, 4, 2, "#f0cf7b"),
+          r(11, 6, 2, 1, "#d8aa4b"),
+          r(12, 7, 2, 2, "#e8c064"),
+          r(7, 10, 2, 5, "#8b5a34"),
+          r(6, 14, 4, 1, "#6f4424"),
+        ],
+        lumbini: [
+          r(7, 2, 2, 2, "#62b56e"),
+          r(5, 4, 6, 2, "#4ea35c"),
+          r(4, 6, 8, 4, "#3b8a4b"),
+          r(5, 10, 6, 2, "#2f753e"),
+          r(7, 5, 2, 6, "#d9c26b"),
+          r(6, 7, 1, 1, "#b8d98a"),
+          r(9, 8, 1, 1, "#b8d98a"),
+          r(7, 12, 2, 3, "#7a5833"),
+        ],
+        bodhgaya: [
+          r(7, 2, 2, 2, "#fff1a8"),
+          r(6, 4, 4, 3, "#f7b944"),
+          r(7, 4, 2, 2, "#fff6c7"),
+          r(3, 8, 10, 2, "#d8a648"),
+          r(4, 10, 8, 2, "#b58231"),
+          r(6, 12, 4, 1, "#8f6221"),
+          r(5, 13, 6, 2, "#c6923c"),
+        ],
+        sarnath: [
+          r(7, 2, 2, 2, "#59a8a3"),
+          r(5, 4, 6, 1, "#e2b859"),
+          r(4, 5, 8, 6, "#d4a442"),
+          r(5, 6, 6, 4, "#f0cf7b"),
+          r(7, 6, 2, 4, "#a67526"),
+          r(5, 7, 6, 2, "#a67526"),
+          r(3, 11, 10, 2, "#c49234"),
+          r(7, 13, 2, 2, "#9a6c22"),
+        ],
+        kailash: [
+          r(1, 4, 14, 1, "#7b6d5c"),
+          r(2, 5, 2, 5, "#427ec4"),
+          r(4, 6, 2, 5, "#f5f3ec"),
+          r(7, 6, 2, 5, "#cc4c3c"),
+          r(10, 6, 2, 5, "#4d9c5e"),
+          r(12, 5, 2, 5, "#e6b946"),
+        ],
+      };
+      return svg("svg", {
+        width: size,
+        height: size,
+        viewBox: "0 0 16 16",
+        shapeRendering: "crispEdges",
+        "aria-hidden": true,
+      }, ...(shapes[id] || shapes.gangkar));
+    }
+    function MapLandmark({ id, x, y, reached }) {
+      const specs = {
+        gangkar: { href: sacredArt.temple, w: 66, h: 40, dy: 49 },
+        boudha: { href: pilgrimageAssets + "map_boudha.webp", w: 68, h: 44, dy: 53 },
+        lumbini: { href: pilgrimageAssets + "map_lumbini.webp", w: 72, h: 41, dy: 50 },
+        bodhgaya: { href: pilgrimageAssets + "map_bodhgaya.webp", w: 58, h: 47, dy: 56 },
+        sarnath: { href: pilgrimageAssets + "map_sarnath.webp", w: 48, h: 43, dy: 52 },
+        kailash: { href: pilgrimageAssets + "map_kailash.webp", w: 86, h: 44, dy: 51 },
+      };
+      const item = specs[id] || specs.gangkar;
+      return svg("g", {
+        opacity: reached ? 1 : 0.64,
+        style: reached ? undefined : { filter: "grayscale(0.55)" },
+      },
+        svg("ellipse", {
+          cx: x,
+          cy: y - 10,
+          rx: item.w * 0.34,
+          ry: 3.6,
+          fill: "#3b2c1a",
+          opacity: reached ? 0.16 : 0.08,
+        }),
+        svg("image", {
+          href: item.href,
+          x: x - item.w / 2,
+          y: y - item.dy,
+          width: item.w,
+          height: item.h,
+          preserveAspectRatio: "xMidYMax meet",
+        }),
+      );
+    }
+    function PostcardScene({ stopId, pets, visitor, uid }) {
+      const v = normalizeVisitor(visitor);
+      const layout = {
+        gangkar: { y: 191, scale: 1.12, glow: false },
+        boudha: { y: 191, scale: 1.12, glow: false },
+        lumbini: { y: 194, scale: 1.04, glow: false },
+        bodhgaya: { y: 191, scale: 1.12, glow: true },
+        sarnath: { y: 191, scale: 1.12, glow: false },
+        kailash: { y: 194, scale: 1.05, glow: true },
+      }[stopId] || { y: 191, scale: 1.12, glow: false };
+      const personX = pets.length === 1 ? 164 : 180;
+      const petXs = pets.length === 0 ? [] : pets.length === 1 ? [198] : [144, 216];
+      const personScale = (layout.scale * 1.68).toFixed(3);
+      return svg("svg", { viewBox: "0 0 360 198", className: "cfPostcardSvg", role: "img", "aria-hidden": true },
+        layout.glow && svg("defs", null,
+          svg("radialGradient", { id: uid + "halo" },
+            svg("stop", { offset: "0%", stopColor: "#fff4c2", stopOpacity: 0.52 }),
+            svg("stop", { offset: "100%", stopColor: "#fff4c2", stopOpacity: 0 }),
+          ),
+        ),
+        svg("image", {
+          href: pilgrimageAssets + "card_" + stopId + ".webp",
+          x: 0,
+          y: 0,
+          width: 360,
+          height: 198,
+          preserveAspectRatio: "xMidYMid slice",
+        }),
+        layout.glow && svg("ellipse", { cx: 180, cy: layout.y - 14, rx: 64, ry: 22, fill: `url(#${uid}halo)` }),
+        svg("g", { className: "cfPostcardPets" },
+          ...pets.map((petIdx, n) => svg("g", {
+            key: "pet-" + petIdx,
+            transform: `translate(${petXs[n]} ${layout.y}) scale(${layout.scale})`,
+          },
+            svg("ellipse", { cx: 0, cy: -1, rx: 11.5, ry: 2.3, fill: "#1e140b", opacity: 0.34 }),
+            svg("image", {
+              href: sacredArt.steps[petIdx][3],
+              x: -21,
+              y: -40,
+              width: 42,
+              height: 42,
+              transform: petIdx === 0 ? "scale(-1 1)" : undefined,
+            }),
+          )),
+          svg("g", { key: "me", transform: `translate(${personX} ${layout.y}) scale(${personScale})` },
+            svg("ellipse", { cx: 0, cy: -0.5, rx: 7.6, ry: 1.5, fill: "#1e140b", opacity: 0.34 }),
+            h(PixelMe, { visitor: v, pose: "stand" }),
+          ),
+        ),
+      );
+    }
+    function PilgrimageMapSvg({ state, pets, visitor, selectedId, onSelect, uid, en }) {
+      const v = normalizeVisitor(visitor);
+      const [stepFrame, setStepFrame] = R.useState(0);
+      R.useEffect(() => {
+        if (state.completed) return;
+        const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        if (motion?.matches) return;
+        const timer = window.setInterval(() => setStepFrame(f => (f + 1) % 4), 340);
+        return () => window.clearInterval(timer);
+      }, [state.completed]);
+      const fullPaths = pilgrimageStops.map((stop, i) => {
+        const prev = i === 0 ? pilgrimageStart : pilgrimageStops[i - 1];
+        return `M${prev.x} ${prev.y} Q${stop.cx} ${stop.cy} ${stop.x} ${stop.y}`;
+      });
+      const walkedPaths = [];
+      for (let i = 0; i < pilgrimageStops.length; i++) {
+        const prev = i === 0 ? pilgrimageStart : pilgrimageStops[i - 1];
+        const stop = pilgrimageStops[i];
+        if (state.completed || i < state.segmentIndex) {
+          walkedPaths.push(`M${prev.x} ${prev.y} Q${stop.cx} ${stop.cy} ${stop.x} ${stop.y}`);
+        } else if (i === state.segmentIndex && state.legRatio > 0) {
+          walkedPaths.push(quadSubPath(prev, { x: stop.cx, y: stop.cy }, stop, state.legRatio));
+        }
+      }
+      const frame = state.completed ? 3 : [0, 1, 2, 1][stepFrame];
+      const mePose = state.completed ? "stand" : (stepFrame % 2 ? "walk" : "stand");
+      const meFlip = !state.completed && stepFrame === 3;
+      const dy = state.completed ? 0 : (stepFrame % 2 ? -1.2 : 0);
+      const personDx = pets.length === 1 ? -11 : 0;
+      const petDxs = pets.length === 0 ? [] : pets.length === 1 ? [12] : [-22, 22];
+      return svg("svg", {
+        viewBox: "0 0 600 304",
+        className: "cfJourneyMap",
+        role: "img",
+        "aria-label": en ? "Pilgrimage route map" : "朝圣路线地图",
+      },
+        svg("defs", null,
+          svg("linearGradient", { id: uid + "bg", x1: 0, y1: 1, x2: 1, y2: 0 },
+            svg("stop", { offset: "0%", stopColor: "#dce8c7" }),
+            svg("stop", { offset: "52%", stopColor: "#e8e3cc" }),
+            svg("stop", { offset: "100%", stopColor: "#d3e3f0" }),
+          ),
+          svg("radialGradient", { id: uid + "glow" },
+            svg("stop", { offset: "0%", stopColor: "#fff8c8", stopOpacity: 0.92 }),
+            svg("stop", { offset: "100%", stopColor: "#fff8c8", stopOpacity: 0 }),
+          ),
+        ),
+        svg("rect", { width: 600, height: 304, rx: 16, fill: `url(#${uid}bg)` }),
+        svg("g", null,
+          svg("path", { d: "M0 158 Q110 126 226 144 T434 106 Q518 76 600 94 L600 304 L0 304 Z", fill: "#d8e4df", opacity: 0.64 }),
+          svg("path", { d: "M0 202 Q132 168 266 190 T496 154 Q554 140 600 150 L600 304 L0 304 Z", fill: "#d8e3c1", opacity: 0.74 }),
+          svg("path", { d: "M0 232 Q156 206 306 226 T600 208 L600 304 L0 304 Z", fill: "#cadcb3", opacity: 0.8 }),
+        ),
+        ...fullPaths.map((d, i) =>
+          svg("path", {
+            key: "bg-" + i,
+            d,
+            fill: "none",
+            stroke: "#98886e",
+            strokeWidth: 4,
+            strokeLinecap: "round",
+            strokeDasharray: "5 7",
+            opacity: 0.45,
+          }),
+        ),
+        ...walkedPaths.map((d, i) =>
+          svg("path", {
+            key: "go-" + i,
+            d,
+            fill: "none",
+            stroke: "#c89038",
+            strokeWidth: 4.5,
+            strokeLinecap: "round",
+          }),
+        ),
+        ...state.stops.map(stop => {
+          const active = stop.id === selectedId;
+          const label = en ? stop.enName : stop.name;
+          const labelY = stop.id === "boudha" ? stop.y - 58 : stop.y + 24;
+          return svg("g", {
+            key: stop.id,
+            className: "cfJourneyNode" + (stop.reached ? " isReached" : "") + (active ? " isSelected" : ""),
+            role: "button",
+            tabIndex: 0,
+            "aria-label": label + (stop.reached ? (en ? ", reached" : "，已抵达") : (en ? ", locked" : "，未抵达")),
+            onClick: () => onSelect(stop.id),
+            onKeyDown: e => {
+              if (["Enter", " "].includes(e.key)) {
+                e.preventDefault();
+                onSelect(stop.id);
+              }
+            },
+          },
+            h(MapLandmark, { id: stop.id, x: stop.x, y: stop.y, reached: stop.reached }),
+            active && svg("circle", { cx: stop.x, cy: stop.y, r: 10.5, fill: "none", stroke: "#2d7d52", strokeWidth: 2 }),
+            svg("circle", {
+              cx: stop.x,
+              cy: stop.y,
+              r: 6,
+              fill: stop.reached ? "#d4983a" : "#e5dfd0",
+              stroke: stop.reached ? "#fffdf6" : "#8c7f6b",
+              strokeWidth: 2,
+            }),
+            svg("text", {
+              x: stop.x,
+              y: labelY,
+              textAnchor: "middle",
+              className: "cfJourneyLabel",
+            }, label),
+          );
+        }),
+        state.completed && svg("ellipse", {
+          cx: state.position.x,
+          cy: state.position.y - 8,
+          rx: 38,
+          ry: 16,
+          fill: `url(#${uid}glow)`,
+        }),
+        svg("g", {
+          className: "cfJourneyPets",
+          transform: `translate(${state.position.x.toFixed(1)} ${(state.position.y + 4).toFixed(1)})`,
+        },
+          ...pets.map((petIdx, n) => svg("g", {
+            key: "pet-" + petIdx,
+            transform: `translate(${petDxs[n]} ${dy})`,
+          },
+            svg("ellipse", { cx: 0, cy: 0, rx: 8.5, ry: 2, fill: "#3e2b1c", opacity: 0.28 }),
+            svg("image", {
+              href: sacredArt.steps[petIdx][frame],
+              x: -16,
+              y: -31,
+              width: 32,
+              height: 32,
+              transform: petIdx === 0 && frame === 3 ? "scale(-1 1)" : undefined,
+            }),
+          )),
+          svg("g", { key: "me", transform: `translate(${personDx} ${dy}) scale(1.18)` },
+            svg("ellipse", { cx: 0, cy: -0.3, rx: 6.8, ry: 1.6, fill: "#3e2b1c", opacity: 0.28 }),
+            h(PixelMe, { visitor: v, pose: mePose, flip: meFlip }),
+          ),
+        ),
+      );
+    }
+    function PostcardDetail({ stop, pets, visitor, hasPrev, hasNext, onPrev, onNext, onBack, en }) {
+      const uid = "pc" + R.useId().replace(/[^a-z0-9]/gi, "");
+      const travelers = formatTravelers(pets, visitor, en);
+      const solo = pets.length === 0;
+      const place = en ? stop.enName : stop.name;
+      const heading = en ? `Postcard from ${place}` : `来自${place}的明信片`;
+      const body = en ? (solo ? stop.enNoteSolo : stop.enNotePair) : (solo ? stop.noteSolo : stop.notePair);
+      return div("cfPostcardFull",
+        div("cfRow cfPostcardTopBar",
+          button(en ? "← Back" : "← 返回相册", onBack, { className: "cfJourneyAux" }),
+          div("cfPostcardPager",
+            button(en ? "Prev" : "上一张", onPrev, { disabled: !hasPrev, className: "cfJourneyAux" }),
+            button(en ? "Next" : "下一张", onNext, { disabled: !hasNext, className: "cfJourneyAux" }),
+          ),
+        ),
+        h("article", { className: "cfPostcardPaper" },
+          div("cfPostcardVisual",
+            h(PostcardScene, { stopId: stop.id, pets, visitor, uid }),
+          ),
+          div("cfPostcardBody",
+            div("cfRow cfPostcardMeta",
+              h("h3", null, heading),
+              h("small", null, stop.arrivedAt
+                ? (en ? `${stop.arrivedAt} · ${stop.target.toLocaleString("en-US")} reps` : `${stop.arrivedAt} · ${stop.target.toLocaleString("en-US")} 次`)
+                : (en ? `${stop.target.toLocaleString("en-US")} reps` : `满 ${stop.target.toLocaleString("en-US")} 次抵达`)),
+            ),
+            h("p", { className: "cfPostcardText" }, body),
+            div("cfRow cfPostcardFoot",
+              div("cfSouvenirNote",
+                h(SouvenirIcon, { id: stop.id, size: 18 }),
+                h("span", null, en ? stop.enSouvenir : stop.souvenir),
+              ),
+              h("span", { className: "cfPostcardSign" }, `—— ${travelers}`),
+            ),
+          ),
+        ),
+      );
+    }
+    function JourneyVisitorPreview({ draft, pets, en }) {
+      const v = normalizeVisitor(draft);
+      const personX = pets.length === 1 ? 94 : 110;
+      const petXs = pets.length === 0 ? [] : pets.length === 1 ? [132] : [68, 152];
+      return div("cfJourneyVisitorStage",
+        svg("svg", { viewBox: "0 0 220 68", className: "cfJourneyVisitorSvg", "aria-hidden": true },
+          ...pets.map((petIdx, n) => svg("g", {
+            key: "pet-" + petIdx,
+            transform: `translate(${petXs[n]} 62)`,
+          },
+            svg("ellipse", { cx: 0, cy: -1, rx: 10.5, ry: 2.2, fill: "currentColor", opacity: 0.16 }),
+            svg("image", {
+              href: sacredArt.steps[petIdx][3],
+              x: -18,
+              y: -35,
+              width: 36,
+              height: 36,
+              transform: petIdx === 0 ? "scale(-1 1)" : undefined,
+            }),
+          )),
+          svg("g", { key: "me", transform: `translate(${personX} 62) scale(1.85)` },
+            svg("ellipse", { cx: 0, cy: -0.5, rx: 7.5, ry: 1.5, fill: "currentColor", opacity: 0.18 }),
+            h(PixelMe, { visitor: v, pose: "front" }),
+          ),
+        ),
+        h("small", null, formatTravelers(pets, v, en)),
+      );
+    }
+    function PilgrimageDialog({ state, pets, visitor, saveVisitor, seenIds, onMarkSeen, initialStopId = null, close }) {
+      const { en } = R.useContext(Locale);
+      const uid = "jr" + R.useId().replace(/[^a-z0-9]/gi, "");
+      const v = normalizeVisitor(visitor);
+      const travelers = formatTravelers(pets, v, en);
+      const title = formatJourneyTitle(pets, v, en);
+      const initialStop = initialStopId ? state.stops.find(s => s.id === initialStopId && s.reached) : null;
+      const [tab, setTab] = R.useState(initialStop ? "album" : "map");
+      const [editingVisitor, setEditingVisitor] = R.useState(false);
+      const [selectedId, setSelectedId] = R.useState(
+        () => initialStop?.id || state.currentStop?.id || pilgrimageStops[0].id,
+      );
+      const [readingId, setReadingId] = R.useState(initialStop?.id || null);
+      R.useEffect(() => {
+        if (readingId) onMarkSeen(readingId);
+      }, [readingId, onMarkSeen]);
+      const seenSet = R.useMemo(() => new Set(seenIds), [seenIds]);
+      const unreadCount = state.stops.filter(s => s.reached && !seenSet.has(s.id)).length;
+      const unlockedStops = state.stops.filter(s => s.reached);
+      const selectedStop = state.stops.find(s => s.id === selectedId) || state.stops[0];
+      const readingIndex = unlockedStops.findIndex(s => s.id === readingId);
+      const readingStop = readingIndex >= 0 ? unlockedStops[readingIndex] : null;
+      const openPostcard = id => {
+        setEditingVisitor(false);
+        setSelectedId(id);
+        setTab("album");
+        setReadingId(id);
+      };
+      const emptyHint = en
+        ? (v.name
+          ? `Complete 108 prostrations and ${travelers} will set off from Gangkar Monastery for your first postcard.`
+          : (pets.length
+            ? `Complete 108 prostrations to set off from Gangkar Monastery with ${formatPetNames(pets, true)} for your first postcard.`
+            : "Complete 108 prostrations to set off from Gangkar Monastery for your first postcard."))
+        : `完成 108 次大礼拜后，${travelers}就会从尼泊尔贡嘎寺启程，寄回第一张明信片。`;
+      return h(Dialog, { title, close },
+        div("cfJourney",
+          div("cfJourneyBar",
+            div("cfArticleTabs cfJourneyTabs",
+              button(en ? "Route" : "朝圣地图", () => { setEditingVisitor(false); setTab("map"); setReadingId(null); }, {
+                "aria-pressed": !editingVisitor && tab === "map",
+              }),
+              button(
+                [
+                  h("span", { key: "label" }, en ? `Postcards ${state.reachedCount}/${state.stops.length}` : `明信片 ${state.reachedCount}/${state.stops.length}`),
+                  unreadCount > 0 && h("span", { key: "dot", className: "cfJourneyDot", "aria-hidden": true }),
+                ],
+                () => { setEditingVisitor(false); setTab("album"); setReadingId(null); },
+                { "aria-pressed": !editingVisitor && tab === "album" },
+              ),
+            ),
+            saveVisitor && button(
+              [
+                svg("svg", { key: "avatar", viewBox: "-11 -25 22 26", width: 14, height: 16, "aria-hidden": true },
+                  h(PixelMe, { visitor: v, pose: "front" })),
+                h("span", { key: "text" }, en ? "Edit character" : "自定义人物"),
+              ],
+              () => setEditingVisitor(prev => !prev),
+              { className: "cfJourneyEditBtn", "aria-pressed": editingVisitor },
+            ),
+          ),
+          editingVisitor
+            ? div("cfJourneyVisitor",
+                h(VisitorForm, {
+                  visitor: v,
+                  save: saveVisitor,
+                  onDone: () => setEditingVisitor(false),
+                  onCancel: () => setEditingVisitor(false),
+                  preview: draft => h(JourneyVisitorPreview, { draft, pets, en }),
+                }),
+              )
+            : tab === "map"
+            ? h(R.Fragment, null,
+                div("cfJourneySummary",
+                  div("cfRow cfJourneyHeadline",
+                    h("span", { className: "cfJourneyCount" },
+                      en ? `${state.total.toLocaleString("en-US")} reps` : `累计 ${state.total.toLocaleString("en-US")} 次大礼拜`),
+                    h("small", null, state.completed
+                      ? (en ? "All 6 sacred sites reached" : "十万朝圣圆满")
+                      : (en
+                        ? `Next ${state.nextStop.enName} · ${state.nextStop.remaining.toLocaleString("en-US")} left`
+                        : `下一站 ${state.nextStop.name} · 还差 ${state.nextStop.remaining.toLocaleString("en-US")} 次`)),
+                  ),
+                  div("cfJourneyTrack",
+                    h("div", { style: { width: Math.round(state.overallRatio * 1000) / 10 + "%" } }),
+                  ),
+                ),
+                h(PilgrimageMapSvg, {
+                  state,
+                  pets,
+                  visitor: v,
+                  selectedId: selectedStop.id,
+                  onSelect: id => setSelectedId(id),
+                  uid,
+                  en,
+                }),
+                div("cfJourneyDetail",
+                  div("cfJourneyDetailMain",
+                    div("cfJourneyDetailTitle",
+                      h("strong", null, en ? selectedStop.enName : selectedStop.name),
+                      h("span", { className: "cfJourneyTag" }, en ? selectedStop.enRegion : selectedStop.region),
+                    ),
+                    selectedStop.reached
+                      ? h("small", null,
+                          (selectedStop.arrivedAt ? `${selectedStop.arrivedAt} · ` : (en ? "Reached · " : "已抵达 · "))
+                          + (en ? selectedStop.enSouvenir : selectedStop.souvenir))
+                      : h("small", null, en
+                          ? `Unlocks at ${selectedStop.target.toLocaleString("en-US")} reps · ${selectedStop.remaining.toLocaleString("en-US")} left`
+                          : `满 ${selectedStop.target.toLocaleString("en-US")} 次抵达 · 还差 ${selectedStop.remaining.toLocaleString("en-US")} 次`),
+                  ),
+                  selectedStop.reached
+                    ? button(en ? "Open postcard" : "打开明信片", () => openPostcard(selectedStop.id), {
+                        className: "cfWater cfJourneyOpenBtn",
+                      })
+                    : div("cfSouvenirNote isMuted",
+                        h(SouvenirIcon, { id: selectedStop.id, size: 18 }),
+                        h("span", null, en ? selectedStop.enSouvenir : selectedStop.souvenir),
+                      ),
+                ),
+              )
+            : readingStop
+              ? h(PostcardDetail, {
+                  stop: readingStop,
+                  pets,
+                  visitor: v,
+                  hasPrev: readingIndex > 0,
+                  hasNext: readingIndex < unlockedStops.length - 1,
+                  onPrev: () => setReadingId(unlockedStops[readingIndex - 1].id),
+                  onNext: () => setReadingId(unlockedStops[readingIndex + 1].id),
+                  onBack: () => setReadingId(null),
+                  en,
+                })
+              : h(R.Fragment, null,
+                  state.reachedCount === 0 && h("p", { className: "cfJourneyHint" }, emptyHint),
+                  div("cfPostcardGrid",
+                    ...state.stops.map(stop => {
+                      const isNew = stop.reached && !seenSet.has(stop.id);
+                      const place = en ? stop.enName : stop.name;
+                      if (!stop.reached) {
+                        return h("div", { key: stop.id, className: "cfPostcardTile isLocked" },
+                          div("cfPostcardLockedArt",
+                            h("strong", null, place),
+                            h("small", null, en
+                              ? `${stop.remaining.toLocaleString("en-US")} left`
+                              : `还差 ${stop.remaining.toLocaleString("en-US")} 次`),
+                          ),
+                        );
+                      }
+                      return button(
+                        [
+                          h("div", { key: "thumb", className: "cfPostcardThumb" },
+                            h(PostcardScene, { stopId: stop.id, pets, visitor: v, uid: uid + stop.id }),
+                          ),
+                          h("div", { key: "info", className: "cfPostcardTileInfo" },
+                            h("span", { className: "cfPostcardName" },
+                              h("strong", null, place),
+                              isNew && h("span", { className: "cfJourneyDot", "aria-label": en ? "Unread" : "未读" }),
+                            ),
+                            h("small", null, stop.arrivedAt || (en ? stop.enSouvenir : stop.souvenir)),
+                          ),
+                        ],
+                        () => setReadingId(stop.id),
+                        { key: stop.id, className: "cfPostcardTile isUnlocked" },
+                      );
+                    }),
+                  ),
+                ),
+        ),
+      );
+    }
+
+
     function BookNotes({ close }) {
       const { en } = R.useContext(Locale);
       const [chapters, setChapters] = R.useState([firstMeditationChapter]);
@@ -1674,7 +2454,7 @@ window.__ModuleLoader__.load({
           h("p", null, "最后点题：说身体、情绪是「空」的，不是说它们不存在或者都是假的，而是说它们像云、像海浪，来了就会走，没有一个铁板一块的核心。情绪本身不是问题，死抓着不放、非觉得它就是「真的我」才会痛苦。结尾他讲了自己小时候爬树，抓了一根看着很粗的树枝结果直接折断摔下来，外婆指给他看，树皮里面其实早就烂了。人会痛苦，往往就是老想抓一个永远不会变、绝对靠得住的东西；而习惯太根深蒂固，这件事没法一夜之间学会，只能一次次提醒自己。"),
         ));
     }
-    function TempleCard({ enter, hide, visitor, save }) {
+    function TempleCard({ enter, hide, visitor, save, openPilgrimage, pilgrimageUnread = 0 }) {
       const [panel, setPanel] = R.useState(null);
       const close = () => setPanel(null);
       const filterId = "prayer" + R.useId().replace(/[^a-z0-9]/gi, "");
@@ -1765,6 +2545,13 @@ window.__ModuleLoader__.load({
           }),
           button(en ? "Reading notes" : "读书笔记", () => setPanel("book"), {
             className: "cfArticleEntry", "aria-haspopup": "dialog",
+          }),
+          openPilgrimage && button(en ? "Pilgrimage" : "朝圣之旅", () => openPilgrimage(), {
+            className: "cfArticleEntry", "aria-haspopup": "dialog",
+            "data-unread": pilgrimageUnread > 0,
+            "aria-label": pilgrimageUnread
+              ? (en ? "Pilgrimage, " + pilgrimageUnread + " new postcards" : "朝圣之旅，" + pilgrimageUnread + " 张新明信片")
+              : undefined,
           }),
           button(tr("进殿拜拜"), enter, {
             className: "cfWater",
@@ -1938,7 +2725,7 @@ window.__ModuleLoader__.load({
       }
       return { cells, daysInMonth };
     }
-    const visiblePets = activePets => [0];
+    const visiblePets = activePets => activePets.jiuba ? [0] : [];
     function CalendarRings() {
       return div("cfCalRings", ...Array.from({ length: 9 }, (_, i) =>
         h("div", { key: i, className: "cfCalRing" }, div("cfCalHole"), div("cfCalWire"))));
@@ -3076,7 +3863,7 @@ window.__ModuleLoader__.load({
 .cf .cfHairOptions button[aria-pressed=true]{background:var(--glass-pill);border-color:var(--green)}
 .cf .cfCoatOptions button{width:38px;height:38px;border-radius:50%;background:var(--coat);background-clip:content-box;padding:4px;border:1.5px solid transparent}
 .cf .cfCoatOptions button[aria-pressed=true]{border-color:var(--ink)}
-.cfVisitorForm .cfWater{justify-self:end}
+.cfVisitorActions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .cf .cfVisitorForm :focus-visible,.cf .cfPrayerThumb:focus-visible,.cf .cfEditVisitor:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .cfTempleScene{width:48%;min-width:0;margin:4px auto;display:block;cursor:pointer;outline:none;transition:filter .25s ease,transform .3s var(--ease-spring)}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -3372,6 +4159,82 @@ window.__ModuleLoader__.load({
 @container(max-width:480px){.cfBrand{width:100%;justify-content:space-between}.cf .cfGlassBar button{font-size:12px;padding:6px}.cfGlassBar{width:100%;justify-content:space-around}}
 @container(max-width:360px){.cf[lang=en] .cfGlassBar button{padding:6px 4px}.cfGlassBar .cfForestBtn svg{display:none}.cf[lang=en] .cfGlassBar{border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.cf button,.cf .cfCard,.cf .cfCard::before,.cf .cfCard::after{transition:none}.cf button:active:not(:disabled),.cf .cfWater:is(:hover,:active:not(:disabled)),.cf .cfTempleScene:is(:hover,:focus-visible),.cf .cfStats:hover svg,.cf .cfCalHasBill:hover .cfCalIconWrap{transform:none}}
+.cfDialog:has(.cfJourney){width:min(660px,94vw);padding:clamp(18px,3.6vw,26px)}
+.cfDialog:has(.cfJourney)>.cfRow b{font-size:16px;font-weight:620;line-height:1.4}
+.cfDialog:has(.cfJourney)>.cfRow button{font-size:12px;color:var(--muted);padding:4px 0}
+.cfJourney{margin-top:14px;display:grid;gap:16px;font-variant-numeric:tabular-nums}
+.cfJourneyBar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cfJourneyTabs{gap:clamp(10px,3vw,20px)}
+.cf .cfJourneyTabs button{display:inline-flex;align-items:center;gap:6px;padding:0 0 9px;font-size:14px;color:var(--muted)}
+.cf .cfJourneyEditBtn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:0 2px 9px;font-size:12px;color:var(--muted);white-space:nowrap}
+.cf .cfJourneyEditBtn:hover,.cf .cfJourneyEditBtn[aria-pressed=true]{color:var(--ink)}
+.cf .cfJourneyEditBtn[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -2px var(--green)}
+.cfJourneyVisitor .cfVisitorForm{margin-top:0}
+.cfJourneyVisitorStage{display:grid;justify-items:center;gap:6px;padding:14px 12px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cfJourneyVisitorStage small{overflow-wrap:anywhere;min-width:0;font-size:13px;color:var(--muted)}
+.cfJourneyVisitorSvg{display:block;height:76px;width:auto;max-width:100%}
+.cfJourneyDot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:none}
+.cfJourneySummary{display:grid;gap:8px}
+.cfJourneyHeadline{flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.cfJourneyCount{font-size:15px;font-weight:600;color:var(--green);white-space:nowrap}
+.cfJourneySummary small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cfJourneyTrack{height:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.cfJourneyTrack div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#c69246,var(--green));transition:width .48s var(--ease-spring)}
+.cfJourneyMap{display:block;width:100%;height:auto;border-radius:16px}
+.cfJourneyNode{cursor:pointer;outline:none}
+.cfJourneyNode:focus-visible circle{stroke:var(--green);stroke-width:2.5}
+.cfJourneyLabel{font-size:11.5px;font-weight:600;fill:#2b2720;paint-order:stroke;stroke:#f7f3ea;stroke-width:3.2px;stroke-linejoin:round;user-select:none}
+.cfJourneyNode:not(.isReached) .cfJourneyLabel{fill:#6a6459}
+.cfJourneyDetail{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:2px}
+.cfJourneyDetailMain{display:grid;gap:3px;min-width:0;flex:1}
+.cfJourneyDetailTitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.cfJourneyDetailTitle strong{font-size:15px;font-weight:600;color:var(--ink)}
+.cfJourneyTag{font-size:12px;color:var(--muted)}
+.cfJourneyDetailMain small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cf .cfJourneyOpenBtn{font-size:14px;padding:8px 16px;flex-shrink:0}
+.cf .cfJourneyAux{font-size:12px;color:var(--muted);padding:4px 6px;border-radius:8px;white-space:nowrap}
+.cf .cfJourneyAux:hover:not(:disabled){color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.cfJourneyHint{margin:0;font-size:13px;line-height:1.65;color:var(--muted)}
+.cfPostcardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:460px){.cfPostcardGrid{grid-template-columns:minmax(0,1fr)}}
+.cfPostcardTile{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:16px;overflow:hidden;border:1px solid transparent;transition:transform .24s var(--ease-spring),border-color .24s ease,box-shadow .24s ease}
+.cfPostcardTile.isUnlocked{background:transparent;padding:5px}
+.cfPostcardTile.isLocked{border-color:var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);cursor:default}
+.cfPostcardThumb{position:relative;width:100%;aspect-ratio:360/198;border-radius:12px;overflow:hidden;background:var(--paper)}
+.cfPostcardSvg{display:block;width:100%;height:100%}
+.cfPostcardLockedArt{flex:1;display:grid;place-content:center;gap:4px;aspect-ratio:360/198;padding:16px;text-align:center}
+.cfPostcardLockedArt strong{font-size:14px;font-weight:550;color:var(--muted)}
+.cfPostcardLockedArt small{font-size:12px;color:var(--muted);opacity:.78;white-space:nowrap}
+.cfPostcardTileInfo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 3px 2px}
+.cfPostcardName{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.cfPostcardName strong{font-size:14px;font-weight:580;color:var(--ink);overflow-wrap:anywhere}
+.cfPostcardTileInfo small{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cfPostcardTile.isUnlocked{isolation:isolate;--accent:#c69246}
+  .cfPostcardTile.isUnlocked::before,.cfPostcardTile.isUnlocked::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .28s ease;background:radial-gradient(210px circle at var(--spot,50% 50%),var(--accent),transparent)}
+  .cfPostcardTile.isUnlocked::before{z-index:-1}
+  .cfPostcardTile.isUnlocked::after{z-index:5;padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+  .cfPostcardTile.isUnlocked:hover{transform:translateY(-2px)}
+  .cfPostcardTile.isUnlocked:hover::before{opacity:.07}
+  .cfPostcardTile.isUnlocked:hover::after{opacity:.65}
+}
+.cfPostcardFull{display:grid;gap:14px}
+.cfPostcardTopBar{margin:0}
+.cfPostcardPager{display:inline-flex;gap:4px}
+.cfPostcardPaper{display:grid;gap:16px}
+.cfPostcardVisual{position:relative;width:100%;aspect-ratio:360/198;border-radius:16px;overflow:hidden}
+.cfPostcardBody{display:grid;gap:12px;padding:0 2px}
+.cfPostcardMeta{align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.cfPostcardMeta h3{margin:0;font-size:16px;font-weight:620;line-height:1.4;color:var(--ink)}
+.cfPostcardMeta small{font-size:12px;color:var(--muted);white-space:nowrap}
+.cfPostcardText{margin:0;font:15px/1.9 "Songti SC","STSong",serif;color:var(--ink);user-select:text}
+.cfPostcardFoot{padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.cfSouvenirNote{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.cfSouvenirNote.isMuted{opacity:.68}
+.cfSouvenirNote.isMuted svg{filter:grayscale(.55)}
+.cfPostcardSign{margin-left:auto;font:14px/1.4 "Songti SC","STSong",serif;color:var(--muted);overflow-wrap:anywhere;text-align:right}
+.cfWalkPostcardBtn{display:block;margin:-6px auto 6px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--green) 42%,transparent);background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);font-size:13px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.cfPostcardTile,.cfJourneyTrack div{transition:none}.cfPostcardTile.isUnlocked:hover{transform:none}}
 `;
     const div = (className, ...kids) => h("div", { className }, ...kids);
     const button = (label, onClick, props = {}) =>
@@ -3744,7 +4607,7 @@ window.__ModuleLoader__.load({
       return forest;
     }
 
-    function BowWalk({ date, pets, close }) {
+    function BowWalk({ date, pets, unlocked, onOpenPostcard, close }) {
       const { en } = R.useContext(Locale);
       const names = pets.map(i => en ? ["Jiuba", "Dudu"][i] : wardrobe[i].name).join(en ? " and " : "和");
       const title = en ? names + " · To the temple" : names + "去贡嘎寺";
@@ -3753,9 +4616,9 @@ window.__ModuleLoader__.load({
       const [arrived, setArrived] = R.useState(false);
       R.useEffect(() => {
         if (!arrived) return;
-        const timer = window.setTimeout(close, 2100);
+        const timer = window.setTimeout(close, unlocked ? 4200 : 2100);
         return () => window.clearTimeout(timer);
-      }, [arrived, close]);
+      }, [arrived, close, unlocked]);
       const season = seasons[Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3)];
       const leaves = season[2].split(" ");
       return h(Dialog, { title, close },
@@ -3770,7 +4633,12 @@ window.__ModuleLoader__.load({
               svg("ellipse", { rx: 15, ry: 4, fill: "#372613", opacity: .12 }),
               svg("use", { href: "#" + uid + v, transform: "scale(" + (.24 + y / 2000) + ")" }))),
           h(Pilgrimage, { uid, pets, label: title, onArrive: () => setArrived(true) })),
-        div("cfVow", vow));
+        div("cfVow", vow),
+        unlocked && onOpenPostcard && button(
+          en ? `New postcard from ${unlocked.enName} ›` : `收到来自${unlocked.name}的新明信片 ›`,
+          () => { close(); onOpenPostcard(unlocked.id); },
+          { className: "cfWalkPostcardBtn" },
+        ));
     }
 
     function Forest({ data, visitor, read, close, open, visit, bows, onBow, themes }) {
@@ -4634,7 +5502,7 @@ window.__ModuleLoader__.load({
         ], feed, { className: "cfPetBadge", disabled: busy, title: label, "aria-label": label }),
       );
     }
-    const sharedPetsKey = "gangkar.pets.v2";
+    const sharedPetsKey = "gangkar.pets.jiuba.v2";
     function loadActivePetFlags() {
       try {
         const raw = window.localStorage.getItem(sharedPetsKey);
@@ -4674,7 +5542,7 @@ window.__ModuleLoader__.load({
       const { tr, en } = R.useContext(Locale);
       const [pet, touch] = R.useState(null);
       R.useEffect(() => {
-        if (cheer) touch({ who: 0 });
+        if (cheer && activePets.jiuba) touch({ who: 0 });
       }, [cheer, activePets.jiuba]);
       R.useEffect(() => {
         if (pet) {
@@ -4725,7 +5593,7 @@ window.__ModuleLoader__.load({
                 ),
                 ...shown.map((who) => h("small", { key: wardrobe[who].name }, tr(wardrobe[who].name))),
               )
-            : small(tr("点击左侧选择陪伴宠物")),
+            : null,
         ),
         div(
           "cfFest",
@@ -5824,6 +6692,14 @@ window.__ModuleLoader__.load({
         return { bow: display("bow"), read: display("read") };
       }, [storedThemes, en, tr]);
       const [activePets, setActivePets] = R.useState(loadActivePetFlags);
+      R.useEffect(() => {
+        // The temple iframe saves its companions under the same edition key.
+        const syncPets = event => {
+          if (event.key === sharedPetsKey || event.key === null) setActivePets(loadActivePetFlags());
+        };
+        window.addEventListener("storage", syncPets);
+        return () => window.removeEventListener("storage", syncPets);
+      }, []);
       const togglePet = (id) => {
         setActivePets((prev) => {
           const next = { ...prev, [id]: !prev[id] };
@@ -6028,6 +6904,32 @@ window.__ModuleLoader__.load({
       }
       const [walk, setWalk] = R.useState(null);
       const closeWalk = R.useCallback(() => setWalk(null), []);
+      const [pilgrimageModal, setPilgrimageModal] = R.useState(null);
+      const [seenPostcards, setSeenPostcards] = R.useState(loadSeenPostcards);
+      const markPostcardSeen = R.useCallback(id => {
+        setSeenPostcards(prev => {
+          if (prev.includes(id)) return prev;
+          const next = [...prev, id];
+          saveSeenPostcards(next);
+          return next;
+        });
+      }, []);
+      const openPilgrimage = R.useCallback((stopId = null) => {
+        setTempleOpen(false);
+        setModulesOpen(false);
+        home(false);
+        open(null);
+        setPilgrimageModal({ stopId });
+      }, []);
+      const pilgrimageState = R.useMemo(
+        () => pilgrimageProgress(data?.total || 0, data?.history || []),
+        [data?.total, data?.history],
+      );
+      const pilgrimageUnread = R.useMemo(
+        () => pilgrimageState.stops.filter(s => s.reached && !seenPostcards.includes(s.id)).length,
+        [pilgrimageState.stops, seenPostcards],
+      );
+      const journeyPets = R.useMemo(() => visiblePets(activePets), [activePets]);
       async function water(kind, amount) {
         if (writing.current) return false;
         writing.current = true;
@@ -6042,8 +6944,9 @@ window.__ModuleLoader__.load({
             date: data.date,
           });
           if (kind === "bow" && data.current === 0 && storedThemes.bow.name === defaultTreeThemes.bow.name) {
-            const pets = visiblePets(activePets);
-            if (pets.length) setWalk({ date: data.date, pets });
+            const pets = journeyPets;
+            const unlocked = newlyReachedStop(data.total, data.total + amount);
+            if (pets.length) setWalk({ date: data.date, pets, unlocked });
           }
           if (kind !== "setBowTotal") celebrate((x) => x + 1);
           return true;
@@ -6061,7 +6964,7 @@ window.__ModuleLoader__.load({
         moveDepth(e);
         const card = e.target.matches(".cfStage")
           ? e.target.firstElementChild
-          : e.target.closest(".cfCard, .cfCalBase, .cfStyles button");
+          : e.target.closest(".cfCard, .cfCalBase, .cfStyles button, .cfPostcardTile.isUnlocked");
         if (!card) return;
         const r = card.getBoundingClientRect();
         card.style.setProperty(
@@ -6074,7 +6977,17 @@ window.__ModuleLoader__.load({
         { className: "cf", lang: prefs.lang === "en" ? "en" : "zh-CN", "data-style": prefs.style, "data-mode": prefs.mode, onPointerMove: onSpotMove, onPointerOut: moveDepth },
         h("style", null, css),
         children,
-        walk && h(BowWalk, { ...walk, close: closeWalk }),
+        walk && h(BowWalk, { ...walk, onOpenPostcard: openPilgrimage, close: closeWalk }),
+        pilgrimageModal && h(PilgrimageDialog, {
+          state: pilgrimageState,
+          pets: journeyPets,
+          visitor,
+          saveVisitor: setVisitor,
+          seenIds: seenPostcards,
+          onMarkSeen: markPostcardSeen,
+          initialStopId: pilgrimageModal.stopId,
+          close: () => setPilgrimageModal(null),
+        }),
         div(
           "cfWrap",
           div(
@@ -6136,6 +7049,8 @@ window.__ModuleLoader__.load({
                 modules.temple &&
                   h(TempleCard, {
                     visitor, save: setVisitor,
+                    openPilgrimage,
+                    pilgrimageUnread,
                     hide: () => hideModule("temple"),
                     enter: () => {
                       open(null);
@@ -6463,6 +7378,7 @@ window.__ModuleLoader__.load({
     }
     return {
       inject: ["slots", "locale", "layout"],
+      _pilgrimage: { visiblePets, loadActivePetFlags, readVisitor, pilgrimageStops, pilgrimageProgress, newlyReachedStop, formatPetNames, formatTravelers, formatJourneyTitle },
       apply(ctx) {
         const id = "awareness-jiuba";
         ctx.slots.inject("main", () =>
